@@ -98,7 +98,7 @@ def find_free_port(start_port=8000, max_port=8100):
     for port in range(start_port, max_port):
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
             try:
-                s.bind(('127.0.0.1', port))
+                s.bind(('', port))
                 return port
             except OSError:
                 continue
@@ -116,7 +116,7 @@ def main():
     script_dir = os.path.dirname(os.path.abspath(__file__))
     os.chdir(script_dir)
 
-    server_address = ('127.0.0.1', port)
+    server_address = ('', port)
     httpd = ThreadingHTTPServer(server_address, RangeRequestHandler)
 
     url = f"http://localhost:{port}/presentation/index.html"
@@ -146,4 +146,14 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except Exception as exc:
+        print(f"\n[FATAL ERROR] Server encountered an exception: {exc}")
+        print("Traceback:")
+        import traceback
+        traceback.print_exc()
+        try:
+            input("\nPress Enter to close this window...")
+        except Exception:
+            pass
