@@ -358,13 +358,13 @@ class PresentationController {
     // 1. Update Minimal Floating Deck Status Indicator (65" TV / 6-Meter Readability)
     if (this.speakerBadge || this.slideCounter) {
       const speakerAttr = (slide.dataset.speaker || '').toLowerCase();
-      let presenterName = 'A. Navid';
+      let presenterName = 'A. Navidi';
       if (speakerAttr.includes('person2') || (this.currentSlideIndex >= 10 && this.currentSlideIndex <= 16)) {
         presenterName = 'S. Asadi';
       } else if (speakerAttr.includes('person3') || this.currentSlideIndex >= 17) {
         presenterName = 'S. Sharifi';
       } else {
-        presenterName = 'A. Navid';
+        presenterName = 'A. Navidi';
       }
 
       const currentNum = String(this.currentSlideIndex + 1).padStart(2, '0');

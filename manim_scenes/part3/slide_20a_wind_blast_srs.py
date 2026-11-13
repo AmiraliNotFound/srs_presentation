@@ -239,10 +239,10 @@ class WindBlastSRSScene(Scene):
             rate_func=ease_out_cubic
         )
 
-        # 3.0s - 3.8s: Hold for Cuepoint 1
-        self.wait(0.8)  # Cuepoint 1 = 3.8s
+        # 3.0s - 3.8s: Hold for Cuepoint 0 (Slide entry resting frame)
+        self.wait(0.8)  # Exact Cuepoint 0 = 3.8s
 
-        # 3.8s - 5.5s: Operating Point illuminates with guides
+        # 3.8s - 5.3s: Operating Point illuminates with guides (Step 1)
         self.play(
             Create(guide_v),
             Create(guide_h),
@@ -252,8 +252,10 @@ class WindBlastSRSScene(Scene):
             run_time=1.5,
             rate_func=ease_out_cubic
         )
+        # 5.3s - 7.0s: Deliberate resting pause for Step 1 Cuepoint
+        self.wait(1.7)  # Exact Cuepoint 1 = 5.3s (Pauses cleanly with operating point only)
 
-        # 5.5s - 7.0s: Callout Box illuminates with dynamic deflection
+        # 7.0s - 8.5s: Callout Box illuminates with dynamic deflection (Step 2)
         self.play(
             Create(connect_arrow),
             FadeIn(callout_group, shift=LEFT * 0.20),
@@ -262,12 +264,12 @@ class WindBlastSRSScene(Scene):
             rate_func=ease_out_cubic
         )
 
-        # 7.0s - 7.8s: Settle and subtle emphasis
+        # 8.5s - 9.3s: Settle and subtle emphasis
         self.play(
             glow_oper.animate.scale(1.25),
             rate_func=there_and_back,
             run_time=0.8
         )
 
-        # 7.8s - 8.5s: Final buffer
-        self.wait(0.7)
+        # 9.3s - 10.5s: Final calm buffer
+        self.wait(1.2)  # Exact Cuepoint 2 = 10.5s (Slide completion)

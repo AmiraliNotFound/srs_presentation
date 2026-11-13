@@ -210,19 +210,20 @@ body.cursor-hidden * {
 
 /* --------------------------------------------------------------------------
    5c. Minimal Floating Deck Status Indicator (65" TV / 6-Meter Readability HUD)
+   Scaled 1.7x for clear legibility on large displays at 6m viewing distance
    -------------------------------------------------------------------------- */
 .deck-status-minimal {
   position: fixed;
-  bottom: 24px;
-  right: 32px;
+  bottom: 28px;
+  right: 42px;
   z-index: 1000;
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 6px;
   color: rgba(255, 255, 255, 0.45);
   font-family: 'Latin Modern Math', 'CMU Serif', serif;
-  font-size: 18px;
-  letter-spacing: 0.5px;
+  font-size: 31px;
+  letter-spacing: 0.8px;
   user-select: none;
   pointer-events: none;
   background: transparent;

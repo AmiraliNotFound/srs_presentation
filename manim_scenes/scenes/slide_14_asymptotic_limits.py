@@ -194,20 +194,6 @@ class AsymptoticLimitsScene(Scene):
         eq_dyn[0][11].set_color(TEXT_MUTED)
         eq_dyn[0][12:].set_color(AMBER)
 
-        # Hand-off forward indicator badge to Person 3 (Strict 10-Word Rule: 2 words)
-        handoff_box = RoundedRectangle(
-            width=4.4, height=0.58, corner_radius=0.10,
-            color=BLUE, stroke_width=1.6, fill_color=BLUE, fill_opacity=0.16
-        ).move_to([0, 1.82, 0])
-        handoff_text = MathTex(
-            r"\implies \text{Applications (Person 3)}",
-            font_size=23,
-            color=TEXT_WHITE
-        ).move_to([0, 1.82, 0])
-        handoff_text[0][:1].set_color(BLUE)
-        handoff_text[0][1:].set_color(TEXT_WHITE)
-        handoff_group = VGroup(handoff_box, handoff_text)
-
         # ------------------------------------------------------------------
         # 8. Animation Sequence (3 Steps, 2 Cuepoint Pauses)
         # ------------------------------------------------------------------
@@ -252,7 +238,6 @@ class AsymptoticLimitsScene(Scene):
         )
         self.play(
             Flash(axes.c2p(0.80, 1.768), color=AMBER, line_length=0.22, flash_radius=0.35),
-            FadeIn(handoff_group, shift=UP * 0.10),
             run_time=1.4
         )
         self.wait(3.5)  # Exact Cuepoint 2 = 15.0s (Calm resting frame for Person 2 Hand-Off)
