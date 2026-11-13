@@ -130,7 +130,8 @@ body.cursor-hidden * {
 }
 
 .stage-video.loaded,
-.stage-video.playing {
+.stage-video.playing,
+.stage-video.ready {
   opacity: 1;
 }
 

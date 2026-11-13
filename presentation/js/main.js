@@ -76,15 +76,48 @@ class PresentationController {
   }
 
   /**
-   * Set up video event listeners across all slides.
+   * Set up video event listeners across all slides with frame-hold protection.
    */
   initVideos() {
     this.slides.forEach((slide) => {
       const videos = slide.querySelectorAll('video');
       videos.forEach((video) => {
-        video.addEventListener('canplay', () => video.classList.add('loaded'));
-        video.addEventListener('playing', () => video.classList.add('playing'));
-        video.addEventListener('error', () => video.classList.remove('playing', 'loaded'));
+        // Stash original source URL in data-src attribute for dynamic decoder pooling
+        const source = video.querySelector('source');
+        if (source && !source.dataset.src) {
+          source.dataset.src = source.getAttribute('src');
+        } else if (!video.dataset.src && video.getAttribute('src')) {
+          video.dataset.src = video.getAttribute('src');
+        }
+
+        video.addEventListener('canplay', () => {
+          video.classList.add('loaded', 'ready');
+        });
+        video.addEventListener('playing', () => {
+          video.classList.add('playing', 'loaded', 'ready');
+        });
+
+        // Frame hold protection: prevents video from reaching ended state which clears buffer to black
+        video.addEventListener('timeupdate', () => {
+          if (video.duration && !isNaN(video.duration) && video.duration > 0) {
+            if (video.currentTime >= video.duration - 0.06 && !video.paused) {
+              video.pause();
+              video.currentTime = Math.max(0, video.duration - 0.08);
+            }
+          }
+        });
+
+        video.addEventListener('ended', () => {
+          if (video.duration && !isNaN(video.duration) && video.duration > 0) {
+            video.currentTime = Math.max(0, video.duration - 0.08);
+          }
+          video.pause();
+        });
+
+        video.addEventListener('error', (err) => {
+          console.warn(`[SRS Engine] Video error on ${slide.id}:`, err);
+          video.classList.remove('playing');
+        });
       });
     });
   }
@@ -314,10 +347,76 @@ class PresentationController {
   }
 
   /**
+   * Hardware Video Decoder Pool Manager (Max 3-4 concurrent Direct3D 11 decoders).
+   * Prevents Windows Media Foundation Direct3D 11 video decoder exhaustion (hard cap of 16).
+   */
+  manageVideoDecoders(targetIndex) {
+    const activeRange = [targetIndex - 1, targetIndex, targetIndex + 1];
+    if (targetIndex === 0) activeRange.push(2);
+
+    this.slides.forEach((slide, idx) => {
+      const videos = slide.querySelectorAll('video');
+      if (activeRange.includes(idx)) {
+        videos.forEach(video => this.mountVideo(video));
+      } else {
+        videos.forEach(video => this.unmountVideo(video));
+      }
+    });
+  }
+
+  mountVideo(video) {
+    if (!video) return;
+    const source = video.querySelector('source');
+    if (source) {
+      const desired = source.dataset.src;
+      if (desired && !source.getAttribute('src')) {
+        source.setAttribute('src', desired);
+        video.load();
+      }
+    } else if (video.dataset.src) {
+      const desired = video.dataset.src;
+      if (desired && !video.getAttribute('src')) {
+        video.setAttribute('src', desired);
+        video.load();
+      }
+    }
+  }
+
+  unmountVideo(video) {
+    if (!video) return;
+    if (video._rafId) {
+      if ('cancelVideoFrameCallback' in video) {
+        video.cancelVideoFrameCallback(video._rafId);
+      } else {
+        cancelAnimationFrame(video._rafId);
+      }
+      video._rafId = null;
+    }
+    video.pause();
+    const source = video.querySelector('source');
+    let needsLoad = false;
+    if (source && source.getAttribute('src')) {
+      source.removeAttribute('src');
+      needsLoad = true;
+    }
+    if (video.getAttribute('src')) {
+      video.removeAttribute('src');
+      needsLoad = true;
+    }
+    if (needsLoad) {
+      video.load(); // Immediately releases hardware decoder & GPU texture memory
+      video.classList.remove('playing', 'loaded', 'ready');
+    }
+  }
+
+  /**
    * Transitions to target slide index.
    */
   goToSlide(targetIndex, showAllFragments = false) {
     if (targetIndex < 0 || targetIndex >= this.totalSlides) return;
+
+    // Dynamically manage hardware decoder pool (never exceeds 4 active decoders)
+    this.manageVideoDecoders(targetIndex);
 
     // Pause outgoing slide video
     const currentSlide = this.slides[this.currentSlideIndex];
@@ -457,6 +556,8 @@ class PresentationController {
       const seg1 = slide.querySelector('.stage-video-seg1');
       const seg2 = slide.querySelector('.stage-video-seg2');
       if (seg1 && seg2) {
+        this.mountVideo(seg1);
+        this.mountVideo(seg2);
         if (this.currentFragmentIndex < 0) {
           seg2.pause();
           seg2.currentTime = 0;
@@ -467,7 +568,7 @@ class PresentationController {
           seg1.currentTime = 0;
           const playPromise = seg1.play();
           if (playPromise !== undefined) {
-            playPromise.then(() => seg1.classList.add('playing')).catch(() => {});
+            playPromise.then(() => seg1.classList.add('playing', 'loaded', 'ready')).catch(() => {});
           }
         } else {
           seg1.pause();
@@ -477,7 +578,7 @@ class PresentationController {
           seg2.style.pointerEvents = 'auto';
           const playPromise = seg2.play();
           if (playPromise !== undefined) {
-            playPromise.then(() => seg2.classList.add('playing')).catch(() => {});
+            playPromise.then(() => seg2.classList.add('playing', 'loaded', 'ready')).catch(() => {});
           }
         }
       }
@@ -487,40 +588,53 @@ class PresentationController {
     const video = slide.querySelector('video.stage-video') || slide.querySelector('video');
     if (!video) return;
 
-    // Slide with frame-accurate cuepoints
-    if (slide.dataset.cuepoints) {
-      const cuepoints = slide.dataset.cuepoints.split(',').map(s => parseFloat(s.trim()));
-      if (isBackward) {
-        const lastCue = cuepoints[cuepoints.length - 1];
-        this.seekVideoTo(video, lastCue);
-        video.classList.add('loaded', 'playing');
-      } else {
-        video.currentTime = 0;
-        video.classList.add('loaded', 'playing');
-        this.playVideoToCuepoint(video, cuepoints[0]);
+    this.mountVideo(video);
+
+    const onReadyToPlay = () => {
+      // Slide with frame-accurate cuepoints
+      if (slide.dataset.cuepoints) {
+        const cuepoints = slide.dataset.cuepoints.split(',').map(s => parseFloat(s.trim()));
+        if (isBackward) {
+          const lastCue = cuepoints[cuepoints.length - 1];
+          this.seekVideoTo(video, lastCue);
+          video.classList.add('loaded', 'playing', 'ready');
+        } else {
+          video.currentTime = 0;
+          video.classList.add('loaded', 'playing', 'ready');
+          this.playVideoToCuepoint(video, cuepoints[0]);
+        }
+        return;
       }
-      return;
-    }
 
-    video.currentTime = 0;
+      video.currentTime = 0;
 
-    // Support slides that start in a paused initial state
-    if (slide.dataset.pauseOnEntry === 'true' && this.currentFragmentIndex < 0) {
-      video.pause();
-      video.classList.add('loaded', 'playing');
-      return;
-    }
+      // Support slides that start in a paused initial state
+      if (slide.dataset.pauseOnEntry === 'true' && this.currentFragmentIndex < 0) {
+        video.pause();
+        video.classList.add('loaded', 'playing', 'ready');
+        return;
+      }
 
-    const playPromise = video.play();
-    if (playPromise !== undefined) {
-      playPromise
-        .then(() => {
-          video.classList.add('playing');
-        })
-        .catch((err) => {
-          // Graceful fallback: If MP4 is missing or autoplay prevented, show minimal TeX fallback
-          video.classList.remove('playing');
-        });
+      const playPromise = video.play();
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => {
+            video.classList.add('playing', 'loaded', 'ready');
+          })
+          .catch((err) => {
+            console.warn('[SRS Engine] Autoplay failed:', err);
+            video.classList.remove('playing');
+          });
+      }
+    };
+
+    if (video.readyState >= 1) {
+      onReadyToPlay();
+    } else {
+      video.addEventListener('loadedmetadata', () => onReadyToPlay(), { once: true });
+      setTimeout(() => {
+        if (!video.classList.contains('playing')) onReadyToPlay();
+      }, 120);
     }
   }
 
@@ -539,11 +653,20 @@ class PresentationController {
       video._rafId = null;
     }
 
+    const calcSafeTarget = () => {
+      const dur = video.duration;
+      if (dur && !isNaN(dur) && dur > 0) {
+        return Math.min(targetTime, Math.max(0, dur - 0.08));
+      }
+      return targetTime;
+    };
+
     const checkTime = () => {
       if (video.paused) return;
-      if (video.currentTime >= targetTime - 0.02) {
+      const safeTarget = calcSafeTarget();
+      if (video.currentTime >= safeTarget - 0.03) {
         video.pause();
-        video.currentTime = targetTime;
+        video.currentTime = safeTarget;
         video._rafId = null;
         return;
       }
@@ -558,14 +681,20 @@ class PresentationController {
     if (playPromise !== undefined) {
       playPromise
         .then(() => {
-          video.classList.add('playing');
+          video.classList.add('playing', 'loaded', 'ready');
           if ('requestVideoFrameCallback' in video) {
             video._rafId = video.requestVideoFrameCallback(checkTime);
           } else {
             video._rafId = requestAnimationFrame(checkTime);
           }
         })
-        .catch(console.warn);
+        .catch((err) => {
+          console.warn('[SRS Engine] Play to cuepoint warning:', err);
+          try {
+            video.currentTime = calcSafeTarget();
+            video.classList.add('loaded', 'ready');
+          } catch (e) {}
+        });
     }
   }
 
@@ -583,7 +712,15 @@ class PresentationController {
       video._rafId = null;
     }
     video.pause();
-    video.currentTime = targetTime;
+    const dur = video.duration;
+    let safeTarget = targetTime;
+    if (dur && !isNaN(dur) && dur > 0) {
+      safeTarget = Math.min(targetTime, Math.max(0, dur - 0.08));
+    }
+    try {
+      video.currentTime = safeTarget;
+      video.classList.add('loaded', 'ready');
+    } catch(e) {}
   }
 
   /**
@@ -605,26 +742,14 @@ class PresentationController {
   }
 
   /**
-   * Asynchronous Preload Manager: buffers next slide's video.
+   * Asynchronous Preload Manager: mounts and buffers next slide's video.
    */
   preloadNextVideo(nextIndex) {
     if (nextIndex >= this.totalSlides) return;
     const nextSlide = this.slides[nextIndex];
     const nextVideo = nextSlide.querySelector('video.stage-video') || nextSlide.querySelector('video');
     if (!nextVideo) return;
-
-    const source = nextVideo.querySelector('source');
-    const src = source ? source.getAttribute('src') : nextVideo.getAttribute('src');
-    if (!src) return;
-
-    if (!this.videoPreloadCache.has(src)) {
-      const preloadLink = document.createElement('link');
-      preloadLink.rel = 'preload';
-      preloadLink.as = 'video';
-      preloadLink.href = src;
-      document.head.appendChild(preloadLink);
-      this.videoPreloadCache.set(src, true);
-    }
+    this.mountVideo(nextVideo);
   }
 
   /**
