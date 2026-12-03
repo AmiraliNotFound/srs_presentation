@@ -10,8 +10,9 @@ Allocated Time: 15:00 – 17:00 (120 s)
   - Strict AGENTS.md palette (#FF644E Inertia, #83C167 Damping, #58C4DD Spring & g(t), #FFB703 F(t)/Z(s), #0097F1 H(s)/X(s))
   - Seamless narrative bridge from SLIDE-07 ("Requires SRS Theory") to SLIDE-09 ("g(t) & Duhamel Convolution"):
       Step 0 (0.0s - 3.5s): Arbitrary transient shock pulse F(t) hitting SDOF from rest x(0)=x'(0)=0 -> Time-domain ODE
-      Step 1 (3.5s - 8.5s): Laplace operator L turns ODE into algebraic Z(s)X(s)=F(s), reveals Dynamic Impedance Z(s), factors m
-      Step 2 (8.5s - 14.5s): Transfer function H(s), signal-flow block F(s) -> [H(s)] -> X(s), and inverse-Laplace bridge g(t)
+      Step 1 (3.5s - 7.8s): Laplace operator L turns ODE into algebraic (ms^2+cs+k)X(s)=F(s) & pauses on Z(s) brace
+      Step 2 (7.8s - 9.8s): Factor m into canonical damping form m(s^2 + 2*zeta*omega_n*s + omega_n^2) X(s) = F(s)
+      Step 3 (9.8s - 15.8s): Transfer function H(s), signal-flow block F(s) -> [H(s)] -> X(s), and inverse-Laplace bridge g(t)
 """
 
 from manim import *
@@ -264,7 +265,7 @@ class LaplaceTransferScene(Scene):
         bridge_g[5].set_color(CYAN)
 
         # ==================================================================
-        # TIMELINE CHOREOGRAPHY & EXACT CUEPOINTS (3.5, 8.5, 14.5)
+        # TIMELINE CHOREOGRAPHY & EXACT CUEPOINTS (3.5, 7.8, 9.8, 15.8)
         # ==================================================================
 
         # --- STEP 0: Physical SDOF + Transient Shock -> Time-Domain ODE (0.0s - 3.5s) ---
@@ -279,7 +280,7 @@ class LaplaceTransferScene(Scene):
         self.play(Write(eq0), run_time=1.20)
         self.wait(0.90)  # Exact Cuepoint 0 = 3.50s
 
-        # --- STEP 1: Laplace Transform -> Dynamic Impedance Z(s) -> Canonical Form (3.5s - 8.5s) ---
+        # --- STEP 1: Laplace Transform & Pause on Dynamic Impedance Z(s) Brace (3.5s - 7.8s) ---
         self.play(
             FadeOut(top_motif_grp, shift=UP * 0.15),
             eq0.animate.scale(0.82).move_to([0.0, 2.08, 0.0]),
@@ -298,15 +299,18 @@ class LaplaceTransferScene(Scene):
             FadeIn(z_lbl, shift=UP * 0.10),
             run_time=0.90,
         )
+        self.wait(0.85)  # Exact Cuepoint 1 = 7.80s (Pauses cleanly on Z(s) Dynamic Impedance brace)
+
+        # --- STEP 2: Factor Mass into Canonical Damping Form (7.8s - 9.8s) ---
         self.play(
             FadeOut(z_brace),
             FadeOut(z_lbl),
             FadeTransform(eq1, eq2),
-            run_time=0.95,
+            run_time=1.05,
         )
-        self.wait(0.60)  # Exact Cuepoint 1 = 8.50s
+        self.wait(0.95)  # Exact Cuepoint 2 = 9.80s
 
-        # --- STEP 2: Transfer Function Block & Inverse-Laplace Bridge to SLIDE-09 (8.5s - 14.5s) ---
+        # --- STEP 3: Transfer Function Block & Inverse-Laplace Bridge to SLIDE-09 (9.8s - 15.8s) ---
         self.play(
             FadeOut(eq0),
             FadeOut(laplace_grp),
@@ -323,4 +327,4 @@ class LaplaceTransferScene(Scene):
             run_time=1.35,
         )
         self.play(Write(bridge_g), run_time=1.40)
-        self.wait(1.60)  # Exact Cuepoint 2 = 14.50s
+        self.wait(1.60)  # Exact Cuepoint 3 = 15.80s

@@ -262,7 +262,7 @@
                data-speaker-name="Person 2: Mathematical Theory &amp; Derivations" 
                data-time-budget="120" 
                data-quiz-trigger="" 
-               data-cuepoints="3.5, 8.5, 14.5"
+               data-cuepoints="3.5, 7.8, 9.8, 15.8"
                data-mobile-summary="Laplace Formulation: SDOF transient shock ODE, dynamic impedance Z(s), transfer block H(s), and impulse response g(t)." 
                data-mobile-notes="Speaker 2 opens mathematical foundations by bridging directly from Part 1: under an arbitrary non-periodic transient shock pulse F(t) from rest (x(0)=0, x'(0)=0), steady-state harmonic phasors do not apply, so we govern motion via m*x'' + c*x' + k*x = F(t). Applying the unilateral Laplace transform converts time derivatives (d/dt -> s) into algebra: (m s^2 + c s + k) X(s) = F(s), where Z(s) = m s^2 + c s + k is the system's Dynamic Impedance. Factoring mass gives the canonical Transfer Function H(s) = X(s)/F(s) = 1 / [m(s^2 + 2*zeta*omega_n*s + omega_n^2)], framing the linear block F(s) -> [H(s)] -> X(s). Finally, taking the inverse Laplace transform g(t) = L^{-1}{H(s)} (yielding (1/m*omega_n)*sin(omega_n*t) for undamped systems) directly unlocks Duhamel convolution on the next slide."
                data-manim-scene="LaplaceTransferScene">
@@ -271,8 +271,9 @@
             <source src="assets/videos/SLIDE_08_LaplaceTransferScene.mp4" type="video/mp4">
           </video>
           <!-- Controllable Step Triggers -->
-          <div class="step" data-step="1" data-cuepoint="8.5" data-step-name="Laplace &amp; Dynamic Impedance Z(s)"></div>
-          <div class="step" data-step="2" data-cuepoint="14.5" data-step-name="Transfer Block H(s) &amp; Impulse Bridge g(t)"></div>
+          <div class="step" data-step="1" data-cuepoint="7.8" data-step-name="Laplace &amp; Dynamic Impedance Z(s)"></div>
+          <div class="step" data-step="2" data-cuepoint="9.8" data-step-name="Canonical Damping Form"></div>
+          <div class="step" data-step="3" data-cuepoint="15.8" data-step-name="Transfer Block H(s) &amp; Impulse Bridge g(t)"></div>
         </div>
       </section>
 
