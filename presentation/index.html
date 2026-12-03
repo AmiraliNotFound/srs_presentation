@@ -147,17 +147,17 @@
                data-speaker-name="Person 1: Physical Foundations &amp; Modeling" 
                data-time-budget="60" 
                data-quiz-trigger="" 
-               data-cuepoints="1.8, 5.5, 9.5"
-               data-mobile-summary="Two Extremes of Mechanical Shock: Drop Impact half-sine pulse vs. Pyrotechnic high-frequency ringing burst." 
-               data-mobile-notes="Velocity Shocks (Drop/Impact): Kinetic transfer v0=sqrt(2gh), t0~50ms, a_max~50g, primary driver of structural flexure and yield (e.g. helicopter drop container). Pyrotechnic Shocks: Explosive staging, t0<1ms, ringing >1kHz, a_max~5000g, primary driver of PCB solder joint and crystal fracture."
+               data-cuepoints="1.8, 5.8, 10.2"
+               data-mobile-summary="Short vs. Tuned Pulse: Holding mass, stiffness, and peak force F0 constant, pulse duration t0 controls dynamic overshoot." 
+               data-mobile-notes="Direct bridge from Statics Failure: Is DLF always 2.0? Not at all! Take two identical oscillators (same m, k, tau_n) hit by the exact same peak force F0. Left (Short Pulse, t0 = 0.10 tau_n): the load vanishes before the mass moves far, reaching x_max = 0.40 delta_st (DLF = 0.40). Right (Tuned Pulse, t0 = 0.80 tau_n): the same F0 pushes throughout the swing, plunging past delta_st to x_max = 1.77 delta_st (DLF = 1.77). Conclusion: t0 / tau_n governs DLF."
                data-manim-scene="ShockComparisonScene">
         <div class="slide-stage">
           <video class="stage-video" preload="metadata" playsinline muted>
             <source src="assets/videos/SLIDE_04A_ShockComparisonScene.mp4" type="video/mp4">
           </video>
           <!-- Controllable Step Triggers -->
-          <div class="step" data-step="1" data-cuepoint="5.5" data-step-name="Drop Impact Pulse"></div>
-          <div class="step" data-step="2" data-cuepoint="9.5" data-step-name="Pyroshock Ringing Burst"></div>
+          <div class="step" data-step="1" data-cuepoint="5.8" data-step-name="Short Pulse Response"></div>
+          <div class="step" data-step="2" data-cuepoint="10.2" data-step-name="Tuned Pulse Overshoot"></div>
         </div>
       </section>
 
@@ -171,16 +171,16 @@
                data-time-budget="60" 
                data-quiz-trigger="" 
                data-cuepoints="2.0, 7.5, 12.0"
-               data-mobile-summary="Structural Period Intuition: How identical shock pulses create vastly different peak deflections depending on natural period (Delta t vs tau_n), setting up the core design challenge." 
-               data-mobile-notes="Physical Intuition: Two SDOF systems (stiff vs. flexible) undergo the exact same input shock pulse. The stiff system (tau_n << Delta t) experiences negligible dynamic amplification, while the flexible/tuned structure (tau_n ~ Delta t) surges into massive dynamic overshoot and yield. Key lesson: Structural damage depends on natural period tau_n, not peak-g alone. How do we predict peak response for any structure? This directly motivates our real-world problem."
+               data-mobile-summary="Same Pulse — Two Structures: Under the identical shock (F0, t0), a stiff structure tracks quasi-statically while a tuned structure surges." 
+               data-mobile-notes="Completing the Option 1 mirror pair: On the previous slide we held the structure fixed and varied pulse duration t0. Now we hold the pulse (F0, t0) fixed and compare two structures. Left (Stiff, tau_n = 0.22 t0 << t0): follows the pulse smoothly (DLF ~ 1.07, zero residual vibration after t0). Right (Flexible, tau_n = 1.25 t0 ~ t0): surges into 1.77x overshoot and severe ringdown. Motivating question: How do we predict DLF(tau_n) for any structure? Answer: the Shock Response Spectrum (SRS) — leading straight into our Helicopter Drop-Box design problem."
                data-manim-scene="PeakGParadoxScene">
         <div class="slide-stage">
           <video class="stage-video" preload="metadata" playsinline muted>
             <source src="assets/videos/SLIDE_04B_PeakGParadoxScene.mp4" type="video/mp4">
           </video>
           <!-- Controllable Step Triggers -->
-          <div class="step" data-step="1" data-cuepoint="7.5" data-step-name="Different Peak Deflections"></div>
-          <div class="step" data-step="2" data-cuepoint="12.0" data-step-name="Motivating Challenge Question"></div>
+          <div class="step" data-step="1" data-cuepoint="7.5" data-step-name="Stiff vs. Flexible Response"></div>
+          <div class="step" data-step="2" data-cuepoint="12.0" data-step-name="Need for the SRS"></div>
         </div>
       </section>
 
