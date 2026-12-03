@@ -1,0 +1,113 @@
+# Slide-by-Slide Detailing & Polish Tracker
+
+> **Purpose:** Single source of truth for per-slide refinement across chat sessions. Whenever a chat's context window fills up, open a new chat, paste the **Resume Prompt** (bottom of this file), and the new agent will immediately know what we are doing, which slide is active, and every change made so far.
+
+---
+
+## 1. Current State Snapshot (Update After Every Slide!)
+
+| Field | Value |
+|---|---|
+| **Project** | Shock Response Spectrum (SRS) — 45-min Lecture Presentation (University of Tehran) |
+| **Current Phase** | **Slide-by-Slide Detailing & Polishing** (Base 26-slide deck is 100% built) |
+| **Active / Next Slide** | `SLIDE-01` (`TitleCardScene`) — ready to start detailing from Slide 01 |
+| **Slides Signed Off** | `0 / 26` |
+| **Base Commit** | `a71b884` (`fix(launcher): resolve CMD parenthesis syntax error causing immediate window closure`) |
+| **Last Detailed Slide** | *None yet — starting fresh* |
+| **Open Issues / Blockers** | None |
+
+---
+
+## 2. Mandatory Guardrails for Detailing Sessions
+
+1. **Strict Visual Rules (`AGENTS.md`):**
+   - Pure black `#000000` background (`self.camera.background_color = ManimColor("#000000")`).
+   - **NO top header banners** (no `Category • Subcategory`, no divider lines, no subtitle ribbons; max 2–4 word minimal title or no title).
+   - **10-Word Rule:** At most 10–15 English words on screen; >90% visual diagrams & math.
+   - **Spoken Script in HTML `data-mobile-notes` ONLY** (`presentation/index.html`), never on the video canvas.
+   - **One Visual Idea Per Screen:** Morph/replace or split sub-slides; never stack cluttered cards.
+2. **65-Inch TV / 6-Meter Readability:**
+   - Main equations: `font_size >= 48` (prefer `50–56`).
+   - Secondary labels / dimensions: `font_size >= 34`.
+   - Curve/axis strokes: `stroke_width >= 2.5` (waveforms `>= 3.5`).
+   - Equation morphs (`TransformMatchingTex`): always match `substrings_to_isolate` across steps to prevent symbol juggling.
+3. **Cuepoint & Step Integrity:**
+   - If animation timing changes, extract exact pause timestamps from Manim and update **both** `data-cuepoints="..."` and `<div class="step" data-cuepoint="...">` in `presentation/index.html` (except `SLIDE-01` which uses `Seg1`/`Seg2` multi-segment playback, and `SLIDE-02` which runs continuously unless steps are added).
+4. **Render & Output Placement (`docs/MANIM_GUIDE.md`):**
+   - Fast visual layout check: `uv run manim -qm -s <script>.py <Scene>` (or `-qm` for 720p30 preview).
+   - Final production render (1080p 60fps):
+     `uv run manim -qh -o <OUTPUT_NAME>.mp4 <script>.py <Scene>`
+   - Copy/output the `.mp4` directly to the exact target path under `presentation/assets/videos/`.
+   - Test locally via `python server.py` (HTTP 206 range streaming) or `run_presentation.bat`.
+5. **Git & Handoff Hygiene:**
+   - **NEVER run `git add .` blindly** (there is an untracked `SRS_Presentation_Review.zip` in the root). Always stage explicit files (`git add manim_scenes/... presentation/index.html SLIDE_DETAIL_TRACKER.md`).
+   - Note: `manim_scenes/scenes/slide_03b_statics_failure.py` is a legacy file; **`SLIDE-03C`** uses `manim_scenes/scenes/slide_03c_statics_failure.py`.
+   - Before ending a turn/slide or when context gets high: update **Section 1**, **Section 3**, and **Section 4** of this file and commit cleanly.
+
+---
+
+## 3. Master 26-Slide Detailing Matrix
+
+Status Legend: `[ ]` Not yet reviewed/detailed | `[~]` In Progress | `[x]` Detailed, Rendered (`-qh`), Verified & Signed Off
+
+| Slide ID | Speaker | Manim Script Path | Scene Class | Video Asset (`presentation/assets/videos/...`) | Current Cuepoints (s) | Status | Detailing Summary / Pending Notes |
+|---|---|---|---|---|---|:---:|---|
+| **SLIDE-01** | A. Navid | `manim_scenes/scenes/slide_01_title.py` | `TitleCardScene` (`Seg1` / `Seg2`) | `SLIDE_01_Title_Seg1.mp4`, `SLIDE_01_Title_Seg2.mp4` | *(2-segment)* | [ ] | Multi-segment title reveal (`data-multi-segment="true"`) |
+| **SLIDE-02** | A. Navid | `manim_scenes/scenes/slide_02_roadmap.py` | `RoadmapOverviewScene` | `SLIDE_02_RoadmapOverviewScene.mp4` | *(none)* | [ ] | Three-act roadmap overview |
+| **SLIDE-03A** | A. Navid | `manim_scenes/scenes/slide_03_harmonic_vs_shock.py` | `HarmonicVibrationScene` | `SLIDE_03A_HarmonicVibrationScene.mp4` | `2.0, 6.5, 11.5` | [ ] | Steady-state harmonic & fatigue |
+| **SLIDE-03B** | A. Navid | `manim_scenes/scenes/slide_03b_transient_shock.py` | `TransientShockScene` | `SLIDE_03B_TransientShockScene.mp4` | `2.0, 7.0, 12.0` | [ ] | Transient shock pulse & DLF=2.0 |
+| **SLIDE-03C** | A. Navid | `manim_scenes/scenes/slide_03c_statics_failure.py` | `StaticsFailureScene` | `SLIDE_03C_StaticsFailureScene.mp4` | `2.0, 6.0, 11.0` | [ ] | Dynamic inertial lag & strain energy |
+| **SLIDE-04A** | A. Navid | `manim_scenes/scenes/slide_04a_shock_comparison.py` | `ShockComparisonScene` | `SLIDE_04A_ShockComparisonScene.mp4` | `1.8, 5.5, 9.5` | [ ] | Drop shock vs pyroshock waveforms |
+| **SLIDE-04B** | A. Navid | `manim_scenes/scenes/slide_04b_peak_g_paradox.py` | `PeakGParadoxScene` | `SLIDE_04B_PeakGParadoxScene.mp4` | `2.0, 7.5, 12.0` | [ ] | SDOF structural period intuition |
+| **SLIDE-05** | A. Navid | `manim_scenes/scenes/slide_05_helicopter_drop.py` | `HelicopterDropScene` | `SLIDE_05_HelicopterDropScene.mp4` | `3.0, 7.5, 13.0` | [ ] | Motivating problem: Helicopter Drop-Box |
+| **SLIDE-06** | A. Navid | `manim_scenes/scenes/slide_06_rayleigh_sdof.py` | `RayleighSDOFScene` | `SLIDE_06_RayleighSDOFScene.mp4` | `3.0, 7.5, 13.0` | [ ] | Rayleigh cantilever-to-SDOF reduction |
+| **SLIDE-07** | A. Navid | `manim_scenes/scenes/slide_07_circular_dilemma.py` | `CircularDilemmaScene` | `SLIDE_07_CircularDilemmaScene.mp4` | `3.0, 7.5, 13.0` | [ ] | Circular design dilemma (`QUIZ-01`) |
+| **SLIDE-08** | S. Asadi | `manim_scenes/scenes/slide_08_laplace_transfer.py` | `LaplaceTransferScene` | `SLIDE_08_LaplaceTransferScene.mp4` | `3.0, 7.5, 14.0` | [ ] | Laplace transform $H(s)$ & $Z(s)$ |
+| **SLIDE-09** | S. Asadi | `manim_scenes/scenes/slide_09_duhamel_convolution.py` | `DuhamelConvolutionScene` | `SLIDE_09_DuhamelConvolutionScene.mp4` | `3.5, 8.5, 11.5, 17.0` | [ ] | Impulse response & Duhamel convolution |
+| **SLIDE-10** | S. Asadi | `manim_scenes/scenes/slide_10_dual_era_partition.py` | `DualEraPartitionScene` | `SLIDE_10_DualEraPartitionScene.mp4` | `4.0, 8.0, 14.5` | [ ] | Era 1 Forced vs Era 2 Residual |
+| **SLIDE-11** | S. Asadi | `manim_scenes/scenes/slide_11_rectangular_pulse.py` | `RectangularPulseScene` | `SLIDE_11_RectangularPulseScene.mp4` | `4.0, 8.5, 15.0` | [ ] | Rectangular pulse & residual zeroing |
+| **SLIDE-12** | S. Asadi | `manim_scenes/scenes/slide_12_half_sine_analytical.py` | `HalfSineAnalyticalScene` | `SLIDE_12_HalfSineAnalyticalScene.mp4` | `4.0, 8.5, 15.0` | [ ] | Half-sine analytical response |
+| **SLIDE-13** | S. Asadi | `manim_scenes/scenes/slide_13_srs_construction.py` | `SRSConstructionScene` | `SLIDE_13_SRSConstructionScene.mp4` | `4.0, 8.5, 15.0` | [ ] | Constructing the SRS envelopes |
+| **SLIDE-14** | S. Asadi | `manim_scenes/scenes/slide_14_asymptotic_limits.py` | `AsymptoticLimitsScene` | `SLIDE_14_AsymptoticLimitsScene.mp4` | `4.0, 8.5, 15.0` | [ ] | Impulsive vs quasi-static (`QUIZ-02`) |
+| **SLIDE-15** | S. Sharifi | `manim_scenes/part3/slide_15_iterative_loop.py` | `IterativeDesignScene` | `SLIDE_15_IterativeDesignScene.mp4` | `3.5, 8.5, 14.2` | [ ] | Drop-Box iterative design resolution |
+| **SLIDE-16** | S. Sharifi | `manim_scenes/part3/slide_16_stress_verification.py` | `StressVerificationScene` | `SLIDE_16_StressVerificationScene.mp4` | `3.5, 8.0, 14.2` | [ ] | Bracket thickness $d = 0.4, 0.5, 0.6''$ |
+| **SLIDE-17** | S. Sharifi | `manim_scenes/part3/slide_17_crane_seismic.py` | `CraneSeismicScene` | `SLIDE_17_CraneSeismicScene.mp4` | `3.5, 8.5, 14.2` | [ ] | Overhead crane seismic derailment |
+| **SLIDE-18** | S. Sharifi | `manim_scenes/part3/slide_18_crane_stiffness_limit.py` | `CraneStiffnessLimitScene` | `SLIDE_18_CraneStiffnessLimitScene.mp4` | `3.5, 8.5, 14.2` | [ ] | Girder stiffness limit (`QUIZ-03`) |
+| **SLIDE-19A** | S. Sharifi | `manim_scenes/part3/slide_19a_tower_model.py` | `MunicipalTowerModelScene` | `SLIDE_19A_MunicipalTowerModelScene.mp4` | `3.2, 5.8, 8.2` | [ ] | Municipal tower SDOF modeling |
+| **SLIDE-19B** | S. Sharifi | `manim_scenes/part3/slide_19b_wind_blast_pulse.py` | `WindBlastPulseScene` | `SLIDE_19B_WindBlastPulseScene.mp4` | `3.2, 6.2, 9.0` | [ ] | Wind-blast pulse & period ratio |
+| **SLIDE-20A** | S. Sharifi | `manim_scenes/part3/slide_20a_wind_blast_srs.py` | `WindBlastSRSScene` | `SLIDE_20A_WindBlastSRSScene.mp4` | `3.8, 5.3, 10.5` | [ ] | Wind-blast SRS evaluation |
+| **SLIDE-20B** | S. Sharifi | `manim_scenes/part3/slide_20b_structural_safety.py` | `WindBlastSafetyScene` | `SLIDE_20B_WindBlastSafetyScene.mp4` | `3.2, 6.5, 9.2` | [ ] | Tower structural safety check |
+| **SLIDE-21** | S. Sharifi | `manim_scenes/part3/slide_21_master_summary.py` | `MasterSummaryScene` | `SLIDE_21_MasterSummaryScene.mp4` | `3.0, 6.0, 9.0, 12.5` | [ ] | Triad certification & Q&A |
+
+---
+
+## 4. Slide-by-Slide Change Log & Chat Handoff History
+
+*(Append one row/entry whenever a slide is modified or signed off. Include enough detail so a brand-new chat knows exactly what changed and any open user preferences.)*
+
+| Date | Slide ID | Changes Made (Visuals, Math, Cuepoints, Script) | Files Modified | Verified (`-qh` + Browser)? | Commit |
+|---|---|---|---|---|---|
+| 2026-12-03 | *INIT* | Created `SLIDE_DETAIL_TRACKER.md` covering all 26 slides on top of base deck `a71b884`. | `SLIDE_DETAIL_TRACKER.md` | N/A | *(see git log)* |
+
+---
+
+## 5. End-of-Edit Checklist (For the Detailing AI Agent)
+
+After completing edits for **any** slide (and before stopping or handing off):
+1. Re-render the modified Manim scene at production quality (`uv run manim -qh ...`) and verify the updated `.mp4` lands in `presentation/assets/videos/`.
+2. If timing changed, update `data-cuepoints` and `<div class="step">` cuepoints in `presentation/index.html` (and update `data-mobile-notes` if physics/text changed).
+3. Update `SLIDE_DETAIL_TRACKER.md`:
+   - Update **Section 1** (`Active / Next Slide`, `Slides Signed Off`, `Last Detailed Slide`, `Open Issues`).
+   - Update the slide's row in **Section 3** (`[x]` or `[~]`, updated cuepoints, concise summary).
+   - Append a row to **Section 4** (Change Log).
+4. Commit explicitly staged files (never `git add .` due to untracked `.zip` in root):
+   `git add <modified_manim_script> presentation/index.html presentation/assets/videos/<updated_mp4> SLIDE_DETAIL_TRACKER.md`
+   `git commit -m "polish(<slide-id>): <concise summary>"`
+
+---
+
+## 6. Simple Resume Prompt (Copy-Paste Into Any Fresh Chat)
+
+```text
+Read `SLIDE_DETAIL_TRACKER.md`, `AGENTS.md`, and `docs/MANIM_GUIDE.md` to get full context on our Shock Response Spectrum (SRS) presentation and where we left off. Report the current Active/Next slide, total progress, and recent change log from `SLIDE_DETAIL_TRACKER.md`, then ask me what slide/details we are working on next (do not edit files until I confirm). Remember to update `SLIDE_DETAIL_TRACKER.md` and commit our changes after every finished slide.
+```
