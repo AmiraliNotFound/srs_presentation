@@ -10,11 +10,11 @@
 |---|---|
 | **Project** | Shock Response Spectrum (SRS) — 45-min Lecture Presentation (University of Tehran) |
 | **Current Phase** | **Slide-by-Slide Detailing & Polishing** (Base 26-slide deck is 100% built) |
-| **Active / Next Slide** | `SLIDE-02` (`RoadmapOverviewScene`) |
-| **Slides Signed Off** | `1 / 26` |
+| **Active / Next Slide** | `SLIDE-03A` (`HarmonicVibrationScene`) |
+| **Slides Signed Off** | `2 / 26` |
 | **Manim Runtime** | **Manim Community `v0.22.1`** (`.venv` / `uv run manim`, Python 3.11.15) |
 | **Base Commit** | `fd7f657` (tracker initialized on top of `a71b884`) |
-| **Last Detailed Slide** | `SLIDE-01` (`TitleCardSeg1` / `TitleCardSeg2` / `TitleCardScene`) — signed off (`-qh` + Browser verified) |
+| **Last Detailed Slide** | `SLIDE-02` (`RoadmapOverviewScene`) — signed off (`-qh` + Browser verified) |
 | **Open Issues / Blockers** | None |
 
 ---
@@ -34,7 +34,7 @@
    - Curve/axis strokes: `stroke_width >= 2.5` (waveforms `>= 3.5`).
    - Equation morphs (`TransformMatchingTex`): always match `substrings_to_isolate` across steps to prevent symbol juggling.
 3. **Cuepoint & Step Integrity:**
-   - If animation timing changes, extract exact pause timestamps from Manim and update **both** `data-cuepoints="..."` and `<div class="step" data-cuepoint="...">` in `presentation/index.html` (except `SLIDE-01` which uses `Seg1`/`Seg2` multi-segment playback, and `SLIDE-02` which runs continuously unless steps are added).
+   - If animation timing changes, extract exact pause timestamps from Manim and update **both** `data-cuepoints="..."` and `<div class="step" data-cuepoint="...">` in `presentation/index.html` (except `SLIDE-01` which uses `Seg1`/`Seg2` multi-segment playback).
 4. **Render & Output Placement (`docs/MANIM_GUIDE.md`):**
    - Environment uses **Manim Community `v0.22.1`** via `uv run manim` (or `.\.venv\Scripts\manim.exe`).
    - Fast visual layout check: `uv run manim -qm -s <script>.py <Scene>` (or `--dry_run` / `-qm` for 720p30 preview).
@@ -57,7 +57,7 @@ Status Legend: `[ ]` Not yet reviewed/detailed | `[~]` In Progress | `[x]` Detai
 | Slide ID | Speaker | Manim Script Path | Scene Class | Video Asset (`presentation/assets/videos/...`) | Current Cuepoints (s) | Status | Detailing Summary / Pending Notes |
 |---|---|---|---|---|---|:---:|---|
 | **SLIDE-01** | A. Navid | `manim_scenes/scenes/slide_01_title.py` | `TitleCardScene` (`Seg1` / `Seg2`) | `SLIDE_01_Title_Seg1.mp4`, `SLIDE_01_Title_Seg2.mp4` | *(2-segment)* | [x] | Top UT/Dept header + label-free bouncy-ball shock simulator (steady slate floor); signed off |
-| **SLIDE-02** | A. Navid | `manim_scenes/scenes/slide_02_roadmap.py` | `RoadmapOverviewScene` | `SLIDE_02_RoadmapOverviewScene.mp4` | *(none)* | [ ] | Three-act roadmap overview |
+| **SLIDE-02** | A. Navid | `manim_scenes/scenes/slide_02_roadmap.py` | `RoadmapOverviewScene` | `SLIDE_02_RoadmapOverviewScene.mp4` | `3.6, 5.2, 6.8` | [x] | Presenter names (`A. Navidi`, `S. Asadi`, `S. Sharifi`), no dot before `PART 1`, Spacebar-stepped card highlights; signed off |
 | **SLIDE-03A** | A. Navid | `manim_scenes/scenes/slide_03_harmonic_vs_shock.py` | `HarmonicVibrationScene` | `SLIDE_03A_HarmonicVibrationScene.mp4` | `2.0, 6.5, 11.5` | [ ] | Steady-state harmonic & fatigue |
 | **SLIDE-03B** | A. Navid | `manim_scenes/scenes/slide_03b_transient_shock.py` | `TransientShockScene` | `SLIDE_03B_TransientShockScene.mp4` | `2.0, 7.0, 12.0` | [ ] | Transient shock pulse & DLF=2.0 |
 | **SLIDE-03C** | A. Navid | `manim_scenes/scenes/slide_03c_statics_failure.py` | `StaticsFailureScene` | `SLIDE_03C_StaticsFailureScene.mp4` | `2.0, 6.0, 11.0` | [ ] | Dynamic inertial lag & strain energy |
@@ -95,7 +95,8 @@ Status Legend: `[ ]` Not yet reviewed/detailed | `[~]` In Progress | `[x]` Detai
 | 2026-12-03 | *DECK* | Removed all 26 `<div class="stage-fallback">` placeholder blocks and fallback watermark CSS rules so slides transition cleanly on pure `#000000` without flashing title/number text before video playback starts. | `presentation/index.html`, `presentation/css/style.css`, `SLIDE_DETAIL_TRACKER.md` | Browser (`-` CSS/HTML only) | `9eedeb9` |
 | 2026-12-03 | `SLIDE-01` | Removed top header banner/horizontal rule and generic SDOF textbook diagram; replaced with minimal 3b1b kinetic SRS motif (`eval_half_sine_dlf` across 25 log-spaced $t_0/\tau_n$ oscillators + animated $F(t)$ pulse + live Maximax SRS envelope curve + resonant peak highlight) and bumped title/label typography (`font_size=56`/`27`). | `manim_scenes/scenes/slide_01_title.py`, `presentation/assets/videos/SLIDE_01_Title_Seg1.mp4`, `presentation/assets/videos/SLIDE_01_Title_Seg2.mp4`, `presentation/assets/videos/SLIDE_01_TitleCardScene.mp4`, `SLIDE_DETAIL_TRACKER.md` | Yes (`-qh` + Browser) | `d0c4017` |
 | 2026-12-03 | `SLIDE-01` | Replaced mathematical SRS plot motif per user feedback with label-free slow-motion elastic bouncy-ball shock simulator (`eval_ball_physics`: free fall, area-preserving coral ground compression, upward rebound with decaying elastic squash/stretch ringdown, and live coral impact arch + cyan residual trace). Signed off. | `manim_scenes/scenes/slide_01_title.py`, `presentation/assets/videos/SLIDE_01_Title_Seg1.mp4`, `presentation/assets/videos/SLIDE_01_Title_Seg2.mp4`, `presentation/assets/videos/SLIDE_01_TitleCardScene.mp4`, `SLIDE_DETAIL_TRACKER.md` | Yes (`-qh` + Browser) | `16a76e8` |
-| 2026-12-03 | `SLIDE-01` | Removed floor red contact glow (ground stays steady slate during compression; only ball turns coral-red) and restored original top `University of Tehran` / `Department of Mechanical Engineering` header + horizontal UT blue rule (`make_top_institution_header`, title at `y=1.92`). | `manim_scenes/scenes/slide_01_title.py`, `presentation/assets/videos/SLIDE_01_Title_Seg1.mp4`, `presentation/assets/videos/SLIDE_01_Title_Seg2.mp4`, `presentation/assets/videos/SLIDE_01_TitleCardScene.mp4`, `SLIDE_DETAIL_TRACKER.md` | Yes (`-qh` + Browser) | *(see git log)* |
+| 2026-12-03 | `SLIDE-01` | Removed floor red contact glow (ground stays steady slate during compression; only ball turns coral-red) and restored original top `University of Tehran` / `Department of Mechanical Engineering` header + horizontal UT blue rule (`make_top_institution_header`, title at `y=1.92`). | `manim_scenes/scenes/slide_01_title.py`, `presentation/assets/videos/SLIDE_01_Title_Seg1.mp4`, `presentation/assets/videos/SLIDE_01_Title_Seg2.mp4`, `presentation/assets/videos/SLIDE_01_TitleCardScene.mp4`, `SLIDE_DETAIL_TRACKER.md` | Yes (`-qh` + Browser) | `ce74d6a` |
+| 2026-12-03 | `SLIDE-02` | Replaced `Person 1/2/3` with `A. Navidi`, `S. Asadi`, `S. Sharifi`, removed `pulse_dot` before `PART 1`, and added 3 consecutive Spacebar cuepoint highlights (`3.6, 5.2, 6.8`) across Cards 1 → 2 → 3 in `slide_02_roadmap.py` and `presentation/index.html`. Signed off. | `manim_scenes/scenes/slide_02_roadmap.py`, `presentation/index.html`, `presentation/assets/videos/SLIDE_02_RoadmapOverviewScene.mp4`, `SLIDE_DETAIL_TRACKER.md` | Yes (`-qh` + Browser) | *(see git log)* |
 
 ---
 
