@@ -10,11 +10,11 @@
 |---|---|
 | **Project** | Shock Response Spectrum (SRS) — 45-min Lecture Presentation (University of Tehran) |
 | **Current Phase** | **Slide-by-Slide Detailing & Polishing** (Base 26-slide deck is 100% built) |
-| **Active / Next Slide** | `SLIDE-04A` (`ShockComparisonScene` — `06 / 26`) |
-| **Slides Signed Off** | `5 / 26` |
+| **Active / Next Slide** | `SLIDE-04B` (`PeakGParadoxScene` — `07 / 26`) |
+| **Slides Signed Off** | `6 / 26` |
 | **Manim Runtime** | **Manim Community `v0.22.1`** (`.venv` / `uv run manim`, Python 3.11.15) |
 | **Base Commit** | `fd7f657` (tracker initialized on top of `a71b884`) |
-| **Last Detailed Slide** | `SLIDE-03C` (`StaticsFailureScene` — `05 / 26`) — signed off (`-qh` + Browser verified) |
+| **Last Detailed Slide** | `SLIDE-04A` (`ShockComparisonScene` — `06 / 26`) — signed off (`-qh` + Browser verified) |
 | **Open Issues / Blockers** | None |
 
 ---
@@ -61,7 +61,7 @@ Status Legend: `[ ]` Not yet reviewed/detailed | `[~]` In Progress | `[x]` Detai
 | **SLIDE-03A** | A. Navid | `manim_scenes/scenes/slide_03_harmonic_vs_shock.py` | `HarmonicVibrationScene` | `SLIDE_03A_HarmonicVibrationScene.mp4` | `2.0, 6.5, 11.5` | [x] | Steady-state harmonic & fatigue; approved as-is (`03 / 26`) |
 | **SLIDE-03B** | A. Navid | `manim_scenes/scenes/slide_03b_transient_shock.py` | `TransientShockScene` | `SLIDE_03B_TransientShockScene.mp4` | `2.0, 7.0, 12.0` | [x] | Qualitative shock pulse (`\delta_{\text{static}}`, `t_0` at pulse end, `Dynamic Overshoot`); signed off (`04 / 26`) |
 | **SLIDE-03C** | A. Navid | `manim_scenes/scenes/slide_03c_statics_failure.py` | `StaticsFailureScene` | `SLIDE_03C_StaticsFailureScene.mp4` | `2.0, 6.0, 11.0` | [x] | Side-by-side Static vs Dynamic Shock springs + $4\times$ strain energy bars (`Option 1`); signed off (`05 / 26`) |
-| **SLIDE-04A** | A. Navid | `manim_scenes/scenes/slide_04a_shock_comparison.py` | `ShockComparisonScene` | `SLIDE_04A_ShockComparisonScene.mp4` | `1.8, 5.5, 9.5` | [ ] | Drop shock vs pyroshock waveforms |
+| **SLIDE-04A** | A. Navid | `manim_scenes/scenes/slide_04a_shock_comparison.py` | `ShockComparisonScene` | `SLIDE_04A_ShockComparisonScene.mp4` | `1.8, 5.5, 9.5` | [x] | Drop shock vs pyroshock waveforms (Option 1: silhouettes + true-contrast curves) |
 | **SLIDE-04B** | A. Navid | `manim_scenes/scenes/slide_04b_peak_g_paradox.py` | `PeakGParadoxScene` | `SLIDE_04B_PeakGParadoxScene.mp4` | `2.0, 7.5, 12.0` | [ ] | SDOF structural period intuition |
 | **SLIDE-05** | A. Navid | `manim_scenes/scenes/slide_05_helicopter_drop.py` | `HelicopterDropScene` | `SLIDE_05_HelicopterDropScene.mp4` | `3.0, 7.5, 13.0` | [ ] | Motivating problem: Helicopter Drop-Box |
 | **SLIDE-06** | A. Navid | `manim_scenes/scenes/slide_06_rayleigh_sdof.py` | `RayleighSDOFScene` | `SLIDE_06_RayleighSDOFScene.mp4` | `3.0, 7.5, 13.0` | [ ] | Rayleigh cantilever-to-SDOF reduction |
@@ -101,7 +101,8 @@ Status Legend: `[ ]` Not yet reviewed/detailed | `[~]` In Progress | `[x]` Detai
 | 2026-12-03 | `SLIDE-03B` | Simplified `04 / 26` (`TransientShockScene`) for qualitative clarity (Option 1): removed `+100%`, `2.0`, `DLF = 2.0`, `F_0/k` numeric clutter and overshoot arrow; moved `Static` label left of y-axis to eliminate curve collision; aligned bottom metric titles (`FINITE DURATION`, `GOVERNING RATIO`, `PRIMARY FAILURE MODE`) at `y=-2.18`; synced `data-mobile-summary`. Signed off. | `manim_scenes/scenes/slide_03b_transient_shock.py`, `presentation/index.html`, `presentation/assets/videos/SLIDE_03B_TransientShockScene.mp4`, `SLIDE_DETAIL_TRACKER.md` | Yes (`-qh` + Browser) | `890fe93` |
 | 2026-12-03 | `SLIDE-03B` | Changed left-axis label `Static` to `\delta_{\text{static}}`, replaced `F(t) Pulse (t_0)` with a clean `t_0` tick and label at the right vertical edge of the pulse rectangle. | `manim_scenes/scenes/slide_03b_transient_shock.py`, `presentation/assets/videos/SLIDE_03B_TransientShockScene.mp4`, `SLIDE_DETAIL_TRACKER.md` | Yes (`-qh` + Browser) | `1bd7f01` |
 | 2026-12-03 | *STAGE* | Made the bottom-right slide number (`#slide-num-input`) directly clickable and editable while preserving exact borderless serif styling: type a slide number (`1–26`) and press `Enter` to jump, or `Escape`/blur to cancel without triggering slide advance. | `presentation/index.html`, `presentation/css/style.css`, `presentation/js/main.js`, `SLIDE_DETAIL_TRACKER.md` | Browser (`-` UI only) | `d70f7db` |
-| 2026-12-03 | `SLIDE-03C` | Redesigned `05 / 26` (`StaticsFailureScene`, Option 1) with symmetric side-by-side `Static` vs `Dynamic Shock` vertical spring-mass animations ($\delta_{\text{st}}$ vs $2\,\delta_{\text{st}}$), quadratic strain-energy bars ($U_{\text{st}}$ vs $4\,U_{\text{st}}$ with 4-block divider lines), and unclipped summary equation ($x_{\max}=2\,\delta_{\text{st}}\implies U_{\text{dyn}}=4\,U_{\text{st}}$). Also fixed `#slide-num-input` focus release back to `#stage` after `Enter`/`Escape` so `Space` advances immediately. Signed off. | `manim_scenes/scenes/slide_03c_statics_failure.py`, `presentation/assets/videos/SLIDE_03C_StaticsFailureScene.mp4`, `presentation/css/style.css`, `presentation/js/main.js`, `SLIDE_DETAIL_TRACKER.md` | Yes (`-qh` + Browser) | *(see git log)* |
+| 2026-12-03 | `SLIDE-03C` | Redesigned `05 / 26` (`StaticsFailureScene`, Option 1) with symmetric side-by-side `Static` vs `Dynamic Shock` vertical spring-mass animations ($\delta_{\text{st}}$ vs $2\,\delta_{\text{st}}$), quadratic strain-energy bars ($U_{\text{st}}$ vs $4\,U_{\text{st}}$ with 4-block divider lines), and unclipped summary equation ($x_{\max}=2\,\delta_{\text{st}}\implies U_{\text{dyn}}=4\,U_{\text{st}}$). Also fixed `#slide-num-input` focus release back to `#stage` after `Enter`/`Escape` so `Space` advances immediately. Signed off. | `manim_scenes/scenes/slide_03c_statics_failure.py`, `presentation/assets/videos/SLIDE_03C_StaticsFailureScene.mp4`, `presentation/css/style.css`, `presentation/js/main.js`, `SLIDE_DETAIL_TRACKER.md` | Yes (`-qh` + Browser) | `3f36f3a` |
+| 2026-12-03 | `SLIDE-04A` | Redesigned `06 / 26` (`ShockComparisonScene`, Option 1) with physical source silhouettes (falling drop container vs separating stage halves), true-contrast $a(t)$ vs $t$ waveforms (broad $\sim 50\text{ ms}$, $\sim 50g$, $\Delta v$ half-sine vs sharp $< 1\text{ ms}$, $\sim 5{,}000g$ high-frequency ringing burst), and un-cluttered regime takeaway labels (`High Impulse (\Delta v)` / `Structural Flexure` vs `High Frequency (> 1 kHz)` / `Fractures Electronics`). Cuepoints `1.8, 5.5, 9.5`. Signed off. | `manim_scenes/scenes/slide_04a_shock_comparison.py`, `presentation/assets/videos/SLIDE_04A_ShockComparisonScene.mp4`, `SLIDE_DETAIL_TRACKER.md` | Yes (`-qh` + Browser) | *(see git log)* |
 
 ---
 
