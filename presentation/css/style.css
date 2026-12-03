@@ -69,6 +69,7 @@ body.cursor-hidden * {
 .presentation-stage,
 #stage {
   position: relative;
+  outline: none;
   width: 100vw;
   height: 56.25vw; /* 16:9 fallback */
   max-width: 177.78vh; /* 16/9 * 100vh: Pillarboxing on ultrawide */

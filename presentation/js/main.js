@@ -139,8 +139,21 @@ class PresentationController {
 
     // Inline slide-number jump input ("01 / 26" -> type number + Enter)
     if (this.slideNumInput) {
+      if (this.stage && !this.stage.hasAttribute('tabindex')) {
+        this.stage.tabIndex = -1;
+      }
+
       const syncInputToCurrent = () => {
         this.slideNumInput.value = String(this.currentSlideIndex + 1).padStart(2, '0');
+      };
+
+      const releaseInputFocus = () => {
+        try {
+          const len = this.slideNumInput.value.length;
+          this.slideNumInput.setSelectionRange(len, len);
+        } catch (err) {}
+        this.slideNumInput.blur();
+        if (this.stage) this.stage.focus({ preventScroll: true });
       };
 
       this.slideNumInput.addEventListener('click', (e) => {
@@ -162,16 +175,19 @@ class PresentationController {
           } else {
             syncInputToCurrent();
           }
-          this.slideNumInput.blur();
+          releaseInputFocus();
         } else if (e.key === 'Escape') {
           e.preventDefault();
           syncInputToCurrent();
-          this.slideNumInput.blur();
+          releaseInputFocus();
         }
       });
 
       this.slideNumInput.addEventListener('blur', () => {
         syncInputToCurrent();
+        try {
+          window.getSelection()?.removeAllRanges();
+        } catch (err) {}
       });
     }
   }
