@@ -6,14 +6,15 @@ Speaker: Person 1 (Physical Intuition & Foundations)
 
 Strict 3Blue1Brown Minimalist Visual Choreography:
   - Pure #000000 canvas, zero top header banners, zero horizontal divider rules,
-    zero generic textbook spring-damper boxes.
+    zero axes clutter or label clutter.
   - TitleCardSeg1: Signature 3b1b Write() stroke-draw-and-fill of
     "Shock Response Spectrum (SRS)" centered on black canvas, followed by subtitle
     fade-in. Holds clean resting frame.
   - TitleCardSeg2: Seamless handoff from centered title resting frame -> title
-    glides up -> a half-sine shock pulse F(t) excites a continuous spectrum of
-    SDOF oscillators across frequency ratio t0/tau_n -> real analytical dynamic
-    oscillations surge and trace out the luminous Maximax SRS Envelope Curve.
+    glides up -> minimalist slow-motion bouncy ball shock simulator on the left
+    (fall -> elastic compression against floor -> rebound with decaying elastic
+    ringdown) directly drives a label-free glowing waveform to the right
+    (coral-red primary impact pulse -> cyan damped residual oscillations).
   - TitleCardScene: Unified continuous sequence of both segments.
 """
 
@@ -28,9 +29,8 @@ SHOCK_RED  = ManimColor("#FF644E")
 AMBER      = ManimColor("#FFB703")
 TEXT_WHITE = ManimColor("#FFFFFF")
 TEXT_MUTED = ManimColor("#B0B8C4")
-TEXT_DIM   = ManimColor("#475569")
-AXIS_DIM   = ManimColor("#334155")
-REF_DIM    = ManimColor("#1E293B")
+FLOOR_COL  = ManimColor("#475569")
+BASE_DIM   = ManimColor("#1E293B")
 
 
 def make_title_group():
@@ -48,237 +48,232 @@ def make_title_group():
     return VGroup(main_title, subtitle).arrange(DOWN, buff=0.26).move_to(ORIGIN), main_title, subtitle
 
 
-def eval_half_sine_dlf(t, betas):
+def eval_ball_physics(t):
     """
-    Exact analytical normalized displacement x(t)/delta_st for an SDOF oscillator
-    with period ratio beta = t0 / tau_n under a unit-duration half-sine pulse
-    (0 <= t <= 1) followed by free vibration with light decay for visual settling.
+    Returns (y_center, semi_a, semi_b, stress_norm, wave_val, phase)
+    for slow-motion drop, elastic impact compression, and rebound ringdown:
+      - Phase 0 (0.00 <= t < 0.70): Free fall from y_start (+0.55) to impact (-1.71)
+      - Phase 1 (0.70 <= t <= 1.60): Elastic ground compression (half-sine squash)
+      - Phase 2 (1.60 <  t <= 5.40): Upward parabolic rebound + C1-continuous
+                                     decaying elastic squash/stretch ringdown
     """
-    betas = np.asarray(betas, dtype=float)
-    wp = np.pi
-    wn = 2.0 * np.pi * betas
-    r = 1.0 / (2.0 * betas)
+    R = 0.54
+    y_floor = -2.25
+    y_contact = y_floor + R  # -1.71
+    y_start = 0.55
 
-    if t <= 0.0:
-        return np.zeros_like(betas)
+    t_hit = 0.70
+    t0 = 0.90
+    t_off = t_hit + t0       # 1.60
+    t_end = 5.40
 
-    # Singularity-safe evaluation near r = 1 (beta = 0.5)
-    near_res = np.abs(1.0 - r * r) < 1e-4
-    r_safe = np.where(near_res, 2.0, r)
-    c = 1.0 / (1.0 - r_safe * r_safe)
+    delta_b = 0.22           # max vertical compression radius reduction (54 -> 32)
+    omega_ring = 8.4         # rad/s (~4.8 cycles during rebound)
+    zeta_ring = 0.088        # smooth decaying ringdown
 
-    if t <= 1.0:
-        gen = c * (np.sin(wp * t) - r_safe * np.sin(wn * t))
-        res = 0.5 * (np.sin(wp * t) - wp * t * np.cos(wp * t))
-        return np.where(near_res, res, gen)
+    # Match C1 vertical expansion rate at liftoff:
+    # db/dt|_{t_off} = delta_b * pi / t0  ==  A_ring * omega_ring
+    a_ring = (delta_b * np.pi / t0) / omega_ring
 
-    # Boundary state at t = 1 (t = t0)
-    x0_gen = c * (np.sin(wp) - r_safe * np.sin(wn))
-    v0_gen = c * (wp * np.cos(wp) - r_safe * wn * np.cos(wn))
+    if t < t_hit:
+        u = max(0.0, t / t_hit)
+        y_c = y_start - (y_start - y_contact) * (u * u)
+        return y_c, R, R, 0.0, 0.0, 0
 
-    x0_res = 0.5 * (np.sin(wp) - wp * np.cos(wp))
-    v0_res = 0.0
+    if t <= t_off:
+        u = (t - t_hit) / t0
+        squash = np.sin(np.pi * u)
+        b = R - delta_b * squash
+        a = (R * R) / b      # area-preserving horizontal stretch
+        y_c = y_floor + b    # bottom remains flush on floor
+        return y_c, a, b, squash, squash, 1
 
-    x0 = np.where(near_res, x0_res, x0_gen)
-    v0 = np.where(near_res, v0_res, v0_gen)
+    dt = min(t - t_off, t_end - t_off)
+    dt_max = t_end - t_off
 
-    dt = t - 1.0
-    # Undamped until all low-beta peaks complete (t ~ 3.0), then smooth settle
-    settle = np.exp(-1.60 * max(0.0, t - 3.0))
-    return settle * (x0 * np.cos(wn * dt) + (v0 / wn) * np.sin(wn * dt))
+    # Smooth slow-motion gravity arc rising to apex near dt = 2.95s, hovering gently
+    dt_apex = 2.95
+    h_rebound = 1.92
+    tau = dt / dt_apex
+    y_c = y_contact + h_rebound * (2.0 * tau - tau * tau)
+
+    # C1-continuous damped elastic ringdown of sphere (R - b > 0 = squash, < 0 = stretch)
+    decay = np.exp(-zeta_ring * omega_ring * dt)
+    # Extra gentle tail taper right near t_end so final resting sphere & trace are calm
+    tail = 1.0 - 0.65 * max(0.0, (dt - 0.75 * dt_max) / (0.25 * dt_max)) ** 2
+    comp_air = -a_ring * decay * tail * np.sin(omega_ring * dt)
+    b = R - comp_air
+    a = (R * R) / b
+    wave_val = comp_air / delta_b
+    stress_norm = 0.25 * decay * abs(np.sin(omega_ring * dt))
+    return y_c, a, b, stress_norm, wave_val, 2
 
 
-def precompute_srs_history(betas, t_samples):
+def play_ball_shock_simulator(scene):
     """
-    Precomputes instantaneous displacement y(t, beta) and running maximax
-    envelope env(t, beta) = max_{0 <= tau <= t} |y(tau, beta)| over t_samples.
+    Animates the minimal, completely label-free bouncy ball shock simulator:
+      - Clean floor on left + faint baseline on right.
+      - Ball falls, compresses against floor (glowing coral-red), and rebounds
+        with visible elastic ringdown while drawing the impact pulse and residual
+        shock wave continuously to the right.
     """
-    n_t = len(t_samples)
-    n_b = len(betas)
-    y_hist = np.zeros((n_t, n_b))
-    env_hist = np.zeros((n_t, n_b))
-    running_max = np.zeros(n_b)
+    ball_x = -4.35
+    y_floor = -2.25
 
-    for idx, t in enumerate(t_samples):
-        y = eval_half_sine_dlf(t, betas)
-        y_hist[idx] = y
-        running_max = np.maximum(running_max, np.abs(y))
-        env_hist[idx] = running_max
+    x_wave_start = -2.65
+    x_wave_end = 5.45
+    y_wave_base = -1.45
+    wave_amp = 1.72
 
-    return y_hist, env_hist
+    t_hit = 0.70
+    t_off = 1.60
+    t_end = 5.40
 
-
-def interpolate_history(t, t_samples, hist):
-    """Linearly interpolates precomputed array along time axis."""
-    if t <= t_samples[0]:
-        return hist[0]
-    if t >= t_samples[-1]:
-        return hist[-1]
-    pos = np.searchsorted(t_samples, t)
-    t0, t1 = t_samples[pos - 1], t_samples[pos]
-    alpha = (t - t0) / (t1 - t0)
-    return (1.0 - alpha) * hist[pos - 1] + alpha * hist[pos]
-
-
-def play_srs_motif(scene):
-    """
-    Animates the minimal Shock Response Spectrum motif:
-      1. Quiet baseline + 25 spectral oscillator nodes + subtle university mark.
-      2. Minimal half-sine shock pulse F(t) enters on upper-left.
-      3. Shock excites the 25 oscillators across t0/tau_n, dynamically tracing
-         the continuous Maximax SRS envelope curve and highlighting its peak.
-    """
-    x_min, x_max = -5.1, 5.1
-    y_base = -0.95
-    y_scale = 0.92
-
-    # Baseline & static DLF = 1 reference
-    baseline = Arrow(
-        start=[x_min - 0.15, y_base, 0],
-        end=[x_max + 0.35, y_base, 0],
-        buff=0,
-        color=AXIS_DIM,
-        stroke_width=1.8,
-        tip_length=0.14,
-        max_tip_length_to_length_ratio=0.04,
+    floor_line = Line(
+        [-5.60, y_floor, 0], [-3.10, y_floor, 0],
+        color=FLOOR_COL, stroke_width=2.6,
     )
-    static_ref = DashedLine(
-        start=[x_min, y_base + y_scale, 0],
-        end=[x_max, y_base + y_scale, 0],
-        dash_length=0.10,
-        dashed_ratio=0.45,
-        color=REF_DIM,
-        stroke_width=1.4,
-    )
-    axis_lbl = MathTex(r"t_0 / \tau_n", font_size=28, color=ManimColor("#94A3B8")).next_to(
-        baseline.get_end(), RIGHT, buff=0.14
-    )
-    ref_lbl = MathTex(r"1", font_size=26, color=ManimColor("#64748B")).next_to(
-        static_ref.get_start(), LEFT, buff=0.16
+    wave_baseline = Line(
+        [x_wave_start, y_wave_base, 0], [x_wave_end, y_wave_base, 0],
+        color=BASE_DIM, stroke_width=1.5,
     )
 
-    # Subtle bottom-left institution mark (clear of bottom-right HUD counter)
     affiliation = Tex(
         r"\textsc{University of Tehran}",
         font_size=24,
         color=UT_BLUE,
-    ).set_opacity(0.95).to_edge(DOWN, buff=0.38).to_edge(LEFT, buff=0.72)
+    ).set_opacity(0.92).to_edge(DOWN, buff=0.38).to_edge(LEFT, buff=0.72)
 
-    # Compact half-sine input shock pulse floating cleanly in upper-left space
-    p_x0, p_x1 = -5.05, -3.55
-    p_y0, p_h = 0.25, 0.72
-    p_xs = np.linspace(p_x0, p_x1, 60)
-    p_pts = [
-        [x, p_y0 + p_h * np.sin(np.pi * (x - p_x0) / (p_x1 - p_x0)), 0]
-        for x in p_xs
-    ]
-    pulse_base = Line([p_x0 - 0.12, p_y0, 0], [p_x1 + 0.20, p_y0, 0], color=AXIS_DIM, stroke_width=1.4)
-    pulse_curve = VMobject().set_points_smoothly(p_pts).set_color(SHOCK_RED).set_stroke(width=3.4)
-    pulse_fill = Polygon(
-        [p_x0, p_y0, 0], *p_pts, [p_x1, p_y0, 0],
-        stroke_width=0, fill_color=SHOCK_RED, fill_opacity=0.16,
-    )
-    pulse_lbl = MathTex(r"F(t)", font_size=30, color=SHOCK_RED).next_to(pulse_curve, RIGHT, buff=0.18)
-
-    # Log-spaced spectral coordinates: beta = t0 / tau_n in [0.10, 4.0]
-    n_stems = 25
-    n_curve = 180
-    beta_min, beta_max = 0.10, 4.0
-
-    xs_stems = np.linspace(-4.85, 4.85, n_stems)
-    betas_stems = np.geomspace(beta_min, beta_max, n_stems)
-
-    xs_curve = np.linspace(-4.85, 4.85, n_curve)
-    betas_curve = np.geomspace(beta_min, beta_max, n_curve)
-
-    t_samples = np.linspace(0.0, 5.8, 360)
-    y_stems_hist, _ = precompute_srs_history(betas_stems, t_samples)
-    _, env_curve_hist = precompute_srs_history(betas_curve, t_samples)
+    # Pre-sample full waveform trajectory for crisp smooth rendering
+    n_pts = 480
+    ts_grid = np.linspace(0.0, t_end, n_pts)
+    xs_grid = x_wave_start + (ts_grid / t_end) * (x_wave_end - x_wave_start)
+    ys_grid = np.zeros(n_pts)
+    for idx, tv in enumerate(ts_grid):
+        _, _, _, _, w_val, _ = eval_ball_physics(tv)
+        ys_grid[idx] = y_wave_base + wave_amp * w_val
 
     t_tracker = ValueTracker(0.0)
 
-    def build_oscillators():
+    def t_to_x(t_val):
+        return x_wave_start + (t_val / t_end) * (x_wave_end - x_wave_start)
+
+    def build_ball_and_floor_glow():
         t_now = t_tracker.get_value()
-        y_now = interpolate_history(t_now, t_samples, y_stems_hist)
-        group = VGroup()
-        for x, y_val in zip(xs_stems, y_now):
-            y_tip = y_base + y_scale * y_val
-            # Color shifts subtly from cyan toward amber near high dynamic overshoot
-            amp = min(1.0, max(0.0, (abs(y_val) - 0.85) / 0.92))
-            node_col = interpolate_color(CYAN, AMBER, amp)
-            stem = Line(
-                [x, y_base, 0], [x, y_tip, 0],
-                color=node_col, stroke_width=1.8, stroke_opacity=0.55,
+        y_c, a, b, stress, _, phase = eval_ball_physics(t_now)
+
+        body_col = interpolate_color(CYAN, SHOCK_RED, min(1.0, stress * 1.15))
+        outer = Ellipse(
+            width=2.0 * a,
+            height=2.0 * b,
+            color=body_col,
+            stroke_width=3.6,
+            fill_color=body_col,
+            fill_opacity=0.20 + 0.16 * stress,
+        ).move_to([ball_x, y_c, 0])
+
+        inner = Ellipse(
+            width=0.78 * a,
+            height=0.78 * b,
+            color=interpolate_color(UT_BLUE, AMBER, stress),
+            stroke_width=1.6,
+            stroke_opacity=0.55,
+            fill_opacity=0.0,
+        ).move_to([ball_x, y_c, 0])
+
+        group = VGroup(outer, inner)
+
+        # Subtle warm contact flash right at floor footprint during compression
+        if phase == 1 and stress > 0.02:
+            contact_glow = Line(
+                [ball_x - 0.85 * a, y_floor, 0],
+                [ball_x + 0.85 * a, y_floor, 0],
+                color=SHOCK_RED,
+                stroke_width=4.2 * stress + 1.0,
+                stroke_opacity=0.85 * stress,
             )
-            dot = Dot([x, y_tip, 0], radius=0.055, color=node_col)
-            group.add(stem, dot)
+            group.add(contact_glow)
+
         return group
 
-    def build_srs_envelope():
+    def build_emitted_wave():
         t_now = t_tracker.get_value()
-        if t_now <= 0.02:
-            return Line([xs_curve[0], y_base, 0], [xs_curve[0], y_base, 0], stroke_width=0)
-        env_now = interpolate_history(t_now, t_samples, env_curve_hist)
-        pts = [[x, y_base + y_scale * e_val, 0] for x, e_val in zip(xs_curve, env_now)]
-        curve = VMobject().set_points_as_corners(pts)
-        curve.set_color(CYAN)
-        curve.set_stroke(width=4.0)
-        return curve
+        _, _, _, _, w_now, _ = eval_ball_physics(t_now)
+        x_now = t_to_x(t_now)
+        y_now = y_wave_base + wave_amp * w_now
 
-    def build_pulse_tracer():
-        t_now = t_tracker.get_value()
-        if t_now <= 0.01 or t_now >= 1.0:
-            return Dot([p_x0, p_y0, 0], radius=0.001, fill_opacity=0)
-        px = p_x0 + t_now * (p_x1 - p_x0)
-        py = p_y0 + p_h * np.sin(np.pi * t_now)
-        return Dot([px, py, 0], radius=0.07, color=AMBER)
+        group = VGroup()
 
-    resting_nodes = VGroup(*[Dot([x, y_base, 0], radius=0.055, color=CYAN) for x in xs_stems])
-    oscillators = always_redraw(build_oscillators)
-    srs_envelope = always_redraw(build_srs_envelope)
-    pulse_tracer = always_redraw(build_pulse_tracer)
+        # Segment 0: Pre-impact calm baseline (0 .. min(t_now, t_hit))
+        if t_now > 0.02:
+            x_calm_end = t_to_x(min(t_now, t_hit))
+            group.add(
+                Line(
+                    [x_wave_start, y_wave_base, 0],
+                    [x_calm_end, y_wave_base, 0],
+                    color=FLOOR_COL,
+                    stroke_width=2.4,
+                )
+            )
 
-    # Peak resonant marker (exact peak of half-sine SRS at beta ~ 0.808, DLF ~ 1.768)
-    peak_idx = int(np.argmax(env_curve_hist[-1]))
-    peak_pt = [xs_curve[peak_idx], y_base + y_scale * env_curve_hist[-1, peak_idx], 0]
-    peak_dot = Dot(peak_pt, radius=0.08, color=SHOCK_RED)
-    peak_halo = Circle(radius=0.16, color=SHOCK_RED, stroke_width=2.0, stroke_opacity=0.60).move_to(peak_pt)
-    srs_lbl = MathTex(r"\text{SRS}", font_size=32, color=CYAN).next_to(peak_pt, UP + RIGHT, buff=0.16)
+        # Segment 1: Coral-red impact pulse + translucent fill (t_hit .. min(t_now, t_off))
+        if t_now > t_hit:
+            t_p_end = min(t_now, t_off)
+            mask = (ts_grid >= t_hit) & (ts_grid <= t_p_end)
+            p_pts = [[xs_grid[i], ys_grid[i], 0] for i in np.where(mask)[0]]
+            p_pts.insert(0, [t_to_x(t_hit), y_wave_base, 0])
+            p_pts.append([t_to_x(t_p_end), y_wave_base + wave_amp * eval_ball_physics(t_p_end)[4], 0])
 
-    # Reveal baseline & resting nodes
+            if len(p_pts) >= 2:
+                pulse_line = VMobject().set_points_as_corners(p_pts)
+                pulse_line.set_color(SHOCK_RED).set_stroke(width=3.8)
+                fill_pts = [[t_to_x(t_hit), y_wave_base, 0]] + p_pts + [[t_to_x(t_p_end), y_wave_base, 0]]
+                pulse_fill = Polygon(
+                    *fill_pts,
+                    stroke_width=0,
+                    fill_color=SHOCK_RED,
+                    fill_opacity=0.16,
+                )
+                group.add(pulse_fill, pulse_line)
+
+        # Segment 2: Cyan damped residual oscillations (t_off .. t_now)
+        if t_now > t_off:
+            mask = (ts_grid >= t_off) & (ts_grid <= t_now)
+            r_pts = [[xs_grid[i], ys_grid[i], 0] for i in np.where(mask)[0]]
+            r_pts.insert(0, [t_to_x(t_off), y_wave_base, 0])
+            r_pts.append([x_now, y_now, 0])
+
+            if len(r_pts) >= 2:
+                res_line = VMobject().set_points_as_corners(r_pts)
+                res_line.set_color(CYAN).set_stroke(width=3.4)
+                group.add(res_line)
+
+        # Active glowing tracer head while drawing
+        if 0.02 < t_now < t_end - 0.03:
+            dot_col = SHOCK_RED if (t_hit <= t_now <= t_off) else CYAN
+            group.add(Dot([x_now, y_now, 0], radius=0.065, color=dot_col))
+
+        return group
+
+    # Initial resting setup at t = 0 before physics run
+    init_ball = build_ball_and_floor_glow()
+    live_ball = always_redraw(build_ball_and_floor_glow)
+    live_wave = always_redraw(build_emitted_wave)
+
     scene.play(
-        FadeIn(baseline),
-        FadeIn(static_ref),
-        FadeIn(axis_lbl),
-        FadeIn(ref_lbl),
-        FadeIn(resting_nodes),
+        FadeIn(floor_line),
+        FadeIn(wave_baseline),
+        FadeIn(init_ball, shift=DOWN * 0.15),
         FadeIn(affiliation),
-        run_time=0.8,
-    )
-
-    # Shock pulse enters & drives spectral excitation + SRS envelope trace
-    scene.play(
-        Create(pulse_base),
-        FadeIn(pulse_fill),
-        Create(pulse_curve),
-        FadeIn(pulse_lbl),
         run_time=0.75,
     )
 
-    scene.remove(resting_nodes)
-    scene.add(oscillators, srs_envelope, pulse_tracer)
+    scene.remove(init_ball)
+    scene.add(live_ball, live_wave)
     scene.play(
-        t_tracker.animate.set_value(5.8),
-        run_time=4.0,
+        t_tracker.animate.set_value(t_end),
+        run_time=4.8,
         rate_func=linear,
-    )
-    scene.remove(pulse_tracer)
-
-    scene.play(
-        FadeIn(peak_dot, scale=0.6),
-        Create(peak_halo),
-        FadeIn(srs_lbl, shift=UP * 0.12),
-        run_time=0.65,
     )
     scene.wait(2.4)
 
@@ -301,7 +296,7 @@ class TitleCardSeg1(Scene):
 class TitleCardSeg2(Scene):
     """
     Step 1: Seamless transition from centered title -> title glides upward ->
-    minimal kinetic SRS construction motif animates cleanly below.
+    minimalist slow-motion bouncy ball impact + residual wave simulator runs below.
     """
 
     def construct(self):
@@ -310,10 +305,10 @@ class TitleCardSeg2(Scene):
         self.add(title_group)
 
         self.play(
-            title_group.animate.move_to([0, 2.30, 0]),
-            run_time=1.1,
+            title_group.animate.move_to([0, 2.35, 0]),
+            run_time=1.0,
         )
-        play_srs_motif(self)
+        play_ball_shock_simulator(self)
 
 
 class TitleCardScene(Scene):
@@ -328,7 +323,7 @@ class TitleCardScene(Scene):
         self.wait(1.5)
 
         self.play(
-            title_group.animate.move_to([0, 2.30, 0]),
-            run_time=1.1,
+            title_group.animate.move_to([0, 2.35, 0]),
+            run_time=1.0,
         )
-        play_srs_motif(self)
+        play_ball_shock_simulator(self)
