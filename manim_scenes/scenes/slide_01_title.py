@@ -4,17 +4,15 @@ Presentation: Shock Response Spectrum (SRS)
 Academic Context: Mechanical Vibrations (Semester 5) — University of Tehran
 Speaker: Person 1 (Physical Intuition & Foundations)
 
-Strict 3Blue1Brown Minimalist Visual Choreography:
-  - Pure #000000 canvas, zero top header banners, zero horizontal divider rules,
-    zero axes clutter or label clutter.
+Visual Choreography:
   - TitleCardSeg1: Signature 3b1b Write() stroke-draw-and-fill of
-    "Shock Response Spectrum (SRS)" centered on black canvas, followed by subtitle
-    fade-in. Holds clean resting frame.
+    "Shock Response Spectrum (SRS)" centered on pure #000000 canvas, followed by
+    subtitle fade-in. Holds clean resting frame.
   - TitleCardSeg2: Seamless handoff from centered title resting frame -> title
-    glides up -> minimalist slow-motion bouncy ball shock simulator on the left
-    (fall -> elastic compression against floor -> rebound with decaying elastic
-    ringdown) directly drives a label-free glowing waveform to the right
-    (coral-red primary impact pulse -> cyan damped residual oscillations).
+    glides up while University of Tehran & Department of Mechanical Engineering
+    header animates in at the top -> slow-motion elastic bouncy ball shock
+    simulator on the left (fall -> coral compression -> rebound with decaying
+    elastic ringdown) drives a label-free glowing waveform to the right.
   - TitleCardScene: Unified continuous sequence of both segments.
 """
 
@@ -29,6 +27,7 @@ SHOCK_RED  = ManimColor("#FF644E")
 AMBER      = ManimColor("#FFB703")
 TEXT_WHITE = ManimColor("#FFFFFF")
 TEXT_MUTED = ManimColor("#B0B8C4")
+DEPT_MUTED = ManimColor("#94A3B8")
 FLOOR_COL  = ManimColor("#475569")
 BASE_DIM   = ManimColor("#1E293B")
 
@@ -37,48 +36,71 @@ def make_title_group():
     """Creates the canonical title + subtitle VGroup shared between Seg1 and Seg2."""
     main_title = Tex(
         r"\textbf{Shock Response Spectrum (SRS)}",
-        font_size=56,
+        font_size=52,
         color=TEXT_WHITE,
     )
     subtitle = Tex(
         r"Transient Shock Dynamics, SDOF Foundations \& Base Isolation Design",
-        font_size=27,
+        font_size=26,
         color=TEXT_MUTED,
     )
-    return VGroup(main_title, subtitle).arrange(DOWN, buff=0.26).move_to(ORIGIN), main_title, subtitle
+    return VGroup(main_title, subtitle).arrange(DOWN, buff=0.22).move_to(ORIGIN), main_title, subtitle
+
+
+def make_top_institution_header():
+    """Creates the University of Tehran & Department header at the top of the slide."""
+    univ_header = Tex(
+        r"\textsc{University of Tehran}",
+        font_size=26,
+        color=UT_BLUE,
+    ).move_to([0, 3.42, 0])
+
+    dept_header = Tex(
+        r"Department of Mechanical Engineering \quad $\bullet$ \quad Mechanical Vibrations",
+        font_size=19,
+        color=DEPT_MUTED,
+    ).next_to(univ_header, DOWN, buff=0.10)
+
+    header_rule = Line(
+        start=LEFT * 5.8,
+        end=RIGHT * 5.8,
+        color=UT_BLUE,
+        stroke_width=1.5,
+    ).next_to(dept_header, DOWN, buff=0.14)
+
+    return univ_header, dept_header, header_rule
 
 
 def eval_ball_physics(t):
     """
-    Returns (y_center, semi_a, semi_b, stress_norm, wave_val, phase)
+    Returns (y_center, semi_a, semi_b, stress_norm, wave_val)
     for slow-motion drop, elastic impact compression, and rebound ringdown:
-      - Phase 0 (0.00 <= t < 0.70): Free fall from y_start (+0.55) to impact (-1.71)
+      - Phase 0 (0.00 <= t < 0.70): Free fall from y_start (+0.45) to impact (-1.83)
       - Phase 1 (0.70 <= t <= 1.60): Elastic ground compression (half-sine squash)
       - Phase 2 (1.60 <  t <= 5.40): Upward parabolic rebound + C1-continuous
                                      decaying elastic squash/stretch ringdown
     """
-    R = 0.54
-    y_floor = -2.25
-    y_contact = y_floor + R  # -1.71
-    y_start = 0.55
+    R = 0.52
+    y_floor = -2.35
+    y_contact = y_floor + R  # -1.83
+    y_start = 0.45
 
     t_hit = 0.70
     t0 = 0.90
     t_off = t_hit + t0       # 1.60
     t_end = 5.40
 
-    delta_b = 0.22           # max vertical compression radius reduction (54 -> 32)
+    delta_b = 0.21           # max vertical compression radius reduction (52 -> 31)
     omega_ring = 8.4         # rad/s (~4.8 cycles during rebound)
     zeta_ring = 0.088        # smooth decaying ringdown
 
-    # Match C1 vertical expansion rate at liftoff:
-    # db/dt|_{t_off} = delta_b * pi / t0  ==  A_ring * omega_ring
+    # Match C1 vertical expansion rate at liftoff
     a_ring = (delta_b * np.pi / t0) / omega_ring
 
     if t < t_hit:
         u = max(0.0, t / t_hit)
         y_c = y_start - (y_start - y_contact) * (u * u)
-        return y_c, R, R, 0.0, 0.0, 0
+        return y_c, R, R, 0.0, 0.0
 
     if t <= t_off:
         u = (t - t_hit) / t0
@@ -86,44 +108,43 @@ def eval_ball_physics(t):
         b = R - delta_b * squash
         a = (R * R) / b      # area-preserving horizontal stretch
         y_c = y_floor + b    # bottom remains flush on floor
-        return y_c, a, b, squash, squash, 1
+        return y_c, a, b, squash, squash
 
     dt = min(t - t_off, t_end - t_off)
     dt_max = t_end - t_off
 
     # Smooth slow-motion gravity arc rising to apex near dt = 2.95s, hovering gently
     dt_apex = 2.95
-    h_rebound = 1.92
+    h_rebound = 1.90
     tau = dt / dt_apex
     y_c = y_contact + h_rebound * (2.0 * tau - tau * tau)
 
     # C1-continuous damped elastic ringdown of sphere (R - b > 0 = squash, < 0 = stretch)
     decay = np.exp(-zeta_ring * omega_ring * dt)
-    # Extra gentle tail taper right near t_end so final resting sphere & trace are calm
     tail = 1.0 - 0.65 * max(0.0, (dt - 0.75 * dt_max) / (0.25 * dt_max)) ** 2
     comp_air = -a_ring * decay * tail * np.sin(omega_ring * dt)
     b = R - comp_air
     a = (R * R) / b
     wave_val = comp_air / delta_b
     stress_norm = 0.25 * decay * abs(np.sin(omega_ring * dt))
-    return y_c, a, b, stress_norm, wave_val, 2
+    return y_c, a, b, stress_norm, wave_val
 
 
 def play_ball_shock_simulator(scene):
     """
     Animates the minimal, completely label-free bouncy ball shock simulator:
-      - Clean floor on left + faint baseline on right.
-      - Ball falls, compresses against floor (glowing coral-red), and rebounds
-        with visible elastic ringdown while drawing the impact pulse and residual
-        shock wave continuously to the right.
+      - Steady slate floor on left + faint baseline on right (floor stays slate).
+      - Ball falls, compresses against floor (ball shifts to coral-red), and
+        rebounds with visible elastic ringdown while drawing the impact pulse
+        and residual shock wave continuously to the right.
     """
     ball_x = -4.35
-    y_floor = -2.25
+    y_floor = -2.35
 
     x_wave_start = -2.65
     x_wave_end = 5.45
-    y_wave_base = -1.45
-    wave_amp = 1.72
+    y_wave_base = -1.52
+    wave_amp = 1.70
 
     t_hit = 0.70
     t_off = 1.60
@@ -138,19 +159,13 @@ def play_ball_shock_simulator(scene):
         color=BASE_DIM, stroke_width=1.5,
     )
 
-    affiliation = Tex(
-        r"\textsc{University of Tehran}",
-        font_size=24,
-        color=UT_BLUE,
-    ).set_opacity(0.92).to_edge(DOWN, buff=0.38).to_edge(LEFT, buff=0.72)
-
     # Pre-sample full waveform trajectory for crisp smooth rendering
     n_pts = 480
     ts_grid = np.linspace(0.0, t_end, n_pts)
     xs_grid = x_wave_start + (ts_grid / t_end) * (x_wave_end - x_wave_start)
     ys_grid = np.zeros(n_pts)
     for idx, tv in enumerate(ts_grid):
-        _, _, _, _, w_val, _ = eval_ball_physics(tv)
+        _, _, _, _, w_val = eval_ball_physics(tv)
         ys_grid[idx] = y_wave_base + wave_amp * w_val
 
     t_tracker = ValueTracker(0.0)
@@ -158,9 +173,9 @@ def play_ball_shock_simulator(scene):
     def t_to_x(t_val):
         return x_wave_start + (t_val / t_end) * (x_wave_end - x_wave_start)
 
-    def build_ball_and_floor_glow():
+    def build_ball():
         t_now = t_tracker.get_value()
-        y_c, a, b, stress, _, phase = eval_ball_physics(t_now)
+        y_c, a, b, stress, _ = eval_ball_physics(t_now)
 
         body_col = interpolate_color(CYAN, SHOCK_RED, min(1.0, stress * 1.15))
         outer = Ellipse(
@@ -181,24 +196,11 @@ def play_ball_shock_simulator(scene):
             fill_opacity=0.0,
         ).move_to([ball_x, y_c, 0])
 
-        group = VGroup(outer, inner)
-
-        # Subtle warm contact flash right at floor footprint during compression
-        if phase == 1 and stress > 0.02:
-            contact_glow = Line(
-                [ball_x - 0.85 * a, y_floor, 0],
-                [ball_x + 0.85 * a, y_floor, 0],
-                color=SHOCK_RED,
-                stroke_width=4.2 * stress + 1.0,
-                stroke_opacity=0.85 * stress,
-            )
-            group.add(contact_glow)
-
-        return group
+        return VGroup(outer, inner)
 
     def build_emitted_wave():
         t_now = t_tracker.get_value()
-        _, _, _, _, w_now, _ = eval_ball_physics(t_now)
+        _, _, _, _, w_now = eval_ball_physics(t_now)
         x_now = t_to_x(t_now)
         y_now = y_wave_base + wave_amp * w_now
 
@@ -255,16 +257,14 @@ def play_ball_shock_simulator(scene):
 
         return group
 
-    # Initial resting setup at t = 0 before physics run
-    init_ball = build_ball_and_floor_glow()
-    live_ball = always_redraw(build_ball_and_floor_glow)
+    init_ball = build_ball()
+    live_ball = always_redraw(build_ball)
     live_wave = always_redraw(build_emitted_wave)
 
     scene.play(
         FadeIn(floor_line),
         FadeIn(wave_baseline),
         FadeIn(init_ball, shift=DOWN * 0.15),
-        FadeIn(affiliation),
         run_time=0.75,
     )
 
@@ -295,8 +295,9 @@ class TitleCardSeg1(Scene):
 
 class TitleCardSeg2(Scene):
     """
-    Step 1: Seamless transition from centered title -> title glides upward ->
-    minimalist slow-motion bouncy ball impact + residual wave simulator runs below.
+    Step 1: Seamless transition from centered title -> title glides up while
+    University of Tehran & Department header enters at the top -> slow-motion
+    bouncy ball shock simulator runs below.
     """
 
     def construct(self):
@@ -304,9 +305,14 @@ class TitleCardSeg2(Scene):
         title_group, _, _ = make_title_group()
         self.add(title_group)
 
+        univ_header, dept_header, header_rule = make_top_institution_header()
+
         self.play(
-            title_group.animate.move_to([0, 2.35, 0]),
-            run_time=1.0,
+            title_group.animate.move_to([0, 1.92, 0]),
+            FadeIn(univ_header, shift=DOWN * 0.25),
+            FadeIn(dept_header, shift=DOWN * 0.20),
+            GrowFromCenter(header_rule),
+            run_time=1.2,
         )
         play_ball_shock_simulator(self)
 
@@ -317,13 +323,17 @@ class TitleCardScene(Scene):
     def construct(self):
         self.camera.background_color = BG_BLACK
         title_group, main_title, subtitle = make_title_group()
+        univ_header, dept_header, header_rule = make_top_institution_header()
 
         self.play(Write(main_title), run_time=1.8)
         self.play(FadeIn(subtitle, shift=UP * 0.20), run_time=0.9)
         self.wait(1.5)
 
         self.play(
-            title_group.animate.move_to([0, 2.35, 0]),
-            run_time=1.0,
+            title_group.animate.move_to([0, 1.92, 0]),
+            FadeIn(univ_header, shift=DOWN * 0.25),
+            FadeIn(dept_header, shift=DOWN * 0.20),
+            GrowFromCenter(header_rule),
+            run_time=1.2,
         )
         play_ball_shock_simulator(self)
