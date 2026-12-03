@@ -88,12 +88,17 @@ class TransientShockScene(Scene):
             fill_opacity=0.22,
         )
 
-        # Single crisp label cleanly beneath the pulse (free of waveform)
-        pulse_annot = Tex(
-            r"$F(t)$ Pulse ($t_0$)",
-            font_size=24,
+        # Exact pulse end marker t_0 aligned with the right vertical edge of the rectangle
+        t0_tick = Line(
+            axes.c2p(1.0, -0.09),
+            axes.c2p(1.0, 0.09),
             color=DANGER_RED,
-        ).next_to(axes.c2p(0.5, 0), DOWN, buff=0.20)
+            stroke_width=2.4,
+        )
+        pulse_annot = VGroup(
+            t0_tick,
+            MathTex(r"t_0", font_size=28, color=DANGER_RED).next_to(axes.c2p(1.0, 0), DOWN, buff=0.18),
+        )
 
         # Static Reference Line (placed off-curve on the left margin to eliminate collision)
         line_static = DashedLine(
@@ -103,9 +108,9 @@ class TransientShockScene(Scene):
             stroke_width=2.0,
             dash_length=0.10,
         )
-        lbl_static = Tex(
-            r"Static",
-            font_size=24,
+        lbl_static = MathTex(
+            r"\delta_{\text{static}}",
+            font_size=28,
             color=FORCE_GOLD,
         ).next_to(axes.c2p(0, 1.0), LEFT, buff=0.16)
 
