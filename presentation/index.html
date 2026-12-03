@@ -286,18 +286,18 @@
                data-speaker-name="Person 2: Mathematical Theory &amp; Derivations" 
                data-time-budget="150" 
                data-quiz-trigger="" 
-               data-cuepoints="3.5, 8.5, 11.5, 17.0"
-               data-mobile-summary="Impulse Response Function &amp; The Duhamel Convolution Integral: Superposition of infinitesimal impulses." 
-               data-mobile-notes="The Duhamel Convolution Integral: Grounded in linear superposition. Any arbitrary transient pulse F(t) is sliced into infinitesimal impulses dI = F(tau)*dtau, each producing an impulse response dx(t) = F(tau)*g(t - tau)*dtau. Integrating from 0 to t sums all past impulse responses. For base shock y''(t), the relative displacement z(t) is given by the Duhamel convolution with ground acceleration."
+               data-cuepoints="4.0, 9.0, 15.0, 21.0"
+               data-mobile-summary="Rao Sec. 4.5 Derivation: Unit impulse g(t) -> slicing F(tau) into impulses -> wavelet superposition -> Duhamel & base-shock integrals." 
+               data-mobile-notes="Rao (Ch. 4, Sec. 4.5) Duhamel Derivation: [4.0s] Start from SLIDE-08's impulse response g(t) = sin(w_n*t)/(m*w_n). Physically, a unit impulse F = 1 at t = 0 imparts initial velocity x'(0+) = 1/m (x(0) = 0), and scaling by F scales response to x(t) = F*g(t). [9.0s] Slice any arbitrary pulse F(tau) into strips of impulse dF_j = F(tau_j)*dtau. Each strip arrives at tau_j and launches a delayed wavelet dx_j(t) = F(tau_j)*g(t - tau_j)*dtau over elapsed age (t - tau_j). [15.0s] By linear superposition, all past wavelets add vertically at t: sum F(tau_j)*g(t - tau_j)*dtau -> int_0^t F(tau)*g(t - tau)*dtau as dtau -> 0, ringing freely once F = 0. [21.0s] Substitute undamped g(t - tau) and apply effective base inertia F_eff(tau) = -m*y''(tau): mass m cancels, leaving z(t) = -(1/w_n)*int_0^t y''(tau)*sin(w_n*(t - tau))*dtau — proving shock response depends strictly on natural frequency w_n."
                data-manim-scene="DuhamelConvolutionScene">
         <div class="slide-stage">
           <video class="stage-video" preload="metadata" playsinline muted>
             <source src="assets/videos/SLIDE_09_DuhamelConvolutionScene.mp4" type="video/mp4">
           </video>
           <!-- Controllable Step Triggers -->
-          <div class="step" data-step="1" data-cuepoint="8.5" data-step-name="Infinitesimal Impulse Slicing"></div>
-          <div class="step" data-step="2" data-cuepoint="11.5" data-step-name="Riemann Superposition Wave"></div>
-          <div class="step" data-step="3" data-cuepoint="17.0" data-step-name="Duhamel Convolution Integral"></div>
+          <div class="step" data-step="1" data-cuepoint="9.0" data-step-name="Impulse Slicing &amp; Shifted Wavelet"></div>
+          <div class="step" data-step="2" data-cuepoint="15.0" data-step-name="Wavelet Superposition to Integral"></div>
+          <div class="step" data-step="3" data-cuepoint="21.0" data-step-name="Undamped &amp; Base-Shock Duhamel"></div>
         </div>
       </section>
 

@@ -99,12 +99,11 @@ class PresentationController {
           video.classList.add('playing', 'loaded', 'ready');
         });
 
-        // Frame hold protection: prevents video from reaching ended state which clears buffer to black
+        // Frame hold protection: pause just before ended state without forcing a redundant seek
         video.addEventListener('timeupdate', () => {
           if (video.duration && !isNaN(video.duration) && video.duration > 0) {
             if (video.currentTime >= video.duration - 0.06 && !video.paused) {
               video.pause();
-              video.currentTime = Math.max(0, video.duration - 0.08);
             }
           }
         });
@@ -653,7 +652,14 @@ class PresentationController {
 
     this.mountVideo(video);
 
+    const enterToken = (video._enterToken || 0) + 1;
+    video._enterToken = enterToken;
+    let started = false;
+
     const onReadyToPlay = () => {
+      if (started || video._enterToken !== enterToken) return;
+      started = true;
+
       // Slide with frame-accurate cuepoints
       if (slide.dataset.cuepoints) {
         const cuepoints = slide.dataset.cuepoints.split(',').map(s => parseFloat(s.trim()));
@@ -662,14 +668,18 @@ class PresentationController {
           this.seekVideoTo(video, lastCue);
           video.classList.add('loaded', 'playing', 'ready');
         } else {
-          video.currentTime = 0;
+          if (video.currentTime > 0.05) {
+            video.currentTime = 0;
+          }
           video.classList.add('loaded', 'playing', 'ready');
           this.playVideoToCuepoint(video, cuepoints[0]);
         }
         return;
       }
 
-      video.currentTime = 0;
+      if (video.currentTime > 0.05) {
+        video.currentTime = 0;
+      }
 
       // Support slides that start in a paused initial state
       if (slide.dataset.pauseOnEntry === 'true' && this.currentFragmentIndex < 0) {
@@ -694,15 +704,17 @@ class PresentationController {
     if (video.readyState >= 1) {
       onReadyToPlay();
     } else {
-      video.addEventListener('loadedmetadata', () => onReadyToPlay(), { once: true });
+      video.addEventListener('loadedmetadata', onReadyToPlay, { once: true });
       setTimeout(() => {
-        if (!video.classList.contains('playing')) onReadyToPlay();
-      }, 120);
+        if (!started && video._enterToken === enterToken && video.readyState >= 1) {
+          onReadyToPlay();
+        }
+      }, 200);
     }
   }
 
   /**
-   * Play video up to a target cuepoint time and pause exactly there.
+   * Play video up to a target cuepoint time and pause cleanly on the rendered frame.
    */
   playVideoToCuepoint(video, targetTime) {
     if (!video) return;
@@ -729,7 +741,11 @@ class PresentationController {
       const safeTarget = calcSafeTarget();
       if (video.currentTime >= safeTarget - 0.03) {
         video.pause();
-        video.currentTime = safeTarget;
+        // Avoid redundant video.currentTime assignment on normal forward arrival,
+        // which triggers a range-seek frame flush (black screen) on static servers.
+        if (video.currentTime - safeTarget > 0.35) {
+          video.currentTime = safeTarget;
+        }
         video._rafId = null;
         return;
       }
