@@ -27,6 +27,7 @@
    - **10-Word Rule:** At most 10–15 English words on screen; >90% visual diagrams & math.
    - **Spoken Script in HTML `data-mobile-notes` ONLY** (`presentation/index.html`), never on the video canvas.
    - **One Visual Idea Per Screen:** Morph/replace or split sub-slides; never stack cluttered cards.
+   - **No `.stage-fallback` Placeholders:** Removed globally across all 26 slides so slides stay pure `#000000` until video frames paint — do **not** re-add `<div class="stage-fallback">`.
 2. **65-Inch TV / 6-Meter Readability:**
    - Main equations: `font_size >= 48` (prefer `50–56`).
    - Secondary labels / dimensions: `font_size >= 34`.
@@ -91,6 +92,7 @@ Status Legend: `[ ]` Not yet reviewed/detailed | `[~]` In Progress | `[x]` Detai
 | Date | Slide ID | Changes Made (Visuals, Math, Cuepoints, Script) | Files Modified | Verified (`-qh` + Browser)? | Commit |
 |---|---|---|---|---|---|
 | 2026-12-03 | *INIT* | Created `SLIDE_DETAIL_TRACKER.md` covering all 26 slides on top of base deck `a71b884`. | `SLIDE_DETAIL_TRACKER.md` | N/A | *(see git log)* |
+| 2026-12-03 | *DECK* | Removed all 26 `<div class="stage-fallback">` placeholder blocks and fallback watermark CSS rules so slides transition cleanly on pure `#000000` without flashing title/number text before video playback starts. | `presentation/index.html`, `presentation/css/style.css`, `SLIDE_DETAIL_TRACKER.md` | Browser (`-` CSS/HTML only) | *(see git log)* |
 
 ---
 
