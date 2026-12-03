@@ -12,7 +12,8 @@
 | **Current Phase** | **Slide-by-Slide Detailing & Polishing** (Base 26-slide deck is 100% built) |
 | **Active / Next Slide** | `SLIDE-01` (`TitleCardScene`) — ready to start detailing from Slide 01 |
 | **Slides Signed Off** | `0 / 26` |
-| **Base Commit** | `a71b884` (`fix(launcher): resolve CMD parenthesis syntax error causing immediate window closure`) |
+| **Manim Runtime** | **Manim Community `v0.22.1`** (`.venv` / `uv run manim`, Python 3.11.15) |
+| **Base Commit** | `fd7f657` (tracker initialized on top of `a71b884`) |
 | **Last Detailed Slide** | *None yet — starting fresh* |
 | **Open Issues / Blockers** | None |
 
@@ -34,10 +35,12 @@
 3. **Cuepoint & Step Integrity:**
    - If animation timing changes, extract exact pause timestamps from Manim and update **both** `data-cuepoints="..."` and `<div class="step" data-cuepoint="...">` in `presentation/index.html` (except `SLIDE-01` which uses `Seg1`/`Seg2` multi-segment playback, and `SLIDE-02` which runs continuously unless steps are added).
 4. **Render & Output Placement (`docs/MANIM_GUIDE.md`):**
-   - Fast visual layout check: `uv run manim -qm -s <script>.py <Scene>` (or `-qm` for 720p30 preview).
+   - Environment uses **Manim Community `v0.22.1`** via `uv run manim` (or `.\.venv\Scripts\manim.exe`).
+   - Fast visual layout check: `uv run manim -qm -s <script>.py <Scene>` (or `--dry_run` / `-qm` for 720p30 preview).
    - Final production render (1080p 60fps):
-     `uv run manim -qh -o <OUTPUT_NAME>.mp4 <script>.py <Scene>`
+     `uv run manim -qh --max-inflight-encoders 4 -o <OUTPUT_NAME>.mp4 <script>.py <Scene>`
    - Copy/output the `.mp4` directly to the exact target path under `presentation/assets/videos/`.
+   - Keep `--media_dir` at the default workspace `media/` folder (external `.gemini` paths fail `dvisvgm` on Windows).
    - Test locally via `python server.py` (HTTP 206 range streaming) or `run_presentation.bat`.
 5. **Git & Handoff Hygiene:**
    - **NEVER run `git add .` blindly** (there is an untracked `SRS_Presentation_Review.zip` in the root). Always stage explicit files (`git add manim_scenes/... presentation/index.html SLIDE_DETAIL_TRACKER.md`).

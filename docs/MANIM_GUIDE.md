@@ -1,7 +1,7 @@
 # Manim Presentation Engineering Guide
 
 **Course:** Mechanical Vibrations (Semester 5) — School of Mechanical Engineering, University of Tehran  
-**Technology:** Manim Community Edition (Python 3.11+ / `uv`), HTML5 Video Stage Integration
+**Technology:** Manim Community Edition **v0.22.1** (Python 3.11+ in `.venv` / `uv`), HTML5 Video Stage Integration
 
 This guide provides the definitive engineering and animation manual for authoring mathematical scenes in this project. All scenes must adhere to the **3Blue1Brown fullscreen aesthetic**, pure black canvas background invariants, frame-accurate step-cuepoint synchronization, and zero-conflict multi-speaker workspace isolation.
 
@@ -9,7 +9,7 @@ This guide provides the definitive engineering and animation manual for authorin
 
 ## 1. Environment & CLI Setup
 
-The project environment is managed via [`uv`](https://github.com/astral-sh/uv) or a standard Python virtual environment containing `manim`, `scipy`, `numpy`, and `moderngl`.
+The project environment runs **Manim Community v0.22.1** inside `.venv` (managed via [`uv`](https://github.com/astral-sh/uv)). Invoke via `uv run manim ...` or `.\.venv\Scripts\manim.exe`.
 
 ### Rendering Commands
 
@@ -18,16 +18,20 @@ The project environment is managed via [`uv`](https://github.com/astral-sh/uv) o
 uv run manim -qm manim_scenes/part3/slide_16_stress_verification.py StressVerificationScene
 
 # Full-Quality Production Freeze (1080p, 60 FPS — release standard)
-uv run manim -qh manim_scenes/part3/slide_16_stress_verification.py StressVerificationScene
+uv run manim -qh --max-inflight-encoders 4 manim_scenes/part3/slide_16_stress_verification.py StressVerificationScene
 
 # Ultra High-DPI Presentation Freeze (4K, 60 FPS)
-uv run manim -qk manim_scenes/part3/slide_16_stress_verification.py StressVerificationScene
+uv run manim -qk --max-inflight-encoders 4 manim_scenes/part3/slide_16_stress_verification.py StressVerificationScene
 ```
 
-### Useful CLI Flags for Development
-- `-s`: Render only the final frame as a `.png` snapshot (instant visual check of layout).
+### Useful CLI Flags for Development (`v0.22.1`)
+- `-s` / `--format=png`: Render only the final frame as a `.png` snapshot (instant visual check of layout).
+- `--dry_run`: Fast-verify scene script execution and animations without writing video files.
+- `--max-inflight-encoders 4`: Overlap video encoding with frame rendering for faster `-qh` / `-qk` builds.
 - `-p`: Automatically preview the rendered video upon completion.
 - `--disable_caching`: Force re-evaluation of all animation blocks if caching produces artifacts.
+- `uv run manim cache clear`: Clean Manim partial movie / render caches safely (`v0.22+`).
+- **Windows MiKTeX Path Note:** Keep `--media_dir` at the default project `media/` folder (relative path inside the workspace); passing external `.gemini` paths to `dvisvgm` can trigger Windows API error 87.
 
 ---
 
