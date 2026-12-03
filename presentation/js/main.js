@@ -37,6 +37,8 @@ class PresentationController {
     this.deckStatus = document.getElementById('deck-status');
     this.speakerBadge = document.getElementById('speaker-badge');
     this.slideCounter = document.getElementById('slide-counter');
+    this.slideNumInput = document.getElementById('slide-num-input');
+    this.slideTotal = document.getElementById('slide-total');
 
     // Timer & Telemetry State
     this.slideSecondsRemaining = 90;
@@ -134,6 +136,44 @@ class PresentationController {
       if (e.target.closest('button, a, input, textarea, select')) return;
       this.next();
     });
+
+    // Inline slide-number jump input ("01 / 26" -> type number + Enter)
+    if (this.slideNumInput) {
+      const syncInputToCurrent = () => {
+        this.slideNumInput.value = String(this.currentSlideIndex + 1).padStart(2, '0');
+      };
+
+      this.slideNumInput.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.slideNumInput.select();
+      });
+
+      this.slideNumInput.addEventListener('focus', () => {
+        this.slideNumInput.select();
+      });
+
+      this.slideNumInput.addEventListener('keydown', (e) => {
+        e.stopPropagation();
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const parsed = parseInt(this.slideNumInput.value.trim(), 10);
+          if (!Number.isNaN(parsed) && parsed >= 1 && parsed <= this.totalSlides) {
+            this.goToSlide(parsed - 1);
+          } else {
+            syncInputToCurrent();
+          }
+          this.slideNumInput.blur();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          syncInputToCurrent();
+          this.slideNumInput.blur();
+        }
+      });
+
+      this.slideNumInput.addEventListener('blur', () => {
+        syncInputToCurrent();
+      });
+    }
   }
 
   /**
@@ -455,7 +495,7 @@ class PresentationController {
    */
   updateHUD(slide) {
     // 1. Update Minimal Floating Deck Status Indicator (65" TV / 6-Meter Readability)
-    if (this.speakerBadge || this.slideCounter) {
+    if (this.speakerBadge || this.slideCounter || this.slideNumInput) {
       const speakerAttr = (slide.dataset.speaker || '').toLowerCase();
       let presenterName = 'A. Navidi';
       if (speakerAttr.includes('person2') || (this.currentSlideIndex >= 10 && this.currentSlideIndex <= 16)) {
@@ -470,7 +510,14 @@ class PresentationController {
       const totalNum = String(this.totalSlides).padStart(2, '0');
 
       if (this.speakerBadge) this.speakerBadge.textContent = presenterName;
-      if (this.slideCounter) this.slideCounter.textContent = `${currentNum} / ${totalNum}`;
+      if (this.slideNumInput) {
+        if (document.activeElement !== this.slideNumInput) {
+          this.slideNumInput.value = currentNum;
+        }
+        if (this.slideTotal) this.slideTotal.textContent = totalNum;
+      } else if (this.slideCounter) {
+        this.slideCounter.textContent = `${currentNum} / ${totalNum}`;
+      }
     }
 
     // 2. Update Hidden Rehearsal HUD (Toggled via 'H')
