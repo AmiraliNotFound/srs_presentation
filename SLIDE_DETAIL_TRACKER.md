@@ -10,11 +10,11 @@
 |---|---|
 | **Project** | Shock Response Spectrum (SRS) — 45-min Lecture Presentation (University of Tehran) |
 | **Current Phase** | **Slide-by-Slide Detailing & Polishing** (Base 26-slide deck is 100% built) |
-| **Active / Next Slide** | `SLIDE-03A` (`HarmonicVibrationScene`) |
-| **Slides Signed Off** | `2 / 26` |
+| **Active / Next Slide** | `SLIDE-03C` (`StaticsFailureScene` — `05 / 26`) |
+| **Slides Signed Off** | `4 / 26` |
 | **Manim Runtime** | **Manim Community `v0.22.1`** (`.venv` / `uv run manim`, Python 3.11.15) |
 | **Base Commit** | `fd7f657` (tracker initialized on top of `a71b884`) |
-| **Last Detailed Slide** | `SLIDE-02` (`RoadmapOverviewScene`) — signed off (`-qh` + Browser verified) |
+| **Last Detailed Slide** | `SLIDE-03B` (`TransientShockScene` — `04 / 26`) — signed off (`-qh` + Browser verified) |
 | **Open Issues / Blockers** | None |
 
 ---
@@ -58,8 +58,8 @@ Status Legend: `[ ]` Not yet reviewed/detailed | `[~]` In Progress | `[x]` Detai
 |---|---|---|---|---|---|:---:|---|
 | **SLIDE-01** | A. Navid | `manim_scenes/scenes/slide_01_title.py` | `TitleCardScene` (`Seg1` / `Seg2`) | `SLIDE_01_Title_Seg1.mp4`, `SLIDE_01_Title_Seg2.mp4` | *(2-segment)* | [x] | Top UT/Dept header + label-free bouncy-ball shock simulator (steady slate floor); signed off |
 | **SLIDE-02** | A. Navid | `manim_scenes/scenes/slide_02_roadmap.py` | `RoadmapOverviewScene` | `SLIDE_02_RoadmapOverviewScene.mp4` | `3.6, 5.2, 6.8` | [x] | Presenter names (`A. Navidi`, `S. Asadi`, `S. Sharifi`), no dot before `PART 1`, Spacebar-stepped card highlights; signed off |
-| **SLIDE-03A** | A. Navid | `manim_scenes/scenes/slide_03_harmonic_vs_shock.py` | `HarmonicVibrationScene` | `SLIDE_03A_HarmonicVibrationScene.mp4` | `2.0, 6.5, 11.5` | [ ] | Steady-state harmonic & fatigue |
-| **SLIDE-03B** | A. Navid | `manim_scenes/scenes/slide_03b_transient_shock.py` | `TransientShockScene` | `SLIDE_03B_TransientShockScene.mp4` | `2.0, 7.0, 12.0` | [ ] | Transient shock pulse & DLF=2.0 |
+| **SLIDE-03A** | A. Navid | `manim_scenes/scenes/slide_03_harmonic_vs_shock.py` | `HarmonicVibrationScene` | `SLIDE_03A_HarmonicVibrationScene.mp4` | `2.0, 6.5, 11.5` | [x] | Steady-state harmonic & fatigue; approved as-is (`03 / 26`) |
+| **SLIDE-03B** | A. Navid | `manim_scenes/scenes/slide_03b_transient_shock.py` | `TransientShockScene` | `SLIDE_03B_TransientShockScene.mp4` | `2.0, 7.0, 12.0` | [x] | Qualitative shock pulse & overshoot (removed numeric/label clutter & curve overlap); signed off (`04 / 26`) |
 | **SLIDE-03C** | A. Navid | `manim_scenes/scenes/slide_03c_statics_failure.py` | `StaticsFailureScene` | `SLIDE_03C_StaticsFailureScene.mp4` | `2.0, 6.0, 11.0` | [ ] | Dynamic inertial lag & strain energy |
 | **SLIDE-04A** | A. Navid | `manim_scenes/scenes/slide_04a_shock_comparison.py` | `ShockComparisonScene` | `SLIDE_04A_ShockComparisonScene.mp4` | `1.8, 5.5, 9.5` | [ ] | Drop shock vs pyroshock waveforms |
 | **SLIDE-04B** | A. Navid | `manim_scenes/scenes/slide_04b_peak_g_paradox.py` | `PeakGParadoxScene` | `SLIDE_04B_PeakGParadoxScene.mp4` | `2.0, 7.5, 12.0` | [ ] | SDOF structural period intuition |
@@ -96,7 +96,9 @@ Status Legend: `[ ]` Not yet reviewed/detailed | `[~]` In Progress | `[x]` Detai
 | 2026-12-03 | `SLIDE-01` | Removed top header banner/horizontal rule and generic SDOF textbook diagram; replaced with minimal 3b1b kinetic SRS motif (`eval_half_sine_dlf` across 25 log-spaced $t_0/\tau_n$ oscillators + animated $F(t)$ pulse + live Maximax SRS envelope curve + resonant peak highlight) and bumped title/label typography (`font_size=56`/`27`). | `manim_scenes/scenes/slide_01_title.py`, `presentation/assets/videos/SLIDE_01_Title_Seg1.mp4`, `presentation/assets/videos/SLIDE_01_Title_Seg2.mp4`, `presentation/assets/videos/SLIDE_01_TitleCardScene.mp4`, `SLIDE_DETAIL_TRACKER.md` | Yes (`-qh` + Browser) | `d0c4017` |
 | 2026-12-03 | `SLIDE-01` | Replaced mathematical SRS plot motif per user feedback with label-free slow-motion elastic bouncy-ball shock simulator (`eval_ball_physics`: free fall, area-preserving coral ground compression, upward rebound with decaying elastic squash/stretch ringdown, and live coral impact arch + cyan residual trace). Signed off. | `manim_scenes/scenes/slide_01_title.py`, `presentation/assets/videos/SLIDE_01_Title_Seg1.mp4`, `presentation/assets/videos/SLIDE_01_Title_Seg2.mp4`, `presentation/assets/videos/SLIDE_01_TitleCardScene.mp4`, `SLIDE_DETAIL_TRACKER.md` | Yes (`-qh` + Browser) | `16a76e8` |
 | 2026-12-03 | `SLIDE-01` | Removed floor red contact glow (ground stays steady slate during compression; only ball turns coral-red) and restored original top `University of Tehran` / `Department of Mechanical Engineering` header + horizontal UT blue rule (`make_top_institution_header`, title at `y=1.92`). | `manim_scenes/scenes/slide_01_title.py`, `presentation/assets/videos/SLIDE_01_Title_Seg1.mp4`, `presentation/assets/videos/SLIDE_01_Title_Seg2.mp4`, `presentation/assets/videos/SLIDE_01_TitleCardScene.mp4`, `SLIDE_DETAIL_TRACKER.md` | Yes (`-qh` + Browser) | `ce74d6a` |
-| 2026-12-03 | `SLIDE-02` | Replaced `Person 1/2/3` with `A. Navidi`, `S. Asadi`, `S. Sharifi`, removed `pulse_dot` before `PART 1`, and added 3 consecutive Spacebar cuepoint highlights (`3.6, 5.2, 6.8`) across Cards 1 → 2 → 3 in `slide_02_roadmap.py` and `presentation/index.html`. Signed off. | `manim_scenes/scenes/slide_02_roadmap.py`, `presentation/index.html`, `presentation/assets/videos/SLIDE_02_RoadmapOverviewScene.mp4`, `SLIDE_DETAIL_TRACKER.md` | Yes (`-qh` + Browser) | *(see git log)* |
+| 2026-12-03 | `SLIDE-02` | Replaced `Person 1/2/3` with `A. Navidi`, `S. Asadi`, `S. Sharifi`, removed `pulse_dot` before `PART 1`, and added 3 consecutive Spacebar cuepoint highlights (`3.6, 5.2, 6.8`) across Cards 1 → 2 → 3 in `slide_02_roadmap.py` and `presentation/index.html`. Signed off. | `manim_scenes/scenes/slide_02_roadmap.py`, `presentation/index.html`, `presentation/assets/videos/SLIDE_02_RoadmapOverviewScene.mp4`, `SLIDE_DETAIL_TRACKER.md` | Yes (`-qh` + Browser) | `7b060d7` |
+| 2026-12-03 | `SLIDE-03A` | Reviewed (`03 / 26` Harmonic Vibration); approved as-is by user without edits. Signed off. | `SLIDE_DETAIL_TRACKER.md` | Yes (existing) | *(no code change)* |
+| 2026-12-03 | `SLIDE-03B` | Simplified `04 / 26` (`TransientShockScene`) for qualitative clarity (Option 1): removed `+100%`, `2.0`, `DLF = 2.0`, `F_0/k` numeric clutter and overshoot arrow; moved `Static` label left of y-axis to eliminate curve collision; aligned bottom metric titles (`FINITE DURATION`, `GOVERNING RATIO`, `PRIMARY FAILURE MODE`) at `y=-2.18`; synced `data-mobile-summary`. Signed off. | `manim_scenes/scenes/slide_03b_transient_shock.py`, `presentation/index.html`, `presentation/assets/videos/SLIDE_03B_TransientShockScene.mp4`, `SLIDE_DETAIL_TRACKER.md` | Yes (`-qh` + Browser) | *(see git log)* |
 
 ---
 

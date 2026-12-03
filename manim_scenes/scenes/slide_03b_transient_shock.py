@@ -4,10 +4,11 @@ Presentation: Shock Response Spectrum (SRS)
 Academic Context: Mechanical Vibrations (Semester 5) — University of Tehran
 Speaker: Person 1 (Physical Intuition & Modeling)
 
-Clean Presentation-Grade Slide (Zero Bulky Captions / Large Typography):
-  - Step 0 (0.0s - 2.0s): Minimal centered header + Governing transient excitation condition.
-  - Step 1 (2.0s - 7.0s): Expansive full-width graph + pulse F_0 + response surging to +100% overshoot.
-  - Step 2 (7.0s - 12.0s): Three bold, punchy, unboxed presentation metrics.
+Clean Qualitative Presentation-Grade Slide (Zero Numeric Clutter / Zero Overlap):
+  - Step 0 (0.0s -> 2.0s): Minimal centered header + Governing transient excitation condition.
+  - Step 1 (2.0s -> 7.0s): Roomy full-width graph + qualitative F(t) pulse, non-overlapping
+    Static baseline on left, and Dynamic Overshoot peak callout cleanly above the crest.
+  - Step 2 (7.0s -> 12.0s): Three clean qualitative bottom metrics matching Slide 03A.
 """
 
 from manim import *
@@ -29,34 +30,33 @@ class TransientShockScene(Scene):
         TEXT_OFFWH  = ManimColor("#ECEFF4")
         TEXT_MUTED  = ManimColor("#94A3B8")
         TEXT_DIM    = ManimColor("#64748B")
-        BORDER_MID  = ManimColor("#334155")
 
         # ------------------------------------------------------------------
-        # 2. Header & Title (Minimal Floating Title - Rule 1 Enforced)
+        # 2. Header & Title (Minimal Floating Title - Matches Slide 03A)
         # ------------------------------------------------------------------
         main_title = Tex(
             r"\textbf{Dynamic Shock Pulse}",
             font_size=48,
-            color=TEXT_WHITE
+            color=TEXT_WHITE,
         ).move_to([0, 3.25, 0])
 
         # ------------------------------------------------------------------
-        # 3. Governing Excitation Formula Line (Large & Clean)
+        # 3. Governing Excitation Condition (Qualitative & Clean)
         # ------------------------------------------------------------------
         formula_math = MathTex(
             r"F(t) \ne 0 \text{ only for } 0 \le t \le t_0 \quad (t_0 \lesssim \tau_n)",
             font_size=36,
-            color=DANGER_RED
+            color=DANGER_RED,
         ).move_to([0, 2.30, 0])
 
         # ------------------------------------------------------------------
-        # 4. Full-Width Expansive 16:9 Waveform Graph
+        # 4. Expansive 16:9 Waveform Graph (Zero Label Overlap / Zero Numbers)
         # ------------------------------------------------------------------
         axes = Axes(
             x_range=[0, 3.5, 1],
-            y_range=[-2.2, 2.5, 1],
-            x_length=10.6,
-            y_length=2.6,
+            y_range=[-2.2, 2.4, 1],
+            x_length=10.2,
+            y_length=2.8,
             axis_config={
                 "color": TEXT_DIM,
                 "stroke_width": 2.5,
@@ -64,54 +64,61 @@ class TransientShockScene(Scene):
                 "include_tip": True,
                 "tip_width": 0.15,
                 "tip_height": 0.15,
-            }
-        ).move_to([0, 0.12, 0])
+            },
+        ).move_to([0.2, 0.05, 0])
 
-        lbl_time = Tex(r"Time $t$", font_size=24, color=TEXT_MUTED).next_to(axes.c2p(3.5, 0), RIGHT, buff=0.14)
+        lbl_time = Tex(
+            r"Time $t$",
+            font_size=24,
+            color=TEXT_MUTED,
+        ).next_to(axes.c2p(3.5, 0), RIGHT, buff=0.14)
 
-        # Rectangular Pulse Graphic (0 <= t <= 1.0, height = 1.0 delta_st)
+        # Rectangular Pulse Graphic (0 <= t <= 1.0, height = 1.0)
         pulse_pts = [
             axes.c2p(0.0, 0.0),
             axes.c2p(0.0, 1.0),
             axes.c2p(1.0, 1.0),
-            axes.c2p(1.0, 0.0)
+            axes.c2p(1.0, 0.0),
         ]
-        pulse_box = Polygon(*pulse_pts, color=DANGER_RED, stroke_width=2.5, fill_color=DANGER_RED, fill_opacity=0.22)
-        
-        # Clean Shock Pulse label placed under the pulse duration (zero overlap with curve)
-        pulse_lbl = Tex(r"\textbf{Shock Pulse } $F_0$", font_size=22, color=DANGER_RED)
-        pulse_sub = Tex(r"Duration $t_0$", font_size=18, color=TEXT_MUTED)
-        pulse_annot = VGroup(pulse_lbl, pulse_sub).arrange(DOWN, buff=0.06).next_to(axes.c2p(0.5, 0), DOWN, buff=0.18)
+        pulse_box = Polygon(
+            *pulse_pts,
+            color=DANGER_RED,
+            stroke_width=2.6,
+            fill_color=DANGER_RED,
+            fill_opacity=0.22,
+        )
 
-        # Static Deflection Reference Line (delta_st = F0 / k = 1.0)
+        # Single crisp label cleanly beneath the pulse (free of waveform)
+        pulse_annot = Tex(
+            r"$F(t)$ Pulse ($t_0$)",
+            font_size=24,
+            color=DANGER_RED,
+        ).next_to(axes.c2p(0.5, 0), DOWN, buff=0.20)
+
+        # Static Reference Line (placed off-curve on the left margin to eliminate collision)
         line_static = DashedLine(
             start=axes.c2p(0, 1.0),
             end=axes.c2p(3.5, 1.0),
             color=FORCE_GOLD,
             stroke_width=2.0,
-            dash_length=0.10
+            dash_length=0.10,
         )
         lbl_static = Tex(
-            r"$\delta_{\text{st}} = \frac{F_0}{k} \text{ (Static Baseline)}$",
+            r"Static",
             font_size=24,
-            color=FORCE_GOLD
-        ).next_to(axes.c2p(3.5, 1.0), LEFT, buff=0.15).shift(DOWN * 0.22)
+            color=FORCE_GOLD,
+        ).next_to(axes.c2p(0, 1.0), LEFT, buff=0.16)
 
-        # Dynamic Overshoot Peak Reference Line (x_max = 2.0 delta_st)
+        # Dynamic Overshoot Peak Reference Line (cleanly above peak without clutter)
         line_overshoot = DashedLine(
             start=axes.c2p(0, 2.0),
             end=axes.c2p(3.5, 2.0),
             color=DANGER_RED,
             stroke_width=2.2,
-            dash_length=0.10
+            dash_length=0.10,
         )
-        lbl_overshoot = Tex(
-            r"$x_{\max} = 2.0\,\delta_{\text{st}} \quad (\textbf{DLF} = 2.0)$",
-            font_size=25,
-            color=DANGER_RED
-        ).next_to(axes.c2p(3.5, 2.0), LEFT, buff=0.15).shift(UP * 0.22)
 
-        # Exact Dynamic SDOF Shock Response
+        # Dynamic SDOF Shock Response Waveform
         t_shock = np.linspace(0, 3.5, 300)
         shock_pts = []
         for t in t_shock:
@@ -123,60 +130,47 @@ class TransientShockScene(Scene):
 
         curve_shock_x = VMobject().set_points_smoothly(shock_pts).set_color(SPRING_CYAN).set_stroke(width=4.0)
 
-        # Overshoot Peak Indicator Dot & Prominent Callout
+        # Peak Indicator Dot & Qualitative Callout cleanly above the peak line
         peak_coord = axes.c2p(1.0, 2.0)
-        peak_dot = Dot(point=peak_coord, radius=0.10, color=DANGER_RED)
-        peak_ring = Arc(radius=0.22, start_angle=0, angle=TAU, stroke_color=DANGER_RED, stroke_width=2.5).move_to(peak_coord)
+        peak_dot = Dot(point=peak_coord, radius=0.095, color=DANGER_RED)
+        peak_ring = Circle(
+            radius=0.20,
+            stroke_color=DANGER_RED,
+            stroke_width=2.4,
+        ).move_to(peak_coord)
 
         overshoot_callout = Tex(
-            r"\textbf{+100\% Dynamic Overshoot!}",
+            r"\textbf{Dynamic Overshoot}",
             font_size=26,
-            color=DANGER_RED
-        ).move_to([peak_coord[0] + 1.95, peak_coord[1] + 0.38, 0])
-
-        overshoot_arrow = Arrow(
-            start=overshoot_callout.get_left() + LEFT * 0.08,
-            end=peak_coord + UP * 0.12 + RIGHT * 0.12,
             color=DANGER_RED,
-            stroke_width=3.0,
-            tip_length=0.16
-        )
+        ).next_to(peak_coord, UP, buff=0.26).shift(RIGHT * 0.45)
 
         # ------------------------------------------------------------------
-        # 5. Bottom Stage: Bold, Punchy Presentation Metrics (No paragraph text)
+        # 5. Bottom Stage: Clean Qualitative Metrics (Aligned Top Baseline)
         # ------------------------------------------------------------------
-        row_y = -2.50
+        title_y = -2.18
 
-        # Column 1: Duration
-        c1_title = Tex(r"\textsc{Transient Disturbance}", font_size=24, color=TEXT_OFFWH)
-        c1_main  = MathTex(r"t_0 \lesssim \tau_n", font_size=38, color=DANGER_RED)
-        col1 = VGroup(c1_title, c1_main).arrange(DOWN, buff=0.16).move_to([-4.40, row_y, 0])
+        c1_title = Tex(r"\textsc{Finite Duration}", font_size=24, color=TEXT_OFFWH).move_to([-4.40, title_y, 0])
+        c1_main  = MathTex(r"t_0 \lesssim \tau_n", font_size=38, color=DANGER_RED).next_to(c1_title, DOWN, buff=0.18)
+        col1 = VGroup(c1_title, c1_main)
 
-        # Column 2: Governing Law
-        c2_title = Tex(r"\textsc{Governing Parameter}", font_size=24, color=TEXT_OFFWH)
-        c2_main  = MathTex(r"\frac{t_0}{\tau_n} \ \implies \ \text{SRS}", font_size=36, color=TEHRAN_BLUE)
-        col2 = VGroup(c2_title, c2_main).arrange(DOWN, buff=0.16).move_to([0.0, row_y, 0])
+        c2_title = Tex(r"\textsc{Governing Ratio}", font_size=24, color=TEXT_OFFWH).move_to([0.0, title_y, 0])
+        c2_main  = MathTex(r"\frac{t_0}{\tau_n}", font_size=40, color=TEHRAN_BLUE).next_to(c2_title, DOWN, buff=0.14)
+        col2 = VGroup(c2_title, c2_main)
 
-        # Column 3: Design Metric
-        c3_title = Tex(r"\textsc{Primary Failure Mode}", font_size=24, color=TEXT_OFFWH)
-        c3_main  = Tex(r"\textbf{Peak Stress Rupture}", font_size=30, color=DANGER_RED)
-        col3 = VGroup(c3_title, c3_main).arrange(DOWN, buff=0.16).move_to([4.40, row_y, 0])
+        c3_title = Tex(r"\textsc{Primary Failure Mode}", font_size=24, color=TEXT_OFFWH).move_to([4.40, title_y, 0])
+        c3_main  = Tex(r"\textbf{Peak Stress Rupture}", font_size=30, color=DANGER_RED).next_to(c3_title, DOWN, buff=0.22)
+        col3 = VGroup(c3_title, c3_main)
 
         # ------------------------------------------------------------------
-        # 6. Step-Controlled Timeline with Exact Runtimes & Rest Holds
+        # 6. Step-Controlled Timeline (Cuepoints: 2.0, 7.0, 12.0)
         # ------------------------------------------------------------------
-        # --- Step 0: Initial Load (Total: 2.0s -> Cuepoint 0 = 2.0s) ---
-        self.play(
-            Write(main_title),
-            run_time=0.8
-        )
-        self.play(
-            FadeIn(formula_math, shift=UP * 0.15),
-            run_time=0.6
-        )
-        self.wait(0.6)  # Stably resting at t = 2.0s
+        # Step 0 (0.0s -> 2.2s, paused at 2.0s)
+        self.play(Write(main_title), run_time=0.8)
+        self.play(FadeIn(formula_math, shift=UP * 0.15), run_time=0.6)
+        self.wait(0.8)
 
-        # --- Step 1: Expansive Shock Waveform & Overshoot (Total: 5.0s -> Cuepoint 1 = 7.0s) ---
+        # Step 1 (2.2s -> 7.3s, paused at 7.0s)
         self.play(
             Create(axes),
             Write(lbl_time),
@@ -184,39 +178,31 @@ class TransientShockScene(Scene):
             FadeIn(pulse_annot),
             Create(line_static),
             FadeIn(lbl_static),
-            run_time=0.8
+            run_time=0.8,
         )
         self.play(
             Create(curve_shock_x, run_time=2.0),
-            rate_func=linear
+            rate_func=linear,
         )
         self.play(
             Create(line_overshoot),
-            FadeIn(lbl_overshoot),
             GrowFromCenter(peak_dot),
             GrowFromCenter(peak_ring),
-            GrowArrow(overshoot_arrow),
             FadeIn(overshoot_callout, shift=UP * 0.1),
-            run_time=0.7
+            run_time=0.7,
         )
-        self.wait(1.5)  # Stably resting at t = 7.0s
+        self.wait(1.6)
 
-        # --- Step 2: Bold Presentation Metrics Reveal (Total: 5.0s -> Cuepoint 2 = 12.0s) ---
+        # Step 2 (7.3s -> 12.6s, paused at 12.0s with 0.6s tail buffer)
         self.play(
             LaggedStart(
                 FadeIn(col1, shift=UP * 0.25),
                 FadeIn(col2, shift=UP * 0.25),
                 FadeIn(col3, shift=UP * 0.25),
-                lag_ratio=0.25
+                lag_ratio=0.25,
             ),
-            run_time=1.2
+            run_time=1.2,
         )
-        self.play(
-            c3_main.animate.scale(1.10),
-            run_time=0.3
-        )
-        self.play(
-            c3_main.animate.scale(1 / 1.10),
-            run_time=0.3
-        )
-        self.wait(3.2)  # Stable resting hold until t = 12.0s
+        self.play(c3_main.animate.scale(1.10), run_time=0.3)
+        self.play(c3_main.animate.scale(1 / 1.10), run_time=0.3)
+        self.wait(3.5)
