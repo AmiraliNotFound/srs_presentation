@@ -10,11 +10,11 @@
 |---|---|
 | **Project** | Shock Response Spectrum (SRS) — 45-min Lecture Presentation (University of Tehran) |
 | **Current Phase** | **Slide-by-Slide Detailing & Polishing** (Base 26-slide deck is 100% built) |
-| **Active / Next Slide** | `SLIDE-01` (`TitleCardScene`) — ready to start detailing from Slide 01 |
+| **Active / Next Slide** | `SLIDE-01` (`TitleCardScene` — redesigned, rendered `-qh` & browser-verified; awaiting user sign-off before `SLIDE-02`) |
 | **Slides Signed Off** | `0 / 26` |
 | **Manim Runtime** | **Manim Community `v0.22.1`** (`.venv` / `uv run manim`, Python 3.11.15) |
 | **Base Commit** | `fd7f657` (tracker initialized on top of `a71b884`) |
-| **Last Detailed Slide** | *None yet — starting fresh* |
+| **Last Detailed Slide** | `SLIDE-01` (`TitleCardSeg1` / `TitleCardSeg2` / `TitleCardScene`) — pending user sign-off |
 | **Open Issues / Blockers** | None |
 
 ---
@@ -56,7 +56,7 @@ Status Legend: `[ ]` Not yet reviewed/detailed | `[~]` In Progress | `[x]` Detai
 
 | Slide ID | Speaker | Manim Script Path | Scene Class | Video Asset (`presentation/assets/videos/...`) | Current Cuepoints (s) | Status | Detailing Summary / Pending Notes |
 |---|---|---|---|---|---|:---:|---|
-| **SLIDE-01** | A. Navid | `manim_scenes/scenes/slide_01_title.py` | `TitleCardScene` (`Seg1` / `Seg2`) | `SLIDE_01_Title_Seg1.mp4`, `SLIDE_01_Title_Seg2.mp4` | *(2-segment)* | [ ] | Multi-segment title reveal (`data-multi-segment="true"`) |
+| **SLIDE-01** | A. Navid | `manim_scenes/scenes/slide_01_title.py` | `TitleCardScene` (`Seg1` / `Seg2`) | `SLIDE_01_Title_Seg1.mp4`, `SLIDE_01_Title_Seg2.mp4` | *(2-segment)* | [~] | Redesigned with minimal kinetic SRS spectrum motif (25 spectral oscillators + F(t) pulse + live Maximax SRS trace); rendered `-qh`, awaiting sign-off |
 | **SLIDE-02** | A. Navid | `manim_scenes/scenes/slide_02_roadmap.py` | `RoadmapOverviewScene` | `SLIDE_02_RoadmapOverviewScene.mp4` | *(none)* | [ ] | Three-act roadmap overview |
 | **SLIDE-03A** | A. Navid | `manim_scenes/scenes/slide_03_harmonic_vs_shock.py` | `HarmonicVibrationScene` | `SLIDE_03A_HarmonicVibrationScene.mp4` | `2.0, 6.5, 11.5` | [ ] | Steady-state harmonic & fatigue |
 | **SLIDE-03B** | A. Navid | `manim_scenes/scenes/slide_03b_transient_shock.py` | `TransientShockScene` | `SLIDE_03B_TransientShockScene.mp4` | `2.0, 7.0, 12.0` | [ ] | Transient shock pulse & DLF=2.0 |
@@ -92,7 +92,8 @@ Status Legend: `[ ]` Not yet reviewed/detailed | `[~]` In Progress | `[x]` Detai
 | Date | Slide ID | Changes Made (Visuals, Math, Cuepoints, Script) | Files Modified | Verified (`-qh` + Browser)? | Commit |
 |---|---|---|---|---|---|
 | 2026-12-03 | *INIT* | Created `SLIDE_DETAIL_TRACKER.md` covering all 26 slides on top of base deck `a71b884`. | `SLIDE_DETAIL_TRACKER.md` | N/A | *(see git log)* |
-| 2026-12-03 | *DECK* | Removed all 26 `<div class="stage-fallback">` placeholder blocks and fallback watermark CSS rules so slides transition cleanly on pure `#000000` without flashing title/number text before video playback starts. | `presentation/index.html`, `presentation/css/style.css`, `SLIDE_DETAIL_TRACKER.md` | Browser (`-` CSS/HTML only) | *(see git log)* |
+| 2026-12-03 | *DECK* | Removed all 26 `<div class="stage-fallback">` placeholder blocks and fallback watermark CSS rules so slides transition cleanly on pure `#000000` without flashing title/number text before video playback starts. | `presentation/index.html`, `presentation/css/style.css`, `SLIDE_DETAIL_TRACKER.md` | Browser (`-` CSS/HTML only) | `9eedeb9` |
+| 2026-12-03 | `SLIDE-01` | Removed top header banner/horizontal rule and generic SDOF textbook diagram; replaced with minimal 3b1b kinetic SRS motif (`eval_half_sine_dlf` across 25 log-spaced $t_0/\tau_n$ oscillators + animated $F(t)$ pulse + live Maximax SRS envelope curve + resonant peak highlight) and bumped title/label typography (`font_size=56`/`27`). | `manim_scenes/scenes/slide_01_title.py`, `presentation/assets/videos/SLIDE_01_Title_Seg1.mp4`, `presentation/assets/videos/SLIDE_01_Title_Seg2.mp4`, `presentation/assets/videos/SLIDE_01_TitleCardScene.mp4`, `SLIDE_DETAIL_TRACKER.md` | Yes (`-qh` + Browser) | *(see git log)* |
 
 ---
 
