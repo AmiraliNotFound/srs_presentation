@@ -313,6 +313,8 @@ class PeakGParadoxScene(Scene):
 
             return {
                 "static": static_bg,
+                "init_spring": get_spring(),
+                "init_mass": get_mass(),
                 "spring": always_redraw(get_spring),
                 "mass": always_redraw(get_mass),
                 "trace": always_redraw(get_trace),
@@ -360,7 +362,6 @@ class PeakGParadoxScene(Scene):
         # 5. Cuepoint Choreography (2.0s, 7.5s, 12.0s)
         # ------------------------------------------------------------------
         # --- Step 0 (0.0s -> 2.0s, Cuepoint 0 = 2.0s): Setup ---
-        self.add(left["spring"], left["mass"], right["spring"], right["mass"], top_cursor, left["trace"], right["trace"])
         self.play(
             FadeIn(title, shift=DOWN * 0.12),
             FadeIn(sub_tag, shift=DOWN * 0.08),
@@ -375,11 +376,17 @@ class PeakGParadoxScene(Scene):
             FadeIn(sub_R),
             FadeIn(left["static"]),
             FadeIn(right["static"]),
+            FadeIn(left["init_spring"]),
+            FadeIn(left["init_mass"]),
+            FadeIn(right["init_spring"]),
+            FadeIn(right["init_mass"]),
             run_time=0.8,
         )
         self.wait(0.4)  # Total = 2.0s
 
         # --- Step 1 (2.0s -> 7.5s, Cuepoint 1 = 7.5s): Simultaneous Response ---
+        self.remove(left["init_spring"], left["init_mass"], right["init_spring"], right["init_mass"])
+        self.add(left["spring"], left["mass"], right["spring"], right["mass"], top_cursor, left["trace"], right["trace"])
         self.play(
             s_prog.animate.set_value(s_max),
             run_time=3.6,

@@ -279,6 +279,8 @@ class ShockComparisonScene(Scene):
             dyn_spring = always_redraw(get_spring)
             dyn_mass = always_redraw(get_mass)
             dyn_trace = always_redraw(get_trace_and_cursor)
+            init_spring = get_spring()
+            init_mass = get_mass()
 
             # Peak excursion marker & result callout
             y_pk = y_eq - peak_dlf * disp_scale
@@ -309,6 +311,8 @@ class ShockComparisonScene(Scene):
             return {
                 "static": static_bg,
                 "pulse": pulse_vis,
+                "init_spring": init_spring,
+                "init_mass": init_mass,
                 "spring": dyn_spring,
                 "mass": dyn_mass,
                 "trace": dyn_trace,
@@ -349,7 +353,6 @@ class ShockComparisonScene(Scene):
         # 4. Step-Controlled Cuepoint Choreography (1.8s, 5.8s, 10.2s)
         # ------------------------------------------------------------------
         # --- Step 0 (0.0s -> 1.8s, Cuepoint 0 = 1.8s): Setup identical m, k, F0 ---
-        self.add(left["spring"], left["mass"], right["spring"], right["mass"])
         self.play(
             FadeIn(title, shift=DOWN * 0.12),
             FadeIn(sub_tag, shift=DOWN * 0.08),
@@ -363,12 +366,17 @@ class ShockComparisonScene(Scene):
             FadeIn(sub_R),
             FadeIn(left["static"]),
             FadeIn(right["static"]),
+            FadeIn(left["init_spring"]),
+            FadeIn(left["init_mass"]),
+            FadeIn(right["init_spring"]),
+            FadeIn(right["init_mass"]),
             run_time=0.8,
         )
         self.wait(0.4)  # Total = 1.8s
 
         # --- Step 1 (1.8s -> 5.8s, Cuepoint 1 = 5.8s): Short Pulse Simulation ---
-        self.add(left["trace"])
+        self.remove(left["init_spring"], left["init_mass"])
+        self.add(left["spring"], left["mass"], left["trace"])
         self.play(FadeIn(left["pulse"]), run_time=0.4)
         self.play(
             left["tracker"].animate.set_value(t_max),
@@ -383,7 +391,8 @@ class ShockComparisonScene(Scene):
         self.wait(0.5)  # Total = 5.8s
 
         # --- Step 2 (5.8s -> 10.2s, Cuepoint 2 = 10.2s): Tuned Pulse Simulation ---
-        self.add(right["trace"])
+        self.remove(right["init_spring"], right["init_mass"])
+        self.add(right["spring"], right["mass"], right["trace"])
         self.play(FadeIn(right["pulse"]), run_time=0.4)
         self.play(
             right["tracker"].animate.set_value(t_max),
