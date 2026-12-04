@@ -491,18 +491,17 @@
                data-speaker="person3" 
                data-speaker-name="Person 3: Design Resolution &amp; Applications" 
                data-time-budget="150" 
-               data-cuepoints="3.5, 8.5, 14.2"
-               data-mobile-summary="Case Study 2: EOT Overhead Crane vertical seismic derailment condition (Sa &ge; 1.0g) and safety evaluation for flexible girder (tau_n = 2.0s)." 
-               data-mobile-notes="Now let us examine a completely different industrial shock environment: vertical earthquake ground excitation acting on an Electric Overhead Traveling (EOT) crane, from Rao Example 4.17. In heavy manufacturing plants, overhead cranes carry multi-ton ladles across runway bridge girders. Notice the unique mechanical vulnerability: the crane trolley is not bolted to the rails! It sits on the runway purely under gravity. During an earthquake, vertical ground motion accelerates the rails. The dynamic normal contact force is N(t) = m(g - x_ddot). If vertical spectral acceleration equals or exceeds gravity (Sa >= 1.0g), the contact force drops to zero! The wheels float, jump off the rails, and derail—causing catastrophic collapse. In Rao Example 4.17, a flexible crane has a natural period of tau_n = 2.0 seconds and 2% damping. Consulting the Tripartite Earthquake Design Spectrum at tau_n = 2.0 s and zeta = 0.02, we read Sa = 0.25g. The minimum contact force is N_min = 0.75 mg > 0. The wheels remain firmly seated by gravity. The crane will not derail."
+               data-cuepoints="4.2, 9.8, 16.0"
+               data-mobile-summary="Case Study 2: Undamped SDOF EOT Crane unilateral contact N(t) = m(g + x_ddot_abs), threshold Sa &lt; 1.0g, and verification at tau_n = 2.0s (Sa = 0.26g, N_min = 0.74 mg = 18.15 kN)." 
+               data-mobile-notes="Now let us examine an industrial crane derailment problem using an undamped SDOF vertical bounce model (zeta = 0). Overhead bridge crane trolleys sit unbolted on their steel runway rails—a unilateral contact interface that resists downward compression but cannot sustain upward tension. Measuring upward displacement +x from static equilibrium (where k*delta_st = mg), Newton's Second Law gives m*x_ddot_abs = -k(x - y_v), and the rail normal reaction force is N(t) = mg + k(x - y_v) = m(g + x_ddot_abs(t)). Contact holds strictly when N(t) > 0. At peak downward acceleration, |x_ddot_abs|_max equals the undamped spectral acceleration Sa(tau_n), giving N_min = m(g - Sa). Because mass cancels, preventing wheel lift-off gives a universal mass-independent threshold: Sa(tau_n) < 1.0g. Evaluating our conservative undamped Design SRS (1.30g plateau up to 0.40 s, then 0.52g / tau_n above 0.40 s) for a flexible suspension with tau_n = 2.0 s (k = 24.67 kN/m) yields Sa = 0.52g / 2.0 = 0.26g < 1.0g. Thus N_min = 0.74 mg = 18.15 kN > 0, keeping the wheels safely seated."
                data-manim-scene="CraneSeismicScene">
         <div class="slide-stage">
-          <video class="stage-video" preload="metadata" playsinline muted>
+          <video class="stage-video" preload="auto" playsinline muted>
             <source src="assets/videos/SLIDE_17_CraneSeismicScene.mp4" type="video/mp4">
           </video>
           <!-- Discrete Step Triggers -->
-          <div class="step" data-step="1" data-cuepoint="3.5" data-step-name="Unbolted Gravity Contact Vulnerability"></div>
-          <div class="step" data-step="2" data-cuepoint="8.5" data-step-name="Derailment Threshold (Sa &ge; 1.0g)"></div>
-          <div class="step" data-step="3" data-cuepoint="14.2" data-step-name="Flexible Crane Evaluation (Sa = 0.25g: SAFE)"></div>
+          <div class="step" data-step="1" data-cuepoint="9.8" data-step-name="Derailment Criterion (Sa &lt; 1.0g)"></div>
+          <div class="step" data-step="2" data-cuepoint="16.0" data-step-name="Undamped Design SRS Check (Sa = 0.26g: Safe)"></div>
         </div>
       </section>
 

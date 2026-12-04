@@ -5,16 +5,20 @@ Academic Context: Mechanical Vibrations (Semester 5) — University of Tehran
 Speaker: Person 3 (Design Resolution & Applications)
 Allocated Time: 150 s
 
-3Blue1Brown Fullscreen Aesthetic:
-  - 100% borderless, pure dark canvas (#000000)
-  - Zero header banners, zero dividing bars, zero bulky cards
-  - Large presentation-grade mathematical typography (enlarged fonts & expanded box)
-  - Symmetrical 2-panel layout (Mechanical Wheel/Rail Interface & Physics Derivation)
-  - Under 10 English words total on canvas (Strict 10-Word Rule)
-  - Frame-Accurate Step Control:
-      Step 1 (0.0s - 3.5s): Unbolted Gravity Contact Vulnerability (N(t) = m(g - x_ddot))
-      Step 2 (3.5s - 8.5s): Seismic Derailment Threshold (Sa >= 1.0g causes N_min <= 0)
-      Step 3 (8.5s - 14.2s): Flexible Crane Evaluation (Sa = 0.25g -> N_min = 0.75mg > 0: SAFE)
+Curriculum-Aligned Replacement (Undamped SDOF + Piecewise Design SRS):
+  Source: seismic_derailment_analysis_of_an_undamped_overhead_crane.md
+  - Undamped (zeta = 0) SDOF crane suspension model with +x upward convention
+  - Dynamic contact reaction: N(t) = mg + k(x - y_v) = m(g + x_ddot_abs(t))
+  - Universal threshold: N_min = m(g - S_a(tau_n)) > 0 <=> S_a(tau_n) < 1.0g
+  - Closed-form Undamped Design SRS:
+      S_a(tau_n) = 1.30g (tau_n <= 0.40s), 0.52g / tau_n (tau_n > 0.40s)
+  - Flexible case verification (m = 2500 kg, tau_n = 2.0s, k = 24.67 kN/m):
+      S_a(2.0s) = 0.26g < 1.0g  =>  N_min = 0.74 mg = 18.15 kN > 0 (Safe)
+
+3 Presenter-Paced Stops (Pure #000000 3Blue1Brown Aesthetic):
+  - Cuepoint 0 (0.0s -> 4.2s):  Unilateral Contact Balance & N(t) = m(g + x_ddot_abs)
+  - Cuepoint 1 (4.2s -> 9.8s):  Lift-Off & Mass-Independent Criterion S_a(tau_n) < 1.0g
+  - Cuepoint 2 (9.8s -> 16.0s): Undamped Design SRS & Safe Verification at tau_n = 2.0s
 """
 
 from manim import *
@@ -25,495 +29,600 @@ import numpy as np
 class CraneSeismicScene(Scene):
     def construct(self):
         # ------------------------------------------------------------------
-        # 1. Canvas & 3Blue1Brown Color Palette Invariants
+        # 1. Canvas & AGENTS.md Color Palette Invariants
         # ------------------------------------------------------------------
         self.camera.background_color = ManimColor("#000000")
 
-        SLATE       = ManimColor("#B0B8C4")   # Rail, girder structure, axes
-        AMBER       = ManimColor("#FFB703")   # Mass, gravity force vector (mg), natural period tau_n
-        CYAN        = ManimColor("#58C4DD")   # Normal dynamic contact force N(t)
-        RED_SHOCK   = ManimColor("#FF644E")   # Seismic ground motion, inertia, derailment limit Sa >= 1.0g
-        GREEN_PASS  = ManimColor("#83C167")   # Safe state, clamped contact, N_min > 0, NO DERAILMENT
-        UT_BLUE     = ManimColor("#0097F1")   # University of Tehran Blue, accents
+        SLATE       = ManimColor("#B0B8C4")   # Rail, wheel, axes, neutral symbols
+        DIM         = ManimColor("#475569")   # Subtle vertical divider & ground ticks
+        AMBER       = ManimColor("#FFB703")   # Trolley mass m, gravity mg, +x, tau_crit
+        CYAN        = ManimColor("#58C4DD")   # Spring k, reaction N(t), SRS curve
+        RED_SHOCK   = ManimColor("#FF644E")   # Seismic motion y_v, lift-off, S_a >= 1.0g
+        GREEN_PASS  = ManimColor("#83C167")   # Seated safe contact, N_min > 0
+        UT_BLUE     = ManimColor("#0097F1")   # Highlight boxes & wheel hub
         TEXT_WHITE  = ManimColor("#FFFFFF")
-        TEXT_MUTED  = ManimColor("#94A3B8")
-        WALL_STROKE = ManimColor("#3B4D63")
-        BG_DARK     = ManimColor("#0B0F19")
-        CARD_STROKE = ManimColor("#263346")
+        RAIL_FILL   = ManimColor("#141E2C")
 
         # ------------------------------------------------------------------
-        # 2. Minimalist Floating Title (Strict 10-Word Rule: Exactly 4 words)
+        # 2. Floating Minimalist Title & Subtle Vertical Divider (Rule 1)
         # ------------------------------------------------------------------
         title = Tex(
-            r"\textbf{Overhead Crane Seismic Derailment}",
-            font_size=38,
-            color=TEXT_WHITE
-        ).move_to([0, 3.42, 0])
+            r"\textbf{Overhead Crane Derailment}",
+            font_size=44,
+            color=TEXT_WHITE,
+        ).move_to([0.0, 3.48, 0.0])
 
-        # ------------------------------------------------------------------
-        # 3. Helper Function for Sleek Rounded Badges
-        # ------------------------------------------------------------------
-        def make_badge(tex_str, color, width, height, font_size=24):
-            rect = RoundedRectangle(
-                corner_radius=0.14,
-                width=width,
-                height=height,
-                color=color,
-                stroke_width=2.2,
-                fill_color=BG_DARK,
-                fill_opacity=0.94
-            )
-            tex = MathTex(tex_str, font_size=font_size, color=color)
-            tex.move_to(rect.get_center())
-            return VGroup(rect, tex)
+        divider = DashedLine(
+            [-0.90, 2.85, 0.0],
+            [-0.90, -3.20, 0.0],
+            color=DIM,
+            stroke_width=1.6,
+            stroke_opacity=0.45,
+            dash_length=0.10,
+        )
 
         # ==================================================================
-        # 4. LEFT PANEL: Mechanical Crane Rail & Trolley Wheel Interface
+        # 3. LEFT PANEL: Undamped Suspension + Unbolted Wheel-Rail Model
         # ==================================================================
-        x_c = -3.85   # Crane assembly horizontal center line
+        x_c = -4.25
+        y_ground = -2.55
+        y_contact = -1.21
+        r_wheel = 0.54
+        y_w0 = y_contact + r_wheel   # -0.67
 
-        # 4.1 Ground Bedrock Slab & Foundation
-        # Dedicated Bedrock Block (y = -2.65 to -3.75)
-        bedrock_box = RoundedRectangle(
-            corner_radius=0.08, width=3.80, height=1.10,
-            color=WALL_STROKE, stroke_width=2.0,
-            fill_color=ManimColor("#0D1420"), fill_opacity=0.98
-        ).move_to([x_c, -3.20, 0])
-
-        ground_line = Line([x_c - 1.90, -2.65, 0], [x_c + 1.90, -2.65, 0], color=SLATE, stroke_width=2.5)
-
-        hatches = VGroup(*[
-            Line([x, -3.75, 0], [x - 0.18, -3.95, 0], color=WALL_STROKE, stroke_width=1.5)
-            for x in np.linspace(x_c - 1.70, x_c + 1.70, 11)
+        # Ground baseline & structural hatches (no opaque bedrock box)
+        ground_line = Line(
+            [x_c - 1.55, y_ground, 0.0],
+            [x_c + 1.55, y_ground, 0.0],
+            color=SLATE,
+            stroke_width=2.8,
+        )
+        ground_hatches = VGroup(*[
+            Line([x, y_ground, 0.0], [x - 0.16, y_ground - 0.20, 0.0], color=DIM, stroke_width=1.6)
+            for x in np.linspace(x_c - 1.35, x_c + 1.35, 10)
         ])
-        foundation_group = VGroup(bedrock_box, ground_line, hatches)
+        ground_group = VGroup(ground_line, ground_hatches)
 
-        # 4.2 Girder Support Column (y = -2.65 to -2.15)
-        support_col = Rectangle(
-            width=1.10, height=0.50, color=SLATE, stroke_width=2.0,
-            fill_color=ManimColor("#162030"), fill_opacity=1.0
-        ).move_to([x_c, -2.40, 0])
+        # Support pier & ASCE crane rail cross-section (top surface cleanly at y_contact)
+        support_pier = Rectangle(
+            width=0.92, height=0.60,
+            color=SLATE, stroke_width=2.0,
+            fill_color=RAIL_FILL, fill_opacity=1.0,
+        ).move_to([x_c, y_ground + 0.30, 0.0])
 
-        # 4.3 ASCE Crane Runway Rail Cross-Section
-        # Rail base: y = -2.15 to -1.93
         rail_base = RoundedRectangle(
-            corner_radius=0.04, width=2.20, height=0.22,
+            corner_radius=0.04, width=1.80, height=0.16,
             color=SLATE, stroke_width=2.0,
-            fill_color=ManimColor("#141E2C"), fill_opacity=1.0
-        ).move_to([x_c, -2.04, 0])
+            fill_color=RAIL_FILL, fill_opacity=1.0,
+        ).move_to([x_c, -1.87, 0.0])
 
-        # Rail vertical web: y = -1.93 to -1.08
         rail_web = Rectangle(
-            width=0.42, height=0.85,
+            width=0.38, height=0.32,
             color=SLATE, stroke_width=2.0,
-            fill_color=ManimColor("#141E2C"), fill_opacity=1.0
-        ).move_to([x_c, -1.505, 0])
+            fill_color=RAIL_FILL, fill_opacity=1.0,
+        ).move_to([x_c, -1.63, 0.0])
 
-        # Rail head: y = -1.08 to -0.70 (top surface at y = -0.70)
         rail_head = RoundedRectangle(
-            corner_radius=0.08, width=1.50, height=0.38,
-            color=SLATE, stroke_width=2.2,
-            fill_color=ManimColor("#1E2A3B"), fill_opacity=1.0
-        ).move_to([x_c, -0.89, 0])
+            corner_radius=0.06, width=1.42, height=0.26,
+            color=SLATE, stroke_width=2.4,
+            fill_color=ManimColor("#1E2A3B"), fill_opacity=1.0,
+        ).move_to([x_c, -1.34, 0.0])
 
-        rail_group = VGroup(support_col, rail_base, rail_web, rail_head)
+        rail_group = VGroup(support_pier, rail_base, rail_web, rail_head)
 
-        # 4.4 Double-Flanged Crane Trolley Wheel & Chassis Assembly
-        y_contact = -0.70
-        r_wheel = 0.90
-        y_wheel0 = y_contact + r_wheel   # 0.20
+        # Wheel assembly (tread cleanly tangent to y_contact, behind-rail flange rim)
+        wheel_flange_bg = Circle(
+            radius=r_wheel + 0.10,
+            color=DIM,
+            stroke_width=1.6,
+            stroke_opacity=0.65,
+            fill_opacity=0.0,
+        ).move_to([x_c, y_w0, 0.0]).set_z_index(0)
 
-        # Concentric Outer Flange Ring (Authentic Double-Flanged Crane Wheel)
-        wheel_flange = Circle(
-            radius=1.04, color=SLATE, stroke_width=1.8,
-            fill_color=ManimColor("#182334"), fill_opacity=0.94
-        ).move_to([x_c, y_wheel0, 0])
-
-        # Wheel main tread cylinder
         wheel_tread = Circle(
-            radius=r_wheel, color=SLATE, stroke_width=2.4,
-            fill_color=ManimColor("#0F172A"), fill_opacity=0.98
-        ).move_to([x_c, y_wheel0, 0])
+            radius=r_wheel,
+            color=SLATE,
+            stroke_width=3.0,
+            fill_color=ManimColor("#0F172A"),
+            fill_opacity=0.98,
+        ).move_to([x_c, y_w0, 0.0]).set_z_index(2)
 
-        # Wheel inner decorative groove
         wheel_rim = Circle(
-            radius=0.70, color=ManimColor("#263445"), stroke_width=1.4
-        ).move_to([x_c, y_wheel0, 0])
+            radius=0.39,
+            color=DIM,
+            stroke_width=1.5,
+        ).move_to([x_c, y_w0, 0.0]).set_z_index(2)
 
-        # Wheel central hub & axle pin
+        spoke1 = Line(
+            [x_c - 0.27, y_w0 - 0.27, 0.0],
+            [x_c + 0.27, y_w0 + 0.27, 0.0],
+            color=SLATE, stroke_width=1.4,
+        ).set_z_index(2)
+        spoke2 = Line(
+            [x_c - 0.27, y_w0 + 0.27, 0.0],
+            [x_c + 0.27, y_w0 - 0.27, 0.0],
+            color=SLATE, stroke_width=1.4,
+        ).set_z_index(2)
         wheel_hub = Circle(
-            radius=0.28, color=UT_BLUE, stroke_width=2.0,
-            fill_color=ManimColor("#162032"), fill_opacity=1.0
-        ).move_to([x_c, y_wheel0, 0])
-        axle_pin = Dot(point=[x_c, y_wheel0, 0], radius=0.09, color=AMBER)
+            radius=0.17,
+            color=UT_BLUE, stroke_width=2.2,
+            fill_color=RAIL_FILL, fill_opacity=1.0,
+        ).move_to([x_c, y_w0, 0.0]).set_z_index(3)
+        axle_pin = Dot([x_c, y_w0, 0.0], radius=0.07, color=AMBER).set_z_index(4)
 
-        # Diagonal cross spokes
-        spoke1 = Line([x_c - 0.48, y_wheel0 - 0.48, 0], [x_c + 0.48, y_wheel0 + 0.48, 0], color=SLATE, stroke_width=1.2)
-        spoke2 = Line([x_c - 0.48, y_wheel0 + 0.48, 0], [x_c + 0.48, y_wheel0 - 0.48, 0], color=SLATE, stroke_width=1.2)
-        wheel_spokes = VGroup(spoke1, spoke2)
+        # Axle suspension yoke & vertical coil spring k (between wheel and trolley mass)
+        y_yoke = 0.04
+        y_spr_top = 1.04
+        yoke_l = Line([x_c, y_w0, 0.0], [x_c - 0.24, y_yoke, 0.0], color=SLATE, stroke_width=2.8).set_z_index(2)
+        yoke_r = Line([x_c, y_w0, 0.0], [x_c + 0.24, y_yoke, 0.0], color=SLATE, stroke_width=2.8).set_z_index(2)
+        yoke_bar = Line([x_c - 0.30, y_yoke, 0.0], [x_c + 0.30, y_yoke, 0.0], color=SLATE, stroke_width=3.2).set_z_index(2)
 
-        # Chassis suspension struts and trolley mass
-        strut_l = Line([x_c, y_wheel0, 0], [x_c - 0.90, 1.48, 0], color=SLATE, stroke_width=3.2)
-        strut_r = Line([x_c, y_wheel0, 0], [x_c + 0.90, 1.48, 0], color=SLATE, stroke_width=3.2)
-        bed_plate = Rectangle(
-            width=2.60, height=0.14, color=SLATE,
-            fill_color=ManimColor("#1E293B"), fill_opacity=1.0
-        ).move_to([x_c, 1.48, 0])
+        # Helical coil spring path (6 turns)
+        n_turns = 6
+        spr_pts = [[x_c, y_yoke, 0.0], [x_c, y_yoke + 0.10, 0.0]]
+        y_coil_0 = y_yoke + 0.10
+        y_coil_1 = y_spr_top - 0.10
+        for i in range(n_turns * 2 + 1):
+            frac = i / (n_turns * 2)
+            yy = y_coil_0 + frac * (y_coil_1 - y_coil_0)
+            if i == 0 or i == n_turns * 2:
+                xx = x_c
+            else:
+                xx = x_c + (0.23 if i % 2 == 1 else -0.23)
+            spr_pts.append([xx, yy, 0.0])
+        spr_pts.append([x_c, y_spr_top, 0.0])
+        spring_k = VMobject().set_points_as_corners(spr_pts).set_color(CYAN).set_stroke(width=3.2).set_z_index(3)
+        lbl_k = MathTex(r"k", font_size=36, color=CYAN).move_to([x_c + 0.56, 0.54, 0.0])
 
+        # Flush trolley payload block seated directly on spring top y = 1.04
         mass_box = RoundedRectangle(
-            corner_radius=0.14, width=2.80, height=0.92,
-            color=AMBER, stroke_width=2.4,
-            fill_color=ManimColor("#151D2A"), fill_opacity=0.95
-        ).move_to([x_c, 2.08, 0])
+            corner_radius=0.14, width=2.45, height=0.84,
+            color=AMBER, stroke_width=2.8,
+            fill_color=ManimColor("#141B26"), fill_opacity=0.96,
+        ).move_to([x_c, y_spr_top + 0.42, 0.0]).set_z_index(2)
+        mass_label = MathTex(r"m = 2500\text{ kg}", font_size=34, color=AMBER).move_to(mass_box.get_center()).set_z_index(3)
 
-        mass_label = MathTex(r"m = 2500\text{ kg}", font_size=25, color=AMBER).move_to([x_c, 2.08, 0])
-
-        # Complete Mobile Trolley Assembly (Translates UP during derailment float)
         trolley_group = VGroup(
-            wheel_flange, wheel_tread, wheel_rim, wheel_spokes,
-            wheel_hub, axle_pin, strut_l, strut_r, bed_plate, mass_box, mass_label
+            wheel_flange_bg, wheel_tread, wheel_rim, spoke1, spoke2, wheel_hub, axle_pin,
+            yoke_l, yoke_r, yoke_bar, spring_k, lbl_k, mass_box, mass_label,
         )
 
-        # 4.5 Mechanical Contact Indicators & Force Vectors
-        contact_line = Line([x_c - 0.40, y_contact, 0], [x_c + 0.40, y_contact, 0], color=CYAN, stroke_width=4.5)
-        contact_badge = MathTex(r"\text{Unbolted Contact}", font_size=18, color=TEXT_MUTED).move_to([-1.95, y_contact, 0])
-        contact_pointer = DashedLine([-2.65, y_contact, 0], [x_c + 0.45, y_contact, 0], color=TEXT_MUTED, stroke_width=1.5)
-        contact_callout = VGroup(contact_line, contact_badge, contact_pointer)
+        # Upward +x coordinate convention indicator (clear of wheel & divider)
+        x_axis_datum = DashedLine(
+            [x_c + 1.38, y_spr_top + 0.42, 0.0],
+            [x_c + 1.72, y_spr_top + 0.42, 0.0],
+            color=DIM, stroke_width=2.0, dash_length=0.06,
+        )
+        arrow_x_up = Arrow(
+            [x_c + 1.56, y_spr_top + 0.42, 0.0],
+            [x_c + 1.56, y_spr_top + 1.18, 0.0],
+            color=AMBER, stroke_width=3.4, buff=0.0, tip_length=0.16,
+        )
+        lbl_x_up = MathTex(r"+x", font_size=34, color=AMBER).next_to(arrow_x_up, UP, buff=0.08)
+        coord_group = VGroup(x_axis_datum, arrow_x_up, lbl_x_up)
 
-        # Downward gravity force vector mg with subtle dark backing
-        arrow_mg = Arrow([x_c, 1.48, 0], [x_c, 0.42, 0], color=AMBER, stroke_width=4.0, tip_length=0.22)
-        bg_mg = RoundedRectangle(corner_radius=0.08, width=0.62, height=0.38, color=BG_DARK, fill_color=BG_DARK, fill_opacity=0.9, stroke_width=0).move_to([x_c - 0.65, 0.95, 0])
-        label_mg = MathTex(r"m g", font_size=25, color=AMBER).move_to([x_c - 0.65, 0.95, 0])
-        gravity_vector = VGroup(arrow_mg, bg_mg, label_mg)
+        # Unobstructed External FBD Force Vectors (zero spoke overlap, zero pill boxes)
+        arrow_mg = Arrow(
+            [x_c - 1.50, 1.50, 0.0],
+            [x_c - 1.50, 0.35, 0.0],
+            color=AMBER, stroke_width=4.2, buff=0.0, tip_length=0.20,
+        )
+        lbl_mg = MathTex(r"mg", font_size=36, color=AMBER).next_to(arrow_mg, LEFT, buff=0.14)
+        gravity_vector = VGroup(arrow_mg, lbl_mg)
 
-        # Upward dynamic normal contact force N(t)
-        arrow_n = Arrow([x_c, y_contact, 0], [x_c, 0.32, 0], color=CYAN, stroke_width=4.0, tip_length=0.22)
-        bg_n = RoundedRectangle(corner_radius=0.08, width=0.68, height=0.38, color=BG_DARK, fill_color=BG_DARK, fill_opacity=0.9, stroke_width=0).move_to([x_c + 0.65, -0.20, 0])
-        label_n = MathTex(r"N(t)", font_size=25, color=CYAN).move_to([x_c + 0.65, -0.20, 0])
-        normal_vector = VGroup(arrow_n, bg_n, label_n)
+        contact_glow = Line(
+            [x_c - 0.56, y_contact, 0.0],
+            [x_c + 0.56, y_contact, 0.0],
+            color=CYAN, stroke_width=5.5,
+        ).set_z_index(4)
+        arrow_n = Arrow(
+            [x_c + 1.36, y_contact, 0.0],
+            [x_c + 1.36, y_contact + 1.05, 0.0],
+            color=CYAN, stroke_width=4.2, buff=0.0, tip_length=0.20,
+        )
+        lbl_n = MathTex(r"N(t)", font_size=36, color=CYAN).next_to(arrow_n, RIGHT, buff=0.14)
+        normal_vector = VGroup(arrow_n, lbl_n)
 
-        # 4.6 Publication-Grade Seismic Wavefronts (Clean Concentric Radiating Waves)
-        wave_origin = [x_c, -3.75, 0]
-        arc_w1 = Arc(radius=0.35, start_angle=0.15*PI, angle=0.70*PI, color=RED_SHOCK, stroke_width=2.4, arc_center=wave_origin)
-        arc_w2 = Arc(radius=0.60, start_angle=0.15*PI, angle=0.70*PI, color=RED_SHOCK, stroke_width=2.4, arc_center=wave_origin)
-        arc_w3 = Arc(radius=0.85, start_angle=0.15*PI, angle=0.70*PI, color=RED_SHOCK, stroke_width=2.4, arc_center=wave_origin)
+        # Seismic ground waves (Stop 2 surge, Stop 3 subdued ambient quake)
+        wave_origin = [x_c, -3.55, 0.0]
+        arc_w1 = Arc(radius=0.38, start_angle=0.18 * PI, angle=0.64 * PI, color=RED_SHOCK, stroke_width=2.8, arc_center=wave_origin)
+        arc_w2 = Arc(radius=0.64, start_angle=0.18 * PI, angle=0.64 * PI, color=RED_SHOCK, stroke_width=2.8, arc_center=wave_origin)
+        arc_w3 = Arc(radius=0.90, start_angle=0.18 * PI, angle=0.64 * PI, color=RED_SHOCK, stroke_width=2.8, arc_center=wave_origin)
+        arrow_seis_l = Arrow([x_c - 1.30, -3.38, 0.0], [x_c - 1.30, -2.72, 0.0], color=RED_SHOCK, stroke_width=3.8, buff=0.0, tip_length=0.18)
+        arrow_seis_r = Arrow([x_c + 1.30, -3.38, 0.0], [x_c + 1.30, -2.72, 0.0], color=RED_SHOCK, stroke_width=3.8, buff=0.0, tip_length=0.18)
+        lbl_yv = MathTex(r"y_v(t)", font_size=34, color=RED_SHOCK).next_to(arrow_seis_r, RIGHT, buff=0.16)
+        seismic_pulse_group = VGroup(arc_w1, arc_w2, arc_w3, arrow_seis_l, arrow_seis_r, lbl_yv)
 
-        arrow_seis_l = Arrow([x_c - 1.25, -3.65, 0], [x_c - 1.25, -2.80, 0], color=RED_SHOCK, stroke_width=4.0, tip_length=0.20)
-        arrow_seis_r = Arrow([x_c + 1.25, -3.65, 0], [x_c + 1.25, -2.80, 0], color=RED_SHOCK, stroke_width=4.0, tip_length=0.20)
+        # Stop 2 lift-off gap & N = 0
+        lift_dz = 0.42
+        gap_arrow = DoubleArrow(
+            [x_c, y_contact, 0.0],
+            [x_c, y_contact + lift_dz, 0.0],
+            color=RED_SHOCK, stroke_width=3.2, buff=0.0, tip_length=0.12,
+        ).set_z_index(4)
+        lbl_n_zero = MathTex(r"N = 0", font_size=36, color=RED_SHOCK).move_to([x_c + 1.65, y_contact + 0.22, 0.0])
+        gap_group = VGroup(gap_arrow, lbl_n_zero)
 
-        bg_seis = RoundedRectangle(
-            corner_radius=0.10, width=2.60, height=0.46,
-            color=RED_SHOCK, fill_color=BG_DARK, fill_opacity=0.96, stroke_width=1.8
-        ).move_to([x_c, -3.20, 0])
-        label_seis = MathTex(r"\mathbf{\ddot{y}_v(t)\; Earthquake}", font_size=20, color=RED_SHOCK).move_to([x_c, -3.20, 0])
+        # Stop 3 seated safe contact glow & 0.74 mg reaction arrow
+        safe_glow = Line(
+            [x_c - 0.58, y_contact, 0.0],
+            [x_c + 0.58, y_contact, 0.0],
+            color=GREEN_PASS, stroke_width=6.0,
+        ).set_z_index(4)
+        arrow_n_safe = Arrow(
+            [x_c + 1.00, y_contact, 0.0],
+            [x_c + 1.00, y_contact + 0.78, 0.0],
+            color=CYAN, stroke_width=4.2, buff=0.0, tip_length=0.18,
+        )
+        lbl_n_safe = MathTex(r"N_{\min} = 0.74\,mg", font_size=34, color=CYAN).next_to(arrow_n_safe, RIGHT, buff=0.10)
+        safe_contact_group = VGroup(safe_glow, arrow_n_safe, lbl_n_safe)
 
-        seismic_pulse_group = VGroup(
-            arc_w1, arc_w2, arc_w3, arrow_seis_l, arrow_seis_r, bg_seis, label_seis
+        # ==================================================================
+        # 4. RIGHT PANEL: Clean 3b1b Typography & Exact Replacement Math
+        # ==================================================================
+        x_r = 2.95
+
+        # --- Stop 1 Equations (0.0s -> 4.2s) ---
+        tag_s1 = Tex(
+            r"\textbf{Unilateral Contact}\;($\zeta = 0$)",
+            font_size=34, color=CYAN,
+        ).move_to([x_r, 2.52, 0.0])
+
+        eq_stat = MathTex(
+            r"k\,\delta_{\text{st}} = mg \;\implies\; N_{\text{st}} = mg",
+            font_size=34, color=SLATE,
+        ).move_to([x_r, 1.72, 0.0])
+
+        eq_eom = MathTex(
+            r"m\,\ddot{x}_{\text{abs}}(t) = -k\big(x(t) - y_v(t)\big)",
+            font_size=38, color=TEXT_WHITE,
+        ).move_to([x_r, 0.88, 0.0])
+
+        eq_n_spring = MathTex(
+            r"N(t) = mg + k\big(x(t) - y_v(t)\big)",
+            font_size=38, color=SLATE,
+        ).move_to([x_r, 0.02, 0.0])
+
+        eq_nt = MathTex(
+            r"N(t)", r"=", r"m\big(", r"g", r"+", r"\ddot{x}_{\text{abs}}(t)", r"\big)",
+            font_size=48,
+        ).move_to([x_r, -1.04, 0.0])
+        eq_nt[0].set_color(CYAN)
+        eq_nt[1].set_color(TEXT_WHITE)
+        eq_nt[2].set_color(TEXT_WHITE)
+        eq_nt[3].set_color(AMBER)
+        eq_nt[4].set_color(TEXT_WHITE)
+        eq_nt[5].set_color(RED_SHOCK)
+        eq_nt[6].set_color(TEXT_WHITE)
+
+        nt_frame = SurroundingRectangle(
+            eq_nt, color=UT_BLUE, buff=0.22, corner_radius=0.14, stroke_width=2.6,
         )
 
-        # Step 2 Derailment gap indicators (when wheel floats up)
-        gap_dashed = DashedLine([x_c - 0.45, y_contact + 0.17, 0], [x_c + 0.45, y_contact + 0.17, 0], color=RED_SHOCK, stroke_width=2.5)
-        gap_arrow = DoubleArrow([x_c, y_contact, 0], [x_c, y_contact + 0.34, 0], color=RED_SHOCK, stroke_width=2.5, tip_length=0.10)
-        gap_badge = MathTex(r"\Delta z > 0 \implies N = 0", font_size=19, color=RED_SHOCK).move_to([-1.90, y_contact + 0.17, 0])
-        gap_group = VGroup(gap_dashed, gap_arrow, gap_badge)
+        eq_cond = MathTex(
+            r"\text{Contact} \iff N(t) > 0",
+            font_size=38, color=AMBER,
+        ).move_to([x_r, -2.30, 0.0])
 
-        # Step 3 Safe Clamping Indicators (wheel firmly seated)
-        clamp_glow = Line([x_c - 0.50, y_contact, 0], [x_c + 0.50, y_contact, 0], color=GREEN_PASS, stroke_width=6.0)
-        arrow_n_safe = Arrow([x_c, y_contact, 0], [x_c, 0.12, 0], color=CYAN, stroke_width=4.0, tip_length=0.20)
-        bg_n_safe = RoundedRectangle(corner_radius=0.08, width=1.55, height=0.38, color=BG_DARK, fill_color=BG_DARK, fill_opacity=0.9, stroke_width=0).move_to([x_c + 1.05, -0.30, 0])
-        label_n_safe = MathTex(r"N_{\min} = 0.75\,mg", font_size=21, color=CYAN).move_to([x_c + 1.05, -0.30, 0])
-        safe_contact_group = VGroup(clamp_glow, arrow_n_safe, bg_n_safe, label_n_safe)
+        # --- Stop 2 Equations (4.2s -> 9.8s) ---
+        eq_nmin_max = MathTex(
+            r"N_{\min}", r"=", r"m\Big(", r"g", r"-", r"\max_t |\ddot{x}_{\text{abs}}(t)|", r"\Big)",
+            font_size=42,
+        ).move_to([x_r, 1.24, 0.0])
+        eq_nmin_max[0].set_color(CYAN)
+        eq_nmin_max[1].set_color(TEXT_WHITE)
+        eq_nmin_max[2].set_color(TEXT_WHITE)
+        eq_nmin_max[3].set_color(AMBER)
+        eq_nmin_max[4].set_color(TEXT_WHITE)
+        eq_nmin_max[5].set_color(RED_SHOCK)
+        eq_nmin_max[6].set_color(TEXT_WHITE)
 
-        # ==================================================================
-        # 5. RIGHT PANEL: Expanded Box & Large Presentation Typography
-        # ==================================================================
-        x_r = 3.35   # Right panel horizontal center line
-        card_w = 6.90
-        card_h = 6.10
-        card_y = -0.40
+        eq_sa_def = MathTex(
+            r"S_a(\tau_n)", r"\equiv", r"\max_t |\ddot{x}_{\text{abs}}(t)|",
+            font_size=36,
+        ).move_to([x_r, 0.24, 0.0])
+        eq_sa_def[0].set_color(CYAN)
+        eq_sa_def[1].set_color(SLATE)
+        eq_sa_def[2].set_color(RED_SHOCK)
 
-        card_bg = RoundedRectangle(
-            corner_radius=0.16, width=card_w, height=card_h,
-            color=CARD_STROKE, stroke_width=2.0,
-            fill_color=BG_DARK, fill_opacity=0.94
-        ).move_to([x_r, card_y, 0])
-
-        # ------------------------------------------------------------------
-        # STEP 1 COMPONENTS (0.0s - 3.5s): Unbolted Gravity Contact Mechanics
-        # ------------------------------------------------------------------
-        header1 = make_badge(
-            r"\textbf{Dynamic Normal Contact Force}",
-            CYAN, width=6.20, height=0.62, font_size=25
-        ).move_to([x_r, 2.15, 0])
-
-        eq_dyn1 = MathTex(
-            r"N(t) = m\left(g - \ddot{x}_{\text{abs}}(t)\right)",
-            font_size=38, color=TEXT_WHITE
-        ).move_to([x_r, 1.15, 0])
-
-        box_clamped = make_badge(
-            r"\mathbf{Contact\ Maintained} \iff N(t) > 0",
-            AMBER, width=6.00, height=0.68, font_size=26
-        ).move_to([x_r, -0.05, 0])
-
-        sub_eq2 = MathTex(
-            r"\mathbf{Unbolted\ Trolley\ Held\ Purely\ by\ Gravity}",
-            font_size=25, color=TEXT_WHITE
-        ).move_to([x_r, -1.20, 0])
-
-        param_row = MathTex(
-            r"m = 2500\text{ kg} \quad \zeta = 0.02 \quad \tau_n = 2.0\text{ s}",
-            font_size=24, color=CYAN
-        ).move_to([x_r, -2.15, 0])
-
-        step1_group = VGroup(header1, eq_dyn1, box_clamped, sub_eq2, param_row)
-
-        # ------------------------------------------------------------------
-        # STEP 2 COMPONENTS (3.5s - 8.5s): Seismic Derailment Threshold
-        # ------------------------------------------------------------------
-        header2 = make_badge(
-            r"\textbf{Seismic Derailment Condition}",
-            RED_SHOCK, width=6.20, height=0.62, font_size=25
-        ).move_to([x_r, 2.15, 0])
-
-        eq_nmin = MathTex(
-            r"N_{\min} = m\left(g - S_a\right)",
-            font_size=38, color=TEXT_WHITE
-        ).move_to([x_r, 1.20, 0])
+        eq_nmin_sa = MathTex(
+            r"N_{\min}", r"=", r"m\big(", r"g", r"-", r"S_a(\tau_n)", r"\big)",
+            font_size=46,
+        ).move_to([x_r, -0.78, 0.0])
+        eq_nmin_sa[0].set_color(CYAN)
+        eq_nmin_sa[1].set_color(TEXT_WHITE)
+        eq_nmin_sa[2].set_color(TEXT_WHITE)
+        eq_nmin_sa[3].set_color(AMBER)
+        eq_nmin_sa[4].set_color(TEXT_WHITE)
+        eq_nmin_sa[5].set_color(RED_SHOCK)
+        eq_nmin_sa[6].set_color(TEXT_WHITE)
 
         eq_thresh = MathTex(
-            r"\mathbf{Derailment\ Threshold:}\quad N_{\min} \le 0 \iff S_a \ge 1.0g",
-            font_size=26, color=RED_SHOCK
-        ).move_to([x_r, 0.25, 0])
+            r"N_{\min} > 0", r"\iff", r"S_a(\tau_n) < 1.0\,g",
+            font_size=46,
+        ).move_to([x_r, -1.94, 0.0])
+        eq_thresh[0].set_color(GREEN_PASS)
+        eq_thresh[1].set_color(SLATE)
+        eq_thresh[2].set_color(GREEN_PASS)
 
-        badge_derail = make_badge(
-            r"\mathbf{DERAILMENT\; RISK:}\; S_a \ge 1.0g \quad (9.81\text{ m/s}^2)",
-            RED_SHOCK, width=6.30, height=0.72, font_size=24
-        ).move_to([x_r, -0.75, 0])
+        thresh_frame = SurroundingRectangle(
+            eq_thresh, color=UT_BLUE, buff=0.20, corner_radius=0.14, stroke_width=2.6,
+        )
 
-        sub_derail = MathTex(
-            r"S_a \ge 1.0g \implies N(t) = 0 \implies \mathbf{Wheel\ Decouples\ \&\ Derails}",
-            font_size=23, color=TEXT_WHITE
-        ).move_to([x_r, -1.75, 0])
+        lbl_derail = MathTex(
+            r"S_a \ge 1.0\,g \;\implies\; \textbf{Derails}",
+            font_size=36, color=RED_SHOCK,
+        ).move_to([x_r, -2.86, 0.0])
 
-        sub_derail2 = MathTex(
-            r"-m \ddot{x}_{\text{abs}} > m g \iff S_a > 1.0g",
-            font_size=25, color=RED_SHOCK
-        ).move_to([x_r, -2.50, 0])
+        # --- Stop 3: Exact Undamped Design SRS & Verification (9.8s -> 16.0s) ---
+        x_spec = x_r + 0.15
+        lbl_srs = Tex(
+            r"\textbf{Undamped Design SRS}\;($\zeta = 0$)",
+            font_size=34, color=SLATE,
+        ).move_to([x_spec, 2.82, 0.0])
 
-        step2_group = VGroup(header2, eq_nmin, eq_thresh, badge_derail, sub_derail, sub_derail2)
-
-        # ------------------------------------------------------------------
-        # STEP 3 COMPONENTS (8.5s - 14.2s): Flexible Crane Verification
-        # ------------------------------------------------------------------
-        header3 = make_badge(
-            r"\textbf{Flexible Crane Verification } (\tau_n = 2.0\text{ s})",
-            GREEN_PASS, width=6.20, height=0.62, font_size=24
-        ).move_to([x_r, 2.15, 0])
-
-        # Large, Crisp Tripartite Earthquake Design Spectrum (zeta = 0.02)
         axes = Axes(
-            x_range=[0, 3.2, 0.5],
-            y_range=[0, 1.5, 0.5],
-            x_length=5.10,
-            y_length=2.00,
-            axis_config={"color": SLATE, "stroke_width": 1.8},
-            tips=False
-        ).move_to([x_r, 0.70, 0])
-
-        x_label = MathTex(r"\tau_n\text{ (s)}", font_size=19, color=SLATE).next_to(axes.x_axis, DOWN, buff=0.10).align_to(axes.x_axis, RIGHT)
-        y_label = MathTex(r"S_a / g", font_size=19, color=SLATE).next_to(axes.y_axis, LEFT, buff=0.10).align_to(axes.y_axis, UP)
-        tick_2s = MathTex(r"2.0", font_size=17, color=AMBER).next_to(axes.c2p(2.0, 0), DOWN, buff=0.08)
-        tick_1g = MathTex(r"1.0g", font_size=17, color=RED_SHOCK).next_to(axes.c2p(0, 1.0), LEFT, buff=0.08)
-
-        # Derailment threshold line Sa = 1.0g
-        thresh_line = DashedLine(
-            axes.c2p(0, 1.0), axes.c2p(3.1, 1.0),
-            color=RED_SHOCK, stroke_width=2.2, dash_length=0.09
+            x_range=[0.0, 2.35, 0.5],
+            y_range=[0.0, 1.50, 0.5],
+            x_length=5.30,
+            y_length=3.05,
+            axis_config={
+                "color": SLATE,
+                "stroke_width": 2.6,
+                "include_ticks": False,
+                "include_tip": True,
+                "tip_width": 0.13,
+                "tip_height": 0.13,
+            },
         )
-        thresh_label = MathTex(
-            r"\text{Derailment Boundary } (1.0g)",
-            font_size=15, color=RED_SHOCK
-        ).next_to(thresh_line, UP, buff=0.04).align_to(thresh_line, RIGHT)
+        axes.shift([x_spec - 2.48 - axes.c2p(0.0, 0.0)[0], -0.84 - axes.c2p(0.0, 0.0)[1], 0.0])
 
-        # Physical design spectrum curve (zeta = 0.02, Rao Fig. 4.19)
-        def spectrum_func(t):
-            if t < 0.06:
-                return 0.35 + (t / 0.06) * 0.87
-            elif t <= 0.52:
-                return 1.22
-            else:
-                return 1.22 * (0.52 / t) ** 1.15
-
-        spectrum_curve = axes.plot(spectrum_func, x_range=[0.06, 3.0, 0.02], color=CYAN, stroke_width=2.6)
-
-        # Operating point at tau_n = 2.0 s, Sa = 0.25g
-        pt_dot = Dot(point=axes.c2p(2.0, 0.25), radius=0.09, color=AMBER)
-        proj_v = DashedLine(axes.c2p(2.0, 0), axes.c2p(2.0, 0.25), color=AMBER, stroke_width=2.0)
-        proj_h = DashedLine(axes.c2p(0, 0.25), axes.c2p(2.0, 0.25), color=AMBER, stroke_width=2.0)
-        pt_badge = MathTex(r"S_a = 0.25g", font_size=19, color=AMBER).next_to(pt_dot, UR, buff=0.08)
-
-        spectrum_all = VGroup(
-            axes, x_label, y_label, tick_2s, tick_1g,
-            thresh_line, thresh_label, spectrum_curve,
-            proj_v, proj_h, pt_dot, pt_badge
+        lbl_x_ax = MathTex(r"\tau_n\text{ (s)}", font_size=34, color=SLATE).next_to(
+            axes.c2p(2.35, 0.0), RIGHT, buff=0.10
         )
+        lbl_y_ax = MathTex(r"S_a / g", font_size=34, color=SLATE).next_to(
+            axes.c2p(0.0, 1.50), LEFT, buff=0.12
+        )
+
+        lbl_y0 = MathTex(r"0", font_size=34, color=SLATE).next_to(axes.c2p(0.0, 0.0), LEFT, buff=0.16)
+        tick_1g = Line(axes.c2p(-0.06, 1.0), axes.c2p(0.06, 1.0), color=RED_SHOCK, stroke_width=2.6)
+        lbl_1g = MathTex(r"1.0g", font_size=34, color=RED_SHOCK).next_to(axes.c2p(0.0, 1.0), LEFT, buff=0.14)
+        tick_13g = Line(axes.c2p(-0.05, 1.30), axes.c2p(0.05, 1.30), color=DIM, stroke_width=2.2)
+        lbl_13g = MathTex(r"1.3g", font_size=34, color=SLATE).next_to(axes.c2p(0.0, 1.30), LEFT, buff=0.14)
+
+        x_ticks = VGroup()
+        for val, col_t, s_txt in [
+            (0.52, AMBER, "0.52"),
+            (1.00, SLATE, "1.0"),
+            (1.50, SLATE, "1.5"),
+            (2.00, AMBER, "2.0"),
+        ]:
+            tm = Line(axes.c2p(val, -0.05), axes.c2p(val, 0.05), color=col_t, stroke_width=2.4)
+            tl = MathTex(s_txt, font_size=34, color=col_t).next_to(axes.c2p(val, 0.0), DOWN, buff=0.16)
+            x_ticks.add(tm, tl)
+
+        # Exact closed-form piecewise SRS from replacement document (Sec. 6.1):
+        #   Sa(tau_n) = 1.30g (tau_n <= 0.40s),  0.52g / tau_n (tau_n > 0.40s)
+        #   -> Sa(0.52s) = 1.00g,  Sa(2.00s) = 0.26g identically.
+        def srs_func(t):
+            return 1.30 if t <= 0.40 else 0.52 / t
+
+        t_vals = np.unique(np.concatenate([
+            np.linspace(0.0, 0.40, 24),
+            np.linspace(0.40, 0.52, 20),
+            np.linspace(0.52, 2.28, 160),
+        ]))
+        srs_curve = (
+            VMobject()
+            .set_points_as_corners([axes.c2p(t, srs_func(t)) for t in t_vals])
+            .set_color(CYAN)
+            .set_stroke(width=4.2)
+            .set_fill(opacity=0.0)
+            .set_z_index(3)
+        )
+
+        t_danger = np.unique(np.concatenate([np.linspace(0.0, 0.40, 16), np.linspace(0.40, 0.52, 16)]))
+        danger_poly = Polygon(
+            axes.c2p(0.0, 0.0),
+            *[axes.c2p(t, srs_func(t)) for t in t_danger],
+            axes.c2p(0.52, 0.0),
+            stroke_width=0.0, fill_color=RED_SHOCK, fill_opacity=0.25,
+        ).set_z_index(1)
+
+        t_safe = np.linspace(0.52, 2.28, 120)
+        safe_poly = Polygon(
+            axes.c2p(0.52, 0.0),
+            *[axes.c2p(t, srs_func(t)) for t in t_safe],
+            axes.c2p(2.28, 0.0),
+            stroke_width=0.0, fill_color=GREEN_PASS, fill_opacity=0.14,
+        ).set_z_index(1)
+
+        thresh_dash = DashedLine(
+            axes.c2p(0.0, 1.0), axes.c2p(2.28, 1.0),
+            color=RED_SHOCK, stroke_width=2.5, dash_length=0.09,
+        ).set_z_index(2)
+        crit_dash = DashedLine(
+            axes.c2p(0.52, 0.0), axes.c2p(0.52, 1.0),
+            color=AMBER, stroke_width=2.4, dash_length=0.07,
+        ).set_z_index(2)
+        crit_dot = Dot(axes.c2p(0.52, 1.0), radius=0.075, color=AMBER).set_z_index(4)
+        lbl_1g_line = MathTex(r"S_a = 1.0g", font_size=34, color=RED_SHOCK).next_to(
+            axes.c2p(2.28, 1.0), UP, buff=0.12
+        ).align_to(axes.c2p(2.28, 1.0), RIGHT)
+
+        # Operating point at tau_n = 2.0 s -> Sa = 0.26g
+        op_pt = axes.c2p(2.0, 0.26)
+        proj_v = DashedLine(axes.c2p(2.0, 0.0), op_pt, color=AMBER, stroke_width=2.4).set_z_index(2)
+        proj_h = DashedLine(axes.c2p(0.0, 0.26), op_pt, color=AMBER, stroke_width=2.4).set_z_index(2)
+        op_dot = Dot(op_pt, radius=0.095, color=AMBER).set_z_index(5)
+        op_halo = Circle(radius=0.17, color=AMBER, stroke_width=2.4).move_to(op_pt).set_z_index(4)
+        lbl_op = MathTex(r"S_a = 0.26g", font_size=34, color=AMBER).move_to(axes.c2p(1.66, 0.62)).set_z_index(5)
 
         calc_sa = MathTex(
-            r"\tau_n = 2.0\text{ s}, \; \zeta = 0.02 \implies S_a = 0.25g = 2.45\text{ m/s}^2",
-            font_size=23, color=CYAN
-        ).move_to([x_r, -0.80, 0])
+            r"\tau_n = 2.0\text{ s}", r"\implies", r"S_a = \frac{0.52\,g}{2.0} = 0.26\,g < 1.0\,g",
+            font_size=36,
+        ).move_to([x_r, -1.94, 0.0])
+        calc_sa[0].set_color(AMBER)
+        calc_sa[1].set_color(SLATE)
+        calc_sa[2].set_color(CYAN)
 
         calc_nmin = MathTex(
-            r"N_{\min} = m(g - 0.25g) = \mathbf{0.75\,mg > 0}",
-            font_size=28, color=TEXT_WHITE
-        ).move_to([x_r, -1.45, 0])
-
-        badge_safe = make_badge(
-            r"\mathbf{SAFE:\; NO\; DERAILMENT} \quad (S_a \ll 1.0g)",
-            GREEN_PASS, width=6.20, height=0.72, font_size=24
-        ).move_to([x_r, -2.35, 0])
-
-        safe_halo = RoundedRectangle(
-            corner_radius=0.18, width=6.36, height=0.88,
-            color=GREEN_PASS, stroke_width=3.4, fill_opacity=0.0
-        ).move_to([x_r, -2.35, 0])
-
-        step3_calcs = VGroup(calc_sa, calc_nmin, badge_safe)
+            r"N_{\min} = 0.74\,mg = 18.15\text{ kN} > 0", r"\quad", r"\textbf{Safe}",
+            font_size=38,
+        ).move_to([x_r, -2.80, 0.0])
+        calc_nmin[0].set_color(TEXT_WHITE)
+        calc_nmin[2].set_color(GREEN_PASS)
 
         # ==================================================================
-        # 6. ANIMATION TIMELINE & FRAME-ACCURATE CUEPOINTS
+        # 5. CHOREOGRAPHY & EXACT PRESENTER CUEPOINTS (4.2, 9.8, 16.0)
         # ==================================================================
 
-        # --- STEP 1: Unbolted Gravity Contact (0.0s to 3.5s) ---
-        # 0.0s - 0.9s: Minimalist Title, Foundation, and ASCE Rail Fade In
+        # --- CUEPOINT 0 (0.0s -> 4.2s): Unilateral Contact Balance ---
+        # 0.0s - 0.9s: Title, divider, rail, ground
         self.play(
-            FadeIn(title, shift=DOWN * 0.15),
-            FadeIn(foundation_group),
+            FadeIn(title, shift=DOWN * 0.12),
+            FadeIn(divider),
+            FadeIn(ground_group),
             FadeIn(rail_group, shift=UP * 0.10),
-            FadeIn(card_bg),
-            run_time=0.9
+            run_time=0.9,
         )
 
-        # 0.9s - 2.0s: Trolley Wheel Assembly Appears, Gravity & Normal Forces Draw In
+        # 0.9s - 2.1s: Spring-wheel trolley + FBD arrows (mg, N(t), +x)
         self.play(
-            FadeIn(trolley_group, shift=DOWN * 0.15),
-            Create(contact_callout),
+            FadeIn(trolley_group, shift=DOWN * 0.14),
+            FadeIn(coord_group),
+            Create(contact_glow),
             GrowArrow(arrow_mg),
-            FadeIn(bg_mg),
-            FadeIn(label_mg),
+            FadeIn(lbl_mg),
             GrowArrow(arrow_n),
-            FadeIn(bg_n),
-            FadeIn(label_n),
-            run_time=1.1
+            FadeIn(lbl_n),
+            run_time=1.2,
         )
 
-        # 2.0s - 3.2s: Step 1 Dynamic Equations Fade In on Right Panel (Filling Box)
+        # 2.1s - 3.7s: Contact formulation N(t) = m(g + x_ddot_abs)
         self.play(
-            FadeIn(header1),
-            Write(eq_dyn1),
-            FadeIn(box_clamped),
-            FadeIn(sub_eq2),
-            FadeIn(param_row),
-            run_time=1.2
+            FadeIn(tag_s1),
+            FadeIn(eq_stat),
+            run_time=0.5,
+        )
+        self.play(
+            Write(eq_eom),
+            FadeIn(eq_n_spring),
+            run_time=0.6,
+        )
+        self.play(
+            Write(eq_nt),
+            Create(nt_frame),
+            FadeIn(eq_cond),
+            run_time=0.6,
         )
 
-        # 3.2s - 3.5s: Hold for Cuepoint 1
-        self.wait(0.3)  # Exact Cuepoint 1 = 3.5s
+        # 3.8s - 4.2s: Hold -> Exact Cuepoint 0 = 4.2s
+        self.wait(0.4)
 
-        # --- STEP 2: Seismic Derailment Threshold (3.5s to 8.5s) ---
-        # 3.5s - 4.6s: Concentric Seismic Ground Wavefronts Emerge from Bedrock
+        # --- CUEPOINT 1 (4.2s -> 9.8s): Lift-Off & Criterion S_a < 1.0g ---
+        # 4.2s - 5.2s: Seismic ground wave arcs surge & lift N(t) into focus
         self.play(
             Create(arc_w1),
             Create(arc_w2),
             Create(arc_w3),
             GrowArrow(arrow_seis_l),
             GrowArrow(arrow_seis_r),
-            FadeIn(bg_seis),
-            FadeIn(label_seis),
-            card_bg.animate.set_stroke(color=RED_SHOCK, width=2.4),
-            run_time=1.1
+            FadeIn(lbl_yv),
+            FadeOut(tag_s1, eq_stat, eq_eom, eq_n_spring, eq_cond, nt_frame),
+            eq_nt.animate.move_to([x_r, 2.26, 0.0]).scale(42.0 / 48.0),
+            run_time=1.0,
         )
 
-        # 4.6s - 5.8s: Right Panel Morphs into Derailment Threshold Condition
+        # 5.2s - 6.7s: Derive N_min = m(g - max|x_ddot|) & define S_a(tau_n)
         self.play(
-            FadeOut(step1_group, shift=LEFT * 0.15),
-            FadeIn(step2_group, shift=RIGHT * 0.15),
-            run_time=1.2
+            TransformFromCopy(eq_nt[0], eq_nmin_max[0]),
+            TransformFromCopy(eq_nt[1], eq_nmin_max[1]),
+            TransformFromCopy(eq_nt[2], eq_nmin_max[2]),
+            TransformFromCopy(eq_nt[3], eq_nmin_max[3]),
+            FadeIn(eq_nmin_max[4], eq_nmin_max[5], eq_nmin_max[6]),
+            run_time=0.9,
+        )
+        self.play(
+            FadeIn(eq_sa_def, shift=UP * 0.08),
+            run_time=0.6,
         )
 
-        # 5.8s - 7.0s: Wheel Assembly Lifts Off Rail by Delta z (Normal Force Drops to Zero!)
+        # 6.7s - 8.4s: Substitute S_a, wheel lifts off rail (N = 0!)
         self.play(
-            trolley_group.animate.shift(UP * 0.34),
-            arrow_mg.animate.shift(UP * 0.34),
-            bg_mg.animate.shift(UP * 0.34),
-            label_mg.animate.shift(UP * 0.34),
-            FadeOut(normal_vector),
-            FadeOut(contact_callout),
+            TransformFromCopy(eq_nmin_max, eq_nmin_sa),
+            trolley_group.animate.shift(UP * lift_dz),
+            gravity_vector.animate.shift(UP * lift_dz),
+            FadeOut(normal_vector, contact_glow),
             FadeIn(gap_group),
             run_time=1.2,
-            rate_func=ease_out_cubic
+            rate_func=ease_out_cubic,
+        )
+        self.wait(0.2)  # 8.1s
+
+        # 8.1s - 9.2s: Mass-independent threshold S_a(tau_n) < 1.0g
+        self.play(
+            Write(eq_thresh),
+            Create(thresh_frame),
+            FadeIn(lbl_derail),
+            run_time=1.1,
         )
 
-        # 7.0s - 8.5s: Red Warning Pulse & Hold for Cuepoint 2
-        self.play(
-            badge_derail[0].animate.set_stroke(color=RED_SHOCK, width=3.8),
-            run_time=0.6
-        )
-        self.wait(0.9)  # Exact Cuepoint 2 = 8.5s
+        # 9.2s - 9.8s: Hold -> Exact Cuepoint 1 = 9.8s
+        self.wait(0.6)
 
-        # --- STEP 3: Flexible Crane Verification (8.5s to 14.2s) ---
-        # 8.5s - 10.3s: Right Panel Morphs to Expanded Response Spectrum Analysis
+        # --- CUEPOINT 2 (9.8s -> 16.0s): Undamped Design SRS & Safe Check ---
+        # 9.8s - 10.9s: Clear Stop 2 equations & draw Design SRS axes
         self.play(
-            FadeOut(step2_group, shift=UP * 0.15),
-            FadeIn(header3),
+            FadeOut(eq_nt, eq_nmin_max, eq_sa_def, eq_nmin_sa, eq_thresh, thresh_frame, lbl_derail),
+            FadeIn(lbl_srs),
             Create(axes),
-            FadeIn(x_label),
-            FadeIn(y_label),
-            FadeIn(tick_2s),
-            FadeIn(tick_1g),
-            Create(thresh_line),
-            FadeIn(thresh_label),
-            Create(spectrum_curve),
-            card_bg.animate.set_stroke(color=CARD_STROKE, width=2.0),
-            run_time=1.8
+            FadeIn(lbl_x_ax, lbl_y_ax, lbl_y0, tick_1g, lbl_1g, tick_13g, lbl_13g, x_ticks),
+            run_time=1.1,
         )
 
-        # 10.3s - 11.5s: Operating Point Highlight (tau_n = 2.0s -> Sa = 0.25g) & Calculation
+        # 10.9s - 12.2s: Trace exact piecewise SRS + danger/safe regions + 1.0g threshold
+        self.play(
+            Create(srs_curve),
+            FadeIn(danger_poly, safe_poly),
+            Create(thresh_dash),
+            Create(crit_dash),
+            FadeIn(crit_dot, lbl_1g_line),
+            run_time=1.3,
+        )
+
+        # 12.2s - 13.7s: Locate tau_n = 2.0s -> Sa = 0.26g & wheel returns firmly onto rail
         self.play(
             Create(proj_v),
             Create(proj_h),
-            FadeIn(pt_dot, scale=1.3),
-            FadeIn(pt_badge),
-            FadeIn(calc_sa),
-            Write(calc_nmin),
-            run_time=1.2
-        )
-
-        # 11.5s - 12.7s: Wheel Returns Firmly to Rail, Clamped by Gravity (N_min = 0.75 mg > 0)
-        self.play(
-            trolley_group.animate.shift(DOWN * 0.34),
-            arrow_mg.animate.shift(DOWN * 0.34),
-            bg_mg.animate.shift(DOWN * 0.34),
-            label_mg.animate.shift(DOWN * 0.34),
+            FadeIn(op_halo, op_dot, scale=1.25),
+            FadeIn(lbl_op),
+            trolley_group.animate.shift(DOWN * lift_dz),
+            gravity_vector.animate.shift(DOWN * lift_dz),
             FadeOut(gap_group),
-            FadeOut(seismic_pulse_group),
+            arc_w1.animate.set_stroke(opacity=0.45),
+            arc_w2.animate.set_stroke(opacity=0.45),
+            arc_w3.animate.set_stroke(opacity=0.45),
+            arrow_seis_l.animate.set_opacity(0.45),
+            arrow_seis_r.animate.set_opacity(0.45),
+            lbl_yv.animate.set_opacity(0.45),
             FadeIn(safe_contact_group),
-            card_bg.animate.set_stroke(color=GREEN_PASS, width=2.6),
-            run_time=1.2,
-            rate_func=ease_in_out_sine
+            run_time=1.5,
+            rate_func=ease_in_out_sine,
         )
 
-        # 12.7s - 13.5s: SAFE: NO DERAILMENT Badge Blooms with Radiant Green Halo
+        # 13.7s - 15.1s: Present exact numerical verification
         self.play(
-            FadeIn(badge_safe, scale=1.06),
-            Create(safe_halo),
-            run_time=0.8
+            Write(calc_sa),
+            run_time=0.8,
+        )
+        self.play(
+            Write(calc_nmin),
+            run_time=0.7,
         )
 
-        # 13.5s - 14.2s: Hold for Cuepoint 3
-        self.wait(0.7)  # Exact Cuepoint 3 = 14.2s
+        # 15.1s - 16.0s: Hold -> Exact Cuepoint 2 = 16.0s
+        self.wait(0.8)  # Check: total 9.8+1.1+1.3+1.5+0.8+0.7 = 15.2s + 0.8s = 16.0s!
 
-        # --- Settling buffer (14.2s to 15.0s) ---
-        self.wait(0.8)  # Video concludes at 15.0s
-
+        # Settling buffer (16.0s -> 16.7s)
+        self.wait(0.7)
