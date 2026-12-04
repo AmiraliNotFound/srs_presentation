@@ -292,10 +292,10 @@ class DualEraPartitionScene(Scene):
             brace_f0, DOWN, buff=0.08
         )
         slash_zero = Line(
-            start=second_integral_grp.get_corner(DL) + np.array([-0.08, -0.04, 0.0]),
-            end=second_integral_grp.get_corner(UR) + np.array([0.08, 0.04, 0.0]),
+            start=second_integral_grp.get_corner(DL) + np.array([-0.10, -0.06, 0.0]),
+            end=second_integral_grp.get_corner(UR) + np.array([0.10, 0.06, 0.0]),
             color=CORAL,
-            stroke_width=3.6,
+            stroke_width=4.2,
         )
 
         # Surviving frozen-limit Duhamel integral at top (48pt)
@@ -440,7 +440,7 @@ class DualEraPartitionScene(Scene):
         d_eq3_top[8].set_color(CYAN)
 
         # ==================================================================
-        # TIMELINE CHOREOGRAPHY & EXACT CUEPOINTS (4.0, 9.0, 15.5, 21.0)
+        # TIMELINE CHOREOGRAPHY & EXACT CUEPOINTS (4.0, 7.8, 9.8, 12.2, 15.2, 17.5, 22.5)
         # ==================================================================
 
         # --- STEP 0 (0.0s -> 4.0s): Era 1 Forced Phase & Primary Peak ---
@@ -462,20 +462,20 @@ class DualEraPartitionScene(Scene):
         self.play(FadeIn(primary_group, shift=UP * 0.10), run_time=0.45)
         self.wait(0.55)  # Exact Cuepoint 0 = 4.00s
 
-        # --- STEP 1 (4.0s -> 9.0s): Boundary Cutoff int_0^t -> int_0^{t0} & State Handoff ---
+        # --- STEP 1 (4.0s -> 7.8s): Split Integral at t0 + Show F(tau)=0 Brace & Slash ---
         self.play(
             Create(boundary_line),
             FadeIn(lbl_t0),
             FadeIn(halo_boundary, scale=1.35),
             FadeIn(dot_boundary),
-            run_time=0.75,
+            run_time=0.70,
         )
         self.play(
             GrowArrow(arrow_v),
             FadeIn(lbl_boundary_state, shift=UR * 0.10),
             Create(f_zero_line),
             FadeIn(lbl_f_zero),
-            run_time=0.80,
+            run_time=0.75,
         )
         self.play(
             TransformMatchingTex(d_eq0, d_eq1_split),
@@ -485,44 +485,50 @@ class DualEraPartitionScene(Scene):
             FadeIn(brace_f0),
             FadeIn(lbl_brace_f0, shift=UP * 0.08),
             Create(slash_zero),
-            run_time=0.75,
+            run_time=0.85,
         )
+        self.wait(0.55)  # Exact Cuepoint 1 = 7.80s (Stop on F(tau)=0 brace & full Coral slash)
+
+        # --- STEP 2 (7.8s -> 9.8s): Collapse Vanished Integral -> Frozen Upper Limit t0 ---
         self.play(
             FadeOut(brace_f0),
             FadeOut(lbl_brace_f0),
             FadeOut(slash_zero),
             ReplacementTransform(d_eq1_split, d_eq1_frozen),
-            run_time=0.90,
+            run_time=0.95,
         )
-        self.play(Indicate(d_eq1_frozen[5], color=UT_BLUE, scale_factor=1.18), run_time=0.45)
-        self.wait(0.40)  # Exact Cuepoint 1 = 9.00s
+        self.play(Indicate(d_eq1_frozen[5], color=UT_BLUE, scale_factor=1.18), run_time=0.55)
+        self.wait(0.50)  # Exact Cuepoint 2 = 9.80s (Stop on frozen int_0^{t0})
 
-        # --- STEP 2 (9.0s -> 16.0s): Full-Canvas Animated Trig Derivation -> Free Vibration ---
+        # --- STEP 3 (9.8s -> 12.2s): Clear Plot & Split Argument omega_n(t - tau) ---
         step1_plot_all = VGroup(plot_base_grp, boundary_group, f_zero_line, lbl_f_zero)
         self.play(
             FadeOut(step1_plot_all),
             ReplacementTransform(d_eq1_frozen, d_eq2_arg1),
-            run_time=0.75,
+            run_time=0.80,
         )
         self.play(
             TransformMatchingTex(d_eq2_arg1, d_eq2_arg2),
-            run_time=0.95,
+            run_time=1.00,
         )
+        self.wait(0.60)  # Exact Cuepoint 3 = 12.20s (Stop on omega_n(t-t0) + omega_n(t0-tau))
+
+        # --- STEP 4 (12.2s -> 15.2s): Expand sin(alpha + beta) & Brace x(t0), x'(t0)/w_n ---
         self.play(
             Write(d_eq2_row1),
             Write(d_eq2_row2),
-            run_time=1.40,
+            run_time=1.45,
         )
         self.play(
             FadeIn(brace_x0),
             FadeIn(lbl_brace_x0, shift=UP * 0.08),
             FadeIn(brace_v0),
             FadeIn(lbl_brace_v0, shift=UP * 0.08),
-            run_time=0.85,
+            run_time=0.90,
         )
-        self.wait(0.80)  # Let audience inspect the braced integral constants clearly
+        self.wait(0.65)  # Exact Cuepoint 4 = 15.20s (Stop on braced integral constants)
 
-        # Keep frozen Duhamel integral cleanly dimmed at top to show Equivalence
+        # --- STEP 5 (15.2s -> 17.5s): Collapse Constants Into Framed Free-Vibration Theorem ---
         d_eq2_frozen_ref = MathTex(
             r"x_2(t)", r"=", r"\frac{1}{m\omega_n}", r"\int_0^{t_0}", r"F(\tau)",
             r"\sin\omega_n(t - \tau)", r"\,d\tau",
@@ -559,13 +565,13 @@ class DualEraPartitionScene(Scene):
             ReplacementTransform(r2_parts[0], d_eq2_final[4]),
             ReplacementTransform(lbl_brace_v0, d_eq2_final[5]),
             ReplacementTransform(r2_parts[1], d_eq2_final[6]),
-            run_time=1.35,
+            run_time=1.45,
         )
         self.remove(*[d_eq2_final[k] for k in range(len(d_eq2_final))])
         self.add(d_eq2_final)
-        self.wait(0.90)  # Exact Cuepoint 2 = 16.00s
+        self.wait(0.85)  # Exact Cuepoint 5 = 17.50s (Stop on equivalence theorem)
 
-        # --- STEP 3 (16.0s -> 21.5s): Wave Launch Off True Tangent & Primary vs Residual Climax ---
+        # --- STEP 6 (17.5s -> 22.5s): Wave Launch Off True Tangent & Primary vs Residual Climax ---
         self.play(
             FadeOut(d_eq2_frozen_ref),
             FadeOut(eq_equiv_arrow),
@@ -583,4 +589,4 @@ class DualEraPartitionScene(Scene):
             FadeIn(eq_srs, shift=LEFT * 0.12),
             run_time=0.80,
         )
-        self.wait(2.00)  # Exact Cuepoint 3 = 21.50s
+        self.wait(1.50)  # Exact Cuepoint 6 = 22.50s

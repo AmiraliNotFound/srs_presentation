@@ -310,18 +310,21 @@
                data-speaker-name="Person 2: Mathematical Theory &amp; Derivations" 
                data-time-budget="120" 
                data-quiz-trigger="" 
-               data-cuepoints="4.0, 9.0, 16.0, 21.5"
-               data-mobile-summary="Dual Temporal Eras: Duhamel integral split at t0 -> trig collapse into free vibration (x(t0), x'(t0)) -> Primary vs Residual SRS." 
-               data-mobile-notes="Dual Temporal Eras: [4.0s] For 0 <= t <= t0 (Era 1), the shock force F(t) is active and drives the Duhamel integral up to Primary Peak. [9.0s] For t > t0, split Duhamel into int_0^{t0} + int_{t0}^t: since F(tau) = 0 after t0, the upper integral vanishes cleanly and freezes permanently at t0, handing off displacement x(t0) and slope velocity x'(t0). [16.0s] Writing omega_n(t - tau) = omega_n(t - t0) + omega_n(t0 - tau) and expanding sin(alpha + beta) pulls cos(omega_n(t - t0)) and sin(omega_n(t - t0)) outside the integral, proving the two frozen constants equal x(t0) and x'(t0)/omega_n cleanly! [21.5s] Launching x2(t) tangentially off t0 crowns Residual Peak; overall SRS = max(|x1|_max, |x2|_max)."
+               data-cuepoints="4.0, 7.8, 9.8, 12.2, 15.2, 17.5, 22.5"
+               data-mobile-summary="Dual Temporal Eras: Integral split at t0 -> F(tau)=0 cutoff -> phase split -> braced constants -> free vibration -> SRS climax." 
+               data-mobile-notes="Dual Temporal Eras: [4.0s] In Era 1 (0 <= t <= t0), active shock F(t) drives Duhamel's integral to Primary Peak. [7.8s] For t > t0, split Duhamel into int_0^{t0} + int_{t0}^t — notice F(tau) = 0 on the second integral, highlighted for cancellation! [9.8s] The second integral vanishes cleanly, freezing the upper limit at t0 while handing off (x(t0), x'(t0)). [12.2s] Split phase omega_n(t - tau) = omega_n(t - t0) + omega_n(t0 - tau). [15.2s] Expanding sin(alpha + beta) factors t-terms outside; inspect the two braced constants x(t0) and x'(t0)/omega_n. [17.5s] Constants collapse into pure free vibration x2(t) equivalent to frozen Duhamel! [22.5s] Launching x2(t) tangentially off t0 crowns Residual Peak; SRS = max(|x1|_max, |x2|_max)."
                data-manim-scene="DualEraPartitionScene">
         <div class="slide-stage">
           <video class="stage-video" preload="metadata" playsinline muted>
             <source src="assets/videos/SLIDE_10_DualEraPartitionScene.mp4" type="video/mp4">
           </video>
           <!-- Controllable Step Triggers -->
-          <div class="step" data-step="1" data-cuepoint="9.0" data-step-name="Causal Cutoff &amp; Terminal State"></div>
-          <div class="step" data-step="2" data-cuepoint="16.0" data-step-name="Trig Expansion to Free Vibration"></div>
-          <div class="step" data-step="3" data-cuepoint="21.5" data-step-name="Residual Wave &amp; SRS Climax"></div>
+          <div class="step" data-step="1" data-cuepoint="7.8" data-step-name="Split Integral &amp; F(tau)=0 Cutoff"></div>
+          <div class="step" data-step="2" data-cuepoint="9.8" data-step-name="Frozen Upper Limit t0"></div>
+          <div class="step" data-step="3" data-cuepoint="12.2" data-step-name="Phase Split (t - t0) + (t0 - tau)"></div>
+          <div class="step" data-step="4" data-cuepoint="15.2" data-step-name="Braced Constants x(t0), x'(t0)/w_n"></div>
+          <div class="step" data-step="5" data-cuepoint="17.5" data-step-name="Free Vibration Equivalence"></div>
+          <div class="step" data-step="6" data-cuepoint="22.5" data-step-name="Residual Wave &amp; SRS Climax"></div>
         </div>
       </section>
 
