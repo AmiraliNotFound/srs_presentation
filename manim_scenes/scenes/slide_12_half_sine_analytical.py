@@ -5,14 +5,20 @@ Academic Context: Mechanical Vibrations (Semester 5) — University of Tehran
 Speaker: Person 2 (Mathematical Theory & Derivations)
 Allocated Time: 24:00 – 26:30 (150 s)
 
-Strict 3Blue1Brown Fullscreen Aesthetic:
-  - 100% borderless, pure dark canvas (#000000)
-  - Zero header banners, zero dividing bars, zero bulky cards
-  - Under 10 English words total on canvas (Strict 10-Word Rule: Exactly 2 English words total: "Half-Sine Pulse")
-  - Frame-Accurate Step Cuepoints (3 Steps / 2 Pauses):
-      Step 0 (0.0s - 4.0s): Minimal title & Era 1 Closed-Form Forced Response (0 <= t <= t0)
-      Step 1 (4.0s - 8.5s): Era 2 Residual Wave & Ringdown Amplitude Envelope (t > t0)
-      Step 2 (8.5s - 15.0s): Peak Dynamic Amplification (DLF_max approx 1.76 at t0/tau_n approx 0.80)
+Pedagogical Storytelling, Animated Derivations & Live Physics:
+  - Stop 0 (0.0s -> 5.0s):  Half-sine input F(t) = F0 sin(wt), r = tau_n/(2*t0) -> Era 1 x1(t) + pulse/curve
+  - Stop 1 (5.0s -> 9.8s):  Differentiate dx1/dt = 0 -> tm = 2*t0/(1 + 2*t0/tau_n) -> DLF_primary + peak 1.77
+  - Stop 2 (9.8s -> 14.5s): Full-canvas cutoff state (x1(t0), x1'(t0)/w_n) -> Era 2 free vibration x2(t)
+  - Stop 3 (14.5s -> 19.2s): Full-canvas prosthaphaeresis -> corrected -sin[...] x2(t) & framed DLF_res
+  - Stop 4 (19.2s -> 23.2s): Restore plot -> continuous Cyan residual wave & +/- DLF_res = 1.66 envelope
+  - Stop 5 (23.2s -> 29.0s): Live ValueTracker sweep t0/tau_n: 0.80 -> 1.50 collapsing residual wave to
+                              Zero Residual (DLF_res = 0) & lighting half-integer nodes (1.5, 2.5)
+
+Strict Guardrails Enforced:
+  - Pure #000000 canvas, zero top header banners, floating 2-word title ("Half-Sine Pulse")
+  - <= 4 English words simultaneously on screen ("Half-Sine Pulse", "Zero Residual")
+  - Strict AGENTS.md palette (#FF644E, #FFB703, #58C4DD, #83C167, #0097F1, #FFFFFF, #B0B8C4)
+  - 65" TV readability: main eqs >= 40-50pt, all secondary labels & axis ticks >= 34pt, strokes >= 2.5/3.6
 """
 
 from manim import *
@@ -22,263 +28,592 @@ import numpy as np
 class HalfSineAnalyticalScene(Scene):
     def construct(self):
         # ------------------------------------------------------------------
-        # 1. Canvas & 3Blue1Brown Color Palette Invariants
+        # 1. Canvas & AGENTS.md Color Palette Invariants
         # ------------------------------------------------------------------
         self.camera.background_color = ManimColor("#000000")
 
-        CORAL      = ManimColor("#FF644E")   # Peak Dynamic Amplification (DLF_max approx 1.76)
-        CYAN       = ManimColor("#58C4DD")   # SDOF Dynamic Response Waveform (Era 1 & Era 2)
-        YELLOW     = ManimColor("#F7CA3B")   # Half-Sine Excitation Pulse F(t)
-        BLUE       = ManimColor("#0097F1")   # Frequency Ratio r & System Reference (UT Blue)
+        CORAL      = ManimColor("#FF644E")   # Era 1 forced response x1(t) & DLF_max = 1.77
+        AMBER      = ManimColor("#FFB703")   # Half-sine excitation F(t) & t0/tau_n
+        CYAN       = ManimColor("#58C4DD")   # Era 2 residual ringdown x2(t) & DLF_res
+        GREEN      = ManimColor("#83C167")   # Natural frequency w_n & zero-residual nodes
+        UT_BLUE    = ManimColor("#0097F1")   # Frequency ratio r, braces, theorem frame
         TEXT_WHITE = ManimColor("#FFFFFF")
-        TEXT_MUTED = ManimColor("#94A3B8")
-        TEXT_DIM   = ManimColor("#475569")
+        TEXT_OFFWH = ManimColor("#ECEFF4")
+        SLATE      = ManimColor("#B0B8C4")
+        DIM        = ManimColor("#475569")
+        BG_PANEL   = ManimColor("#061220")
 
         # ------------------------------------------------------------------
-        # 2. Minimalist Floating Title (Strict 10-Word Rule: Exactly 2 words)
+        # 2. Minimalist Floating Title (Rule 1: 2 words, zero banners)
         # ------------------------------------------------------------------
         title = Tex(
             r"\textbf{Half-Sine Pulse}",
-            font_size=48,
-            color=TEXT_WHITE
-        ).move_to([0, 3.42, 0])
+            font_size=44,
+            color=TEXT_WHITE,
+        ).move_to([0.0, 3.48, 0.0])
 
         # ------------------------------------------------------------------
-        # 3. Mathematical Equations Configuration (Top Display Area - 65" TV Typography)
+        # 3. Coordinate Axes & Unobstructed >=34pt Ruler Ticks
         # ------------------------------------------------------------------
-        # Step 0: Era 1 Closed-Form Forced Response (0 <= t <= t0)
-        eq0 = MathTex(
-            r"0 \le t \le t_0 \implies",
-            r"x_1(t) = \frac{\delta_{\text{st}}}{1 - r^2}\left[\sin(\omega t) - r\sin(\omega_n t)\right],",
-            r"\quad r = \frac{\tau_n}{2t_0}",
-            font_size=36
-        ).move_to([0, 2.52, 0])
-        eq0.set_color_by_tex(r"0 \le t \le t_0", YELLOW)
-        eq0.set_color_by_tex(r"x_1(t)", CYAN)
-        eq0.set_color_by_tex(r"\sin(\omega t) - r\sin(\omega_n t)", CYAN)
-        eq0.set_color_by_tex(r"\frac{\tau_n}{2t_0}", BLUE)
-        eq0.set_color_by_tex(r"r^2", BLUE)
-        eq0.set_color_by_tex(r"\implies", TEXT_MUTED)
-
-        # Step 1: Era 2 Residual Harmonic Ringdown (t > t0)
-        eq1 = MathTex(
-            r"t > t_0 \implies",
-            r"x_2(t) = \frac{2r\delta_{\text{st}}}{1 - r^2}\cos\left(\frac{\pi}{2r}\right)\cos\left[\omega_n\left(t - \frac{t_0}{2}\right)\right]",
-            font_size=36
-        ).move_to([0, 2.52, 0])
-        eq1.set_color_by_tex(r"t > t_0", CYAN)
-        eq1.set_color_by_tex(r"x_2(t)", CYAN)
-        eq1.set_color_by_tex(r"r\delta_{\text{st}}", BLUE)
-        eq1.set_color_by_tex(r"r^2", BLUE)
-        eq1.set_color_by_tex(r"\cos\left(\frac{\pi}{2r}\right)", YELLOW)
-        eq1.set_color_by_tex(r"\implies", TEXT_MUTED)
-
-        # Step 2: Peak Dynamic Amplification Condition
-        eq2 = MathTex(
-            r"\frac{t_0}{\tau_n} \approx 0.80 \quad (r \approx 0.625)",
-            r"\implies",
-            r"\mathbf{DLF}_{\max} \approx 1.76",
-            font_size=38
-        ).move_to([0, 2.52, 0])
-        eq2.set_color_by_tex(r"\frac{t_0}{\tau_n} \approx 0.80", YELLOW)
-        eq2.set_color_by_tex(r"r \approx 0.625", BLUE)
-        eq2.set_color_by_tex(r"\mathbf{DLF}_{\max} \approx 1.76", CORAL)
-        eq2.set_color_by_tex(r"\implies", TEXT_MUTED)
-
-        # ------------------------------------------------------------------
-        # 4. Geometric Axes & Coordinate Mapping
-        # ------------------------------------------------------------------
-        # x-axis represents normalized time T = t / tau_n
-        # y-axis represents normalized response x / delta_st and force F / F0
         axes = Axes(
-            x_range=[0, 3.8, 0.5],
-            y_range=[-2.0, 2.3, 0.5],
-            x_length=10.8,
-            y_length=4.0,
+            x_range=[0.0, 3.70, 0.5],
+            y_range=[-1.85, 2.05, 1.0],
+            x_length=10.30,
+            y_length=3.75,
             axis_config={
-                "color": TEXT_DIM,
-                "stroke_width": 2.5,
+                "color": SLATE,
+                "stroke_width": 2.6,
                 "include_ticks": False,
                 "include_tip": True,
-                "tip_width": 0.15,
-                "tip_height": 0.15,
-            }
-        ).move_to([0.2, -1.30, 0])
+                "tip_width": 0.14,
+                "tip_height": 0.14,
+            },
+        )
+        axes.shift([-4.65 - axes.c2p(0.0, 0.0)[0], -1.30 - axes.c2p(0.0, 0.0)[1], 0.0])
 
-        lbl_t = MathTex(r"t / \tau_n", font_size=22, color=TEXT_MUTED).next_to(axes.c2p(3.8, 0), RIGHT, buff=0.12)
-        lbl_y = MathTex(r"x/\delta_{\text{st}}, \; F/F_0", font_size=20, color=TEXT_MUTED).next_to(axes.c2p(0, 2.3), UP, buff=0.10)
+        lbl_y = MathTex(
+            r"x/\delta_{\text{st}},\;F/F_0", font_size=34, color=SLATE
+        ).next_to(axes.c2p(0.0, 2.05), UP, buff=0.14).shift(LEFT * 0.55)
+        lbl_t = MathTex(r"t/\tau_n", font_size=34, color=SLATE).next_to(
+            axes.c2p(3.70, 0.0), RIGHT, buff=0.14
+        )
 
-        # Horizontal Reference Level Lines
-        line_1 = DashedLine(axes.c2p(0, 1.0), axes.c2p(3.6, 1.0), dash_length=0.08, color=TEXT_DIM, stroke_width=1.2)
-        lbl_1 = MathTex(r"1.0", font_size=18, color=TEXT_MUTED).next_to(axes.c2p(0, 1.0), LEFT, buff=0.10)
+        # Horizontal Reference Guidelines & Left-Margin Labels (>=34pt)
+        line_1 = DashedLine(
+            axes.c2p(0.0, 1.0), axes.c2p(3.55, 1.0),
+            dash_length=0.09, color=DIM, stroke_width=1.6,
+        )
+        lbl_1 = MathTex(r"1.0", font_size=34, color=SLATE).next_to(
+            axes.c2p(0.0, 1.0), LEFT, buff=0.18
+        )
+        lbl_0 = MathTex(r"0", font_size=34, color=SLATE).next_to(
+            axes.c2p(0.0, 0.0), LEFT, buff=0.18
+        )
+        line_neg1 = DashedLine(
+            axes.c2p(0.0, -1.0), axes.c2p(3.55, -1.0),
+            dash_length=0.09, color=DIM, stroke_width=1.4,
+        )
+        lbl_neg1 = MathTex(r"-1.0", font_size=34, color=SLATE).next_to(
+            axes.c2p(0.0, -1.0), LEFT, buff=0.18
+        )
 
-        lbl_0 = MathTex(r"0", font_size=18, color=TEXT_MUTED).next_to(axes.c2p(0, 0), LEFT, buff=0.10)
-        line_neg1 = DashedLine(axes.c2p(0, -1.0), axes.c2p(3.6, -1.0), dash_length=0.08, color=TEXT_DIM, stroke_width=1.0)
-        lbl_neg1 = MathTex(r"-1.0", font_size=18, color=TEXT_MUTED).next_to(axes.c2p(0, -1.0), LEFT, buff=0.10)
+        # Place x-tick numbers cleanly below the -1.66 trough & y-axis bottom (y = -3.44)
+        y_tick_row = -3.44
+        tick_marks = VGroup()
+        tick_lbl_map = {}
+        for val, text in [
+            (0.5, r"0.5"),
+            (1.0, r"1.0"),
+            (1.5, r"1.5"),
+            (2.0, r"2.0"),
+            (2.5, r"2.5"),
+            (3.0, r"3.0"),
+        ]:
+            tm = Line(axes.c2p(val, -0.07), axes.c2p(val, 0.07), stroke_width=2.0, color=SLATE)
+            tl = MathTex(text, font_size=34, color=SLATE).move_to(
+                [axes.c2p(val, 0.0)[0], y_tick_row, 0.0]
+            )
+            tick_marks.add(tm)
+            tick_lbl_map[val] = tl
+        x_tick_labels = VGroup(*tick_lbl_map.values())
 
-        # Ticks along normalized time axis
-        x_ticks = VGroup()
-        for val, text in [(0.5, r"0.5"), (1.0, r"1.0"), (2.0, r"2.0"), (3.0, r"3.0")]:
-            lbl = MathTex(text, font_size=18, color=TEXT_MUTED).next_to(axes.c2p(val, 0), DOWN, buff=0.22)
-            tick = Line(axes.c2p(val, -0.06), axes.c2p(val, 0.06), stroke_width=1.2, color=TEXT_MUTED)
-            x_ticks.add(lbl, tick)
-
-        # Specific highlighted tick for critical t0 / tau_n = 0.8
-        lbl_08 = MathTex(r"0.8", font_size=18, color=YELLOW).next_to(axes.c2p(0.8, 0), DOWN, buff=0.22)
-        tick_08 = Line(axes.c2p(0.8, -0.07), axes.c2p(0.8, 0.07), stroke_width=1.6, color=YELLOW)
-        x_ticks.add(lbl_08, tick_08)
-
-        axes_group = VGroup(axes, lbl_t, lbl_y, line_1, lbl_1, lbl_0, line_neg1, lbl_neg1, x_ticks)
+        axes_group = VGroup(
+            axes, lbl_y, lbl_t,
+            line_1, lbl_1, lbl_0, line_neg1, lbl_neg1,
+            tick_marks, x_tick_labels,
+        )
 
         # ------------------------------------------------------------------
-        # 5. Physics Parameters & Waveform Geometry
+        # 4. Physics Builders & Exact T0 = 0.80 Static Geometry
         # ------------------------------------------------------------------
-        T0 = 0.80               # Critical pulse duration ratio t0 / tau_n = 0.80
-        r_val = 1.0 / (2.0 * T0)  # Frequency ratio r = tau_n / (2*t0) = 0.625
+        T0_init = 0.80
+        T0_final = 1.50
 
-        # Half-Sine Excitation Pulse Geometry (0 <= T <= 0.80)
-        t_vals_f = np.linspace(0, T0, 120)
-        f_vals = np.sin(np.pi * t_vals_f / T0)
-        pts_f = [axes.c2p(t, val) for t, val in zip(t_vals_f, f_vals)]
+        def eval_x1(ts, t0v):
+            r = 1.0 / (2.0 * t0v)
+            return (1.0 / (1.0 - r**2)) * (
+                np.sin(2.0 * np.pi * r * ts) - r * np.sin(2.0 * np.pi * ts)
+            )
 
-        pts_f_poly = [axes.c2p(0, 0)] + pts_f + [axes.c2p(T0, 0)]
-        f_area = Polygon(*pts_f_poly, color=YELLOW, stroke_width=0, fill_color=YELLOW, fill_opacity=0.14)
-        f_curve = VMobject().set_points_smoothly(pts_f).set_color(YELLOW).set_stroke(width=2.8)
-        lbl_f0 = MathTex(r"F(t)", font_size=21, color=YELLOW).next_to(axes.c2p(0.40, 1.0), UP, buff=0.08)
-        f_group = VGroup(f_area, f_curve, lbl_f0)
+        def eval_x2(ts, t0v):
+            amp = (4.0 * t0v / (1.0 - 4.0 * t0v**2)) * np.cos(np.pi * t0v)
+            return amp * np.sin(2.0 * np.pi * (ts - 0.5 * t0v))
 
-        # Boundary division at t0 = 0.80 tau_n
-        boundary_t0 = DashedLine(
-            axes.c2p(T0, -1.8),
-            axes.c2p(T0, 2.1),
-            dash_length=0.08,
-            color=YELLOW,
-            stroke_width=1.8
+        def build_f_area(t0v):
+            ts = np.linspace(0.0, t0v, 120)
+            pts = [axes.c2p(0.0, 0.0)] + [
+                axes.c2p(tv, np.sin(np.pi * tv / t0v)) for tv in ts
+            ] + [axes.c2p(t0v, 0.0)]
+            return Polygon(*pts, color=AMBER, stroke_width=0.0, fill_color=AMBER, fill_opacity=0.16)
+
+        def build_f_curve(t0v):
+            ts = np.linspace(0.0, t0v, 120)
+            pts = [axes.c2p(tv, np.sin(np.pi * tv / t0v)) for tv in ts]
+            return VMobject().set_points_smoothly(pts).set_color(AMBER).set_stroke(width=3.6)
+
+        def build_lbl_f0(t0v):
+            # Placed in open lower-center of half-sine lobe (clear of x1_curve and dash_v)
+            return MathTex(r"F(t)", font_size=34, color=AMBER).move_to(
+                axes.c2p(0.49 * t0v, 0.24)
+            )
+
+        def build_x1_curve(t0v):
+            ts = np.linspace(0.0, t0v, 180)
+            vals = eval_x1(ts, t0v)
+            pts = [axes.c2p(tv, xv) for tv, xv in zip(ts, vals)]
+            return VMobject().set_points_smoothly(pts).set_color(CORAL).set_stroke(width=4.2)
+
+        def build_x2_curve(t0v, col=CYAN):
+            ts = np.linspace(t0v, 3.55, 320)
+            vals = eval_x2(ts, t0v)
+            pts = [axes.c2p(tv, xv) for tv, xv in zip(ts, vals)]
+            return VMobject().set_points_smoothly(pts).set_color(col).set_stroke(width=3.8)
+
+        # Static T0 = 0.80 elements used across Stops 0-4 (clean Create/FadeOut)
+        f_area_08 = build_f_area(T0_init)
+        f_curve_08 = build_f_curve(T0_init)
+        lbl_f0_08 = build_lbl_f0(T0_init)
+        x1_08 = build_x1_curve(T0_init)
+        x2_08 = build_x2_curve(T0_init, col=CYAN)
+
+        boundary_08 = DashedLine(
+            axes.c2p(T0_init, -1.78),
+            axes.c2p(T0_init, 1.92),
+            dash_length=0.09,
+            color=AMBER,
+            stroke_width=2.6,
         )
-        lbl_t0 = MathTex(r"t_0 = 0.80\tau_n", font_size=20, color=YELLOW).next_to(axes.c2p(T0, 2.1), UP, buff=0.10)
+        lbl_t0_08 = MathTex(r"t_0", r"=", r"0.80", r"\tau_n", font_size=34)
+        lbl_t0_08.set_color(AMBER)
+        lbl_t0_08[1].set_color(TEXT_WHITE)
+        lbl_t0_08.next_to(axes.c2p(T0_init, 1.88), RIGHT, buff=0.14)
 
-        # Era 1 Closed-Form Dynamic Response: 0 <= T <= 0.80
-        # x1(T) = (1 / (1 - r^2)) * [sin(2*pi*r*T) - r*sin(2*pi*T)]
-        t_vals_x1 = np.linspace(0, T0, 180)
-        x1_vals = (1.0 / (1.0 - r_val**2)) * (
-            np.sin(2.0 * np.pi * r_val * t_vals_x1) - r_val * np.sin(2.0 * np.pi * t_vals_x1)
-        )
-        pts_x1 = [axes.c2p(t, val) for t, val in zip(t_vals_x1, x1_vals)]
-        x1_curve = VMobject().set_points_smoothly(pts_x1).set_color(CYAN).set_stroke(width=3.6)
-
-        # Era 2 Residual Ringdown Response: 0.80 <= T <= 3.60
-        # Continuous seamless connection with position and velocity matching
-        t_vals_x2 = np.linspace(T0, 3.60, 350)
-        x2_vals = -(2.0 * r_val / (1.0 - r_val**2)) * np.cos(np.pi / (2.0 * r_val)) * np.sin(
-            2.0 * np.pi * (t_vals_x2 - 0.5 * T0)
-        )
-        pts_x2 = [axes.c2p(t, val) for t, val in zip(t_vals_x2, x2_vals)]
-        x2_curve = VMobject().set_points_smoothly(pts_x2).set_color(CYAN).set_stroke(width=3.0)
-
-        # Residual Oscillation Envelope Bounds (Amp approx 1.6595)
-        amp_res = (2.0 * r_val / (1.0 - r_val**2)) * np.abs(np.cos(np.pi / (2.0 * r_val)))
-        env_upper = DashedLine(
-            axes.c2p(T0, amp_res),
-            axes.c2p(3.6, amp_res),
-            dash_length=0.08,
-            color=CYAN,
-            stroke_width=1.2,
-            stroke_opacity=0.45
-        )
-        env_lower = DashedLine(
-            axes.c2p(T0, -amp_res),
-            axes.c2p(3.6, -amp_res),
-            dash_length=0.08,
-            color=CYAN,
-            stroke_width=1.2,
-            stroke_opacity=0.45
-        )
-        lbl_env = MathTex(
-            r"\pm\mathbf{DLF}_{\text{res}} \approx 1.66",
-            font_size=19,
-            color=CYAN
-        ).next_to(axes.c2p(3.0, amp_res), UP, buff=0.10)
-
-        # ------------------------------------------------------------------
-        # 6. Step 2: Peak Resonant Amplification Geometry
-        # ------------------------------------------------------------------
-        # Peak occurs at T_peak approx 0.6154 with DLF approx 1.7683
-        t_peak = 0.6154
-        x_peak = 1.7683
+        # Stop 1: Primary Peak at t_peak = 2*0.80/(2*0.80 + 1) = 0.6154, DLF = 1.7683 (~1.77)
+        t_peak = 2.0 * T0_init / (2.0 * T0_init + 1.0)
+        x_peak = float(eval_x1(np.array([t_peak]), T0_init)[0])  # 1.7683
 
         dash_h = DashedLine(
-            axes.c2p(0, x_peak),
-            axes.c2p(t_peak, x_peak),
-            dash_length=0.07,
-            color=CORAL,
-            stroke_width=1.4
+            axes.c2p(0.0, x_peak), axes.c2p(t_peak, x_peak),
+            dash_length=0.08, color=CORAL, stroke_width=2.0,
         )
         dash_v = DashedLine(
-            axes.c2p(t_peak, 0),
-            axes.c2p(t_peak, x_peak),
-            dash_length=0.07,
-            color=CORAL,
-            stroke_width=1.4
+            axes.c2p(t_peak, 0.0), axes.c2p(t_peak, x_peak),
+            dash_length=0.08, color=CORAL, stroke_width=2.0,
         )
-        lbl_y_176 = MathTex(r"1.76", font_size=18, color=CORAL).next_to(axes.c2p(0, x_peak), LEFT, buff=0.10)
-        lbl_t_062 = MathTex(r"0.62", font_size=16, color=CORAL).next_to(axes.c2p(t_peak, 0), DOWN, buff=0.20)
-
-        dot_peak = Dot(axes.c2p(t_peak, x_peak), color=CORAL, radius=0.09)
-        halo_peak = Dot(axes.c2p(t_peak, x_peak), color=CORAL, radius=0.22, fill_opacity=0.45)
+        lbl_y_177 = MathTex(r"1.77", font_size=34, color=CORAL).next_to(
+            axes.c2p(0.0, x_peak), LEFT, buff=0.18
+        )
+        dot_peak = Dot(axes.c2p(t_peak, x_peak), color=CORAL, radius=0.085)
+        halo_peak = Dot(axes.c2p(t_peak, x_peak), color=CORAL, radius=0.20, fill_opacity=0.35)
         lbl_peak = MathTex(
-            r"\mathbf{DLF}_{\max} \approx 1.76",
-            font_size=22,
-            color=CORAL
-        ).next_to(axes.c2p(t_peak, x_peak), UP, buff=0.18)
+            r"\mathbf{DLF}_{\max}", r"\approx", r"1.77", font_size=34
+        )
+        lbl_peak[0].set_color(CORAL)
+        lbl_peak[1].set_color(TEXT_WHITE)
+        lbl_peak[2].set_color(CORAL)
+        # Positioned cleanly above y_axis tip, boundary_08 top, and lbl_t0_08 (zero collision)
+        lbl_peak.next_to(dot_peak, UP, buff=0.40).shift(RIGHT * 0.14)
+        peak_group = VGroup(dash_h, dash_v, lbl_y_177, halo_peak, dot_peak, lbl_peak)
 
-        peak_group = VGroup(dash_h, dash_v, lbl_y_176, lbl_t_062, halo_peak, dot_peak, lbl_peak)
+        # Stop 4: Residual Envelope Bounds (amp_res = 1.6595 ~ 1.66) & Second Positive Crest (T = 2.65)
+        r_init = 1.0 / (2.0 * T0_init)
+        amp_res = (2.0 * r_init / (1.0 - r_init**2)) * abs(np.cos(np.pi / (2.0 * r_init)))
+        env_upper = DashedLine(
+            axes.c2p(T0_init, amp_res), axes.c2p(3.55, amp_res),
+            dash_length=0.09, color=CYAN, stroke_width=2.0, stroke_opacity=0.80,
+        )
+        env_lower = DashedLine(
+            axes.c2p(T0_init, -amp_res), axes.c2p(3.55, -amp_res),
+            dash_length=0.09, color=CYAN, stroke_width=2.0, stroke_opacity=0.80,
+        )
+        t_res_crest = 2.65
+        dot_res_peak = Dot(axes.c2p(t_res_crest, amp_res), color=CYAN, radius=0.085)
+        halo_res_peak = Dot(
+            axes.c2p(t_res_crest, amp_res), color=CYAN, radius=0.19, fill_opacity=0.35
+        )
+        lbl_res_peak = MathTex(
+            r"\mathbf{DLF}_{\text{res}}", r"=", r"1.66", font_size=34
+        ).next_to(dot_res_peak, UP, buff=0.16)
+        lbl_res_peak[0].set_color(CYAN)
+        lbl_res_peak[1].set_color(TEXT_WHITE)
+        lbl_res_peak[2].set_color(CYAN)
+        res_peak_group = VGroup(halo_res_peak, dot_res_peak, lbl_res_peak)
 
         # ------------------------------------------------------------------
-        # 7. Animation Sequence (3 Steps, 2 Cuepoint Pauses)
+        # 5. Live ValueTracker Engine for Stop 5 (t0 / tau_n: 0.80 -> 1.50)
         # ------------------------------------------------------------------
+        T0_tracker = ValueTracker(T0_init)
 
-        # --- STEP 0: Minimal Title & Era 1 Forced Phase (0.0s - 4.0s) ---
-        self.play(FadeIn(title, shift=DOWN * 0.15), run_time=0.5)
-        self.play(Write(eq0), run_time=1.0)
-        self.play(FadeIn(axes_group), run_time=0.6)
-        self.play(
-            FadeIn(f_group),
-            Create(x1_curve),
-            run_time=1.4
-        )
-        self.wait(0.5)  # Exact Cuepoint 0 = 4.0s (Pauses on slide entry)
+        f_area_live = always_redraw(lambda: build_f_area(T0_tracker.get_value()))
+        f_curve_live = always_redraw(lambda: build_f_curve(T0_tracker.get_value()))
+        lbl_f0_live = always_redraw(lambda: build_lbl_f0(T0_tracker.get_value()))
+        x1_curve_live = always_redraw(lambda: build_x1_curve(T0_tracker.get_value()))
 
-        # --- STEP 1: Era 2 Residual Wave & Ringdown (4.0s - 8.5s) ---
+        def make_x2_live():
+            t0v = T0_tracker.get_value()
+            alpha = float(np.clip((t0v - T0_init) / (T0_final - T0_init), 0.0, 1.0))
+            col = interpolate_color(CYAN, GREEN, alpha)
+            return build_x2_curve(t0v, col=col)
+
+        x2_curve_live = always_redraw(make_x2_live)
+
+        def make_boundary_live():
+            t0v = T0_tracker.get_value()
+            alpha = float(np.clip((t0v - T0_init) / (T0_final - T0_init), 0.0, 1.0))
+            col = interpolate_color(AMBER, GREEN, alpha)
+            return DashedLine(
+                axes.c2p(t0v, -1.78), axes.c2p(t0v, 1.92),
+                dash_length=0.09, color=col, stroke_width=2.6,
+            )
+
+        boundary_live = always_redraw(make_boundary_live)
+
+        t0_lhs = MathTex(r"t_0 =", font_size=34, color=AMBER)
+        t0_num = DecimalNumber(T0_init, num_decimal_places=2, font_size=34, color=AMBER)
+        t0_rhs = MathTex(r"\tau_n", font_size=34, color=AMBER)
+        last_t0_state = {"val": None}
+
+        def update_t0_label(mob):
+            t0v = round(float(T0_tracker.get_value()), 4)
+            if last_t0_state["val"] == t0v:
+                return
+            last_t0_state["val"] = t0v
+            alpha = float(np.clip((t0v - T0_init) / (T0_final - T0_init), 0.0, 1.0))
+            col = interpolate_color(AMBER, GREEN, alpha)
+            t0_num.set_value(t0v)
+            mob.set_color(col)
+            mob.arrange(RIGHT, buff=0.08, aligned_edge=DOWN)
+            t0_rhs.align_to(t0_lhs[0], DOWN)
+            mob.next_to(axes.c2p(t0v, 1.88), RIGHT, buff=0.14)
+
+        lbl_t0_live = VGroup(t0_lhs, t0_num, t0_rhs)
+        update_t0_label(lbl_t0_live)
+        lbl_t0_live.add_updater(update_t0_label)
+
+        lbl_t0_exact = MathTex(r"t_0", r"=", r"1.50\tau_n", font_size=36)
+        lbl_t0_exact[0].set_color(GREEN)
+        lbl_t0_exact[1].set_color(TEXT_WHITE)
+        lbl_t0_exact[2].set_color(GREEN)
+        lbl_t0_exact.next_to(axes.c2p(T0_final, 1.88), RIGHT, buff=0.14)
+
+        cancel_nodes = VGroup()
+        for tnode, rad in [(1.5, 0.095), (2.5, 0.085)]:
+            cancel_nodes.add(
+                Dot(axes.c2p(tnode, 0.0), color=GREEN, radius=rad * 2.2, fill_opacity=0.40),
+                Dot(axes.c2p(tnode, 0.0), color=GREEN, radius=rad),
+            )
+        lbl_zero_res = Tex(r"\textbf{Zero Residual}", font_size=36, color=GREEN).next_to(
+            axes.c2p(2.60, 0.0), UP, buff=0.30
+        )
+
+        # ------------------------------------------------------------------
+        # 6. Top & Full-Canvas Derivation Equations (Exact Token Indexing)
+        # ------------------------------------------------------------------
+        # Stop 0a: Pulse Definition & Frequency Ratio
+        eq0_pulse = MathTex(
+            r"F(t)", r"=", r"F_0 \sin(\omega t),",
+            r"\quad", r"\omega", r"=", r"\frac{\pi}{t_0},",
+            r"\quad", r"r", r"=", r"\frac{\omega}{\omega_n}", r"=", r"\frac{\tau_n}{2t_0}",
+            font_size=42,
+        ).move_to([0.0, 2.42, 0.0])
+        eq0_pulse[0].set_color(AMBER)
+        eq0_pulse[1].set_color(TEXT_WHITE)
+        eq0_pulse[2].set_color(AMBER)
+        eq0_pulse[4].set_color(AMBER)
+        eq0_pulse[5].set_color(TEXT_WHITE)
+        eq0_pulse[6].set_color(AMBER)
+        eq0_pulse[8].set_color(UT_BLUE)
+        eq0_pulse[9].set_color(TEXT_WHITE)
+        eq0_pulse[10].set_color(UT_BLUE)
+        eq0_pulse[11].set_color(TEXT_WHITE)
+        eq0_pulse[12].set_color(UT_BLUE)
+
+        # Stop 0b: Era 1 Forced Solution (0 <= t <= t0)
+        eq0_era1 = MathTex(
+            r"0 \le t \le t_0", r"\implies",
+            r"x_1(t)", r"=",
+            r"\frac{\delta_{\text{st}}}{1 - r^2}",
+            r"\big[", r"\sin(\omega t)", r"-", r"r\sin(\omega_n t)", r"\big]",
+            font_size=42,
+        ).move_to([0.0, 2.42, 0.0])
+        eq0_era1[0].set_color(AMBER)
+        eq0_era1[1].set_color(SLATE)
+        eq0_era1[2].set_color(CORAL)
+        eq0_era1[3].set_color(TEXT_WHITE)
+        eq0_era1[4].set_color(UT_BLUE)
+        eq0_era1[5].set_color(TEXT_OFFWH)
+        eq0_era1[6].set_color(AMBER)
+        eq0_era1[7].set_color(TEXT_WHITE)
+        eq0_era1[8].set_color(CORAL)
+        eq0_era1[9].set_color(TEXT_OFFWH)
+
+        # Stop 1a: Primary Peak Derivative Condition
+        eq1_deriv = MathTex(
+            r"\dot{x}_1(t_m) = 0", r"\implies",
+            r"\cos(\omega t_m) = \cos(\omega_n t_m)", r"\implies",
+            r"t_m", r"=", r"\frac{2t_0}{1 + 2t_0/\tau_n}",
+            font_size=40,
+        ).move_to([0.0, 2.42, 0.0])
+        eq1_deriv[0].set_color(CORAL)
+        eq1_deriv[1].set_color(SLATE)
+        eq1_deriv[2].set_color(TEXT_OFFWH)
+        eq1_deriv[3].set_color(SLATE)
+        eq1_deriv[4].set_color(CORAL)
+        eq1_deriv[5].set_color(TEXT_WHITE)
+        eq1_deriv[6].set_color(UT_BLUE)
+
+        # Stop 1b: Primary SRS Formula
+        eq1_primary = MathTex(
+            r"\mathbf{DLF}_{\text{primary}}", r"=",
+            r"\left|\frac{1}{1 - r}\sin\!\left(\frac{2\pi r}{1 + r}\right)\right|,",
+            r"\quad", r"\frac{t_0}{\tau_n} \ge \frac{1}{2}",
+            font_size=42,
+        ).move_to([0.0, 2.42, 0.0])
+        eq1_primary[0].set_color(CORAL)
+        eq1_primary[1].set_color(TEXT_WHITE)
+        eq1_primary[2].set_color(CORAL)
+        eq1_primary[4].set_color(AMBER)
+
+        # Stop 2 (Full-Canvas Era 2 Cutoff State -> Free Vibration)
+        eq2_cutoff_cond = MathTex(
+            r"t = t_0", r"\implies",
+            r"\omega t_0 = \pi,", r"\quad",
+            r"\sin(\omega t_0) = 0,", r"\quad",
+            r"\cos(\omega t_0) = -1",
+            font_size=42,
+        ).move_to([0.0, 2.25, 0.0])
+        eq2_cutoff_cond[0].set_color(AMBER)
+        eq2_cutoff_cond[1].set_color(SLATE)
+        eq2_cutoff_cond[2].set_color(UT_BLUE)
+        eq2_cutoff_cond[4].set_color(TEXT_OFFWH)
+        eq2_cutoff_cond[6].set_color(TEXT_OFFWH)
+
+        eq2_terminal = MathTex(
+            r"x_1(t_0)", r"=",
+            r"-\frac{r\,\delta_{\text{st}}}{1 - r^2}\sin(\omega_n t_0),",
+            r"\qquad",
+            r"\frac{\dot{x}_1(t_0)}{\omega_n}", r"=",
+            r"-\frac{r\,\delta_{\text{st}}}{1 - r^2}\big[1 + \cos(\omega_n t_0)\big]",
+            font_size=40,
+        ).move_to([0.0, 0.72, 0.0])
+        eq2_terminal[0].set_color(CORAL)
+        eq2_terminal[1].set_color(TEXT_WHITE)
+        eq2_terminal[2].set_color(UT_BLUE)
+        eq2_terminal[4].set_color(CORAL)
+        eq2_terminal[5].set_color(TEXT_WHITE)
+        eq2_terminal[6].set_color(UT_BLUE)
+
+        eq2_free = MathTex(
+            r"t > t_0", r"\implies",
+            r"x_2(t)", r"=",
+            r"-\frac{r\,\delta_{\text{st}}}{1 - r^2}",
+            r"\big[\sin(\omega_n t) + \sin\omega_n(t - t_0)\big]",
+            font_size=44,
+        ).move_to([0.0, -1.25, 0.0])
+        eq2_free[0].set_color(CYAN)
+        eq2_free[1].set_color(SLATE)
+        eq2_free[2].set_color(CYAN)
+        eq2_free[3].set_color(TEXT_WHITE)
+        eq2_free[4].set_color(UT_BLUE)
+        eq2_free[5].set_color(CYAN)
+
+        # Stop 3 (Full-Canvas Prosthaphaeresis -> Corrected x2(t) & Framed DLF_res)
+        eq3_top_ref = eq2_free.copy().scale(0.88).move_to([0.0, 2.28, 0.0]).set_opacity(0.75)
+
+        eq3_prostha = MathTex(
+            r"x_2(t)", r"=",
+            r"-\frac{2r\,\delta_{\text{st}}}{1 - r^2}\cos\!\left(\frac{\pi}{2r}\right)",
+            r"\sin\!\left[\omega_n\!\left(t - \frac{t_0}{2}\right)\right]",
+            font_size=46,
+        ).move_to([0.0, 0.75, 0.0])
+        eq3_prostha[0].set_color(CYAN)
+        eq3_prostha[1].set_color(TEXT_WHITE)
+        eq3_prostha[2].set_color(CYAN)
+        eq3_prostha[3].set_color(TEXT_OFFWH)
+
+        brace_amp = Brace(eq3_prostha[2], DOWN, buff=0.08, color=UT_BLUE)
+        lbl_ratio_note = MathTex(
+            r"\frac{\omega_n t_0}{2}", r"=", r"\frac{\pi}{2r}", r"=", r"\pi\frac{t_0}{\tau_n}",
+            font_size=36,
+        ).next_to(brace_amp, DOWN, buff=0.10)
+        lbl_ratio_note[0].set_color(GREEN)
+        lbl_ratio_note[1].set_color(TEXT_WHITE)
+        lbl_ratio_note[2].set_color(UT_BLUE)
+        lbl_ratio_note[3].set_color(TEXT_WHITE)
+        lbl_ratio_note[4].set_color(AMBER)
+
+        eq3_dlf_box = MathTex(
+            r"\mathbf{DLF}_{\text{res}}", r"=",
+            r"\left|\frac{2\cos\!\left(\pi t_0/\tau_n\right)}{1 - \left(2t_0/\tau_n\right)^2}\right|",
+            font_size=48,
+        ).move_to([0.0, -2.20, 0.0]).set_z_index(2)
+        eq3_dlf_box[0].set_color(CYAN)
+        eq3_dlf_box[1].set_color(TEXT_WHITE)
+        eq3_dlf_box[2].set_color(CYAN)
+
+        box_dlf = RoundedRectangle(
+            corner_radius=0.18,
+            width=eq3_dlf_box.width + 0.90,
+            height=eq3_dlf_box.height + 0.46,
+            color=UT_BLUE,
+            stroke_width=2.8,
+            fill_color=BG_PANEL,
+            fill_opacity=0.88,
+        ).move_to(eq3_dlf_box).set_z_index(-1)
+
+        # Stop 4 & Stop 5 Top Equations (Above Live Plot)
+        eq4_top = MathTex(
+            r"t > t_0", r"\implies", r"x_2(t)", r"\implies",
+            r"\mathbf{DLF}_{\text{res}}", r"=",
+            r"\left|\frac{2\cos(\pi t_0/\tau_n)}{1 - (2t_0/\tau_n)^2}\right|",
+            font_size=42,
+        ).move_to([0.0, 2.42, 0.0])
+        eq4_top[0].set_color(CYAN)
+        eq4_top[1].set_color(SLATE)
+        eq4_top[2].set_color(CYAN)
+        eq4_top[3].set_color(SLATE)
+        eq4_top[4].set_color(CYAN)
+        eq4_top[5].set_color(TEXT_WHITE)
+        eq4_top[6].set_color(AMBER)
+
+        eq5_cancel = MathTex(
+            r"\frac{t_0}{\tau_n} \in \{1.5,\,2.5,\,3.5,\dots\}",
+            r"\implies",
+            r"\mathbf{DLF}_{\text{res}} = 0",
+            r"\quad \big[x(t_0) = 0,\;\dot{x}(t_0) = 0\big]",
+            font_size=42,
+        ).move_to([0.0, 2.42, 0.0])
+        eq5_cancel[0].set_color(AMBER)
+        eq5_cancel[1].set_color(SLATE)
+        eq5_cancel[2].set_color(GREEN)
+        eq5_cancel[3].set_color(GREEN)
+
+        # ==================================================================
+        # TIMELINE CHOREOGRAPHY & EXACT CUEPOINTS (5.0, 9.8, 14.5, 19.2, 23.2, 29.0)
+        # ==================================================================
+
+        # --- STOP 0 (0.0s -> 5.0s): Pulse Definition & Era 1 Forced Phase ---
+        self.play(FadeIn(title, shift=DOWN * 0.12), run_time=0.45)
+        self.play(Write(eq0_pulse), run_time=1.00)
         self.play(
-            FadeTransform(eq0, eq1),
-            Create(boundary_t0),
-            FadeIn(lbl_t0),
-            run_time=1.0
+            FadeIn(axes_group),
+            FadeIn(f_area_08),
+            Create(f_curve_08),
+            FadeIn(lbl_f0_08),
+            run_time=0.90,
+        )
+        self.play(ReplacementTransform(eq0_pulse, eq0_era1), run_time=1.10)
+        self.play(Create(x1_08), run_time=1.00)
+        self.wait(0.55)  # Exact Cuepoint 0 = 5.00s
+
+        # --- STOP 1 (5.0s -> 9.8s): Primary Peak Derivation & Resonant Peak ---
+        self.play(ReplacementTransform(eq0_era1, eq1_deriv), run_time=1.10)
+        self.play(
+            ReplacementTransform(eq1_deriv, eq1_primary),
+            Create(boundary_08),
+            FadeIn(lbl_t0_08),
+            run_time=1.20,
         )
         self.play(
-            Create(x2_curve),
-            run_time=1.3
+            Create(dash_h),
+            Create(dash_v),
+            FadeIn(lbl_y_177),
+            FadeIn(halo_peak),
+            FadeIn(dot_peak),
+            FadeIn(lbl_peak, shift=UP * 0.08),
+            run_time=1.00,
         )
+        self.play(
+            Flash(
+                axes.c2p(t_peak, x_peak),
+                color=CORAL,
+                line_length=0.22,
+                num_lines=8,
+                flash_radius=0.34,
+            ),
+            run_time=0.70,
+        )
+        self.wait(0.80)  # Exact Cuepoint 1 = 9.80s
+
+        # --- STOP 2 (9.8s -> 14.5s): Full-Canvas Cutoff State -> Free Vibration ---
+        plot_static_all = VGroup(
+            axes_group,
+            f_area_08, f_curve_08, lbl_f0_08,
+            x1_08, boundary_08, lbl_t0_08, peak_group,
+        )
+        self.play(
+            FadeOut(plot_static_all),
+            ReplacementTransform(eq1_primary, eq2_cutoff_cond),
+            run_time=0.95,
+        )
+        self.play(Write(eq2_terminal), run_time=1.40)
+        self.play(Write(eq2_free), run_time=1.40)
+        self.wait(0.95)  # Exact Cuepoint 2 = 14.50s
+
+        # --- STOP 3 (14.5s -> 19.2s): Prosthaphaeresis -> Corrected x2(t) & Framed DLF_res ---
+        self.play(
+            FadeOut(eq2_cutoff_cond),
+            FadeOut(eq2_terminal),
+            ReplacementTransform(eq2_free, eq3_top_ref),
+            run_time=0.90,
+        )
+        self.play(Write(eq3_prostha), run_time=1.30)
+        self.play(
+            FadeIn(brace_amp),
+            FadeIn(lbl_ratio_note),
+            FadeIn(box_dlf),
+            Write(eq3_dlf_box),
+            run_time=1.50,
+        )
+        self.wait(1.00)  # Exact Cuepoint 3 = 19.20s
+
+        # --- STOP 4 (19.2s -> 23.2s): Restore Plot -> Continuous Ringdown & Envelope ---
+        self.play(
+            FadeOut(eq3_top_ref),
+            FadeOut(eq3_prostha),
+            FadeOut(brace_amp),
+            FadeOut(lbl_ratio_note),
+            FadeOut(box_dlf),
+            ReplacementTransform(eq3_dlf_box, eq4_top),
+            FadeIn(plot_static_all),
+            run_time=1.10,
+        )
+        self.play(Create(x2_08), run_time=1.30)
         self.play(
             Create(env_upper),
             Create(env_lower),
-            FadeIn(lbl_env),
-            run_time=0.9
+            FadeIn(res_peak_group, shift=UP * 0.08),
+            run_time=0.85,
         )
-        self.wait(1.3)  # Exact Cuepoint 1 = 8.5s (Pauses for presenter explanation of residual ringdown)
+        self.wait(0.75)  # Exact Cuepoint 4 = 23.20s
 
-        # --- STEP 2: Peak Resonant Amplification (8.5s - 15.0s) ---
+        # --- STOP 5 (23.2s -> 29.0s): Live ValueTracker Sweep t0/tau_n: 0.80 -> 1.50 ---
         self.play(
-            FadeTransform(eq1, eq2),
-            FadeOut(lbl_env),
-            run_time=1.0
+            FadeOut(env_upper),
+            FadeOut(env_lower),
+            FadeOut(res_peak_group),
+            FadeOut(peak_group),
+            ReplacementTransform(eq4_top, eq5_cancel),
+            run_time=0.90,
+        )
+        # Swap static T0 = 0.80 geometry seamlessly to live ValueTracker curves
+        self.remove(f_area_08, f_curve_08, lbl_f0_08, x1_08, x2_08, boundary_08, lbl_t0_08)
+        self.add(
+            f_area_live, f_curve_live, lbl_f0_live,
+            x1_curve_live, x2_curve_live, boundary_live, lbl_t0_live,
         )
         self.play(
-            FadeIn(peak_group, shift=UP * 0.10),
-            run_time=1.2
+            T0_tracker.animate.set_value(T0_final),
+            run_time=2.50,
+            rate_func=smooth,
         )
+        lbl_t0_live.clear_updaters()
         self.play(
-            Flash(axes.c2p(t_peak, x_peak), color=CORAL, line_length=0.22, num_lines=8, flash_radius=0.35),
-            run_time=0.8
+            ReplacementTransform(lbl_t0_live, lbl_t0_exact),
+            FadeIn(cancel_nodes, scale=1.20),
+            FadeIn(lbl_zero_res, shift=UP * 0.10),
+            tick_lbl_map[1.5].animate.set_color(GREEN),
+            tick_lbl_map[2.5].animate.set_color(GREEN),
+            run_time=1.00,
         )
-        self.wait(3.5)  # Exact Cuepoint 2 = 15.0s (Calm final resting frame for Person 2 delivery)
+        self.wait(1.40)  # Exact Cuepoint 5 = 29.00s
