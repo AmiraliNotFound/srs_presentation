@@ -5,21 +5,22 @@ Academic Context: Mechanical Vibrations (Semester 5) — University of Tehran
 Speaker: Person 3 (Design Resolution & Applications)
 Allocated Time: 150 s
 
-4 Presenter-Paced Stops (3Blue1Brown Fullscreen Aesthetic):
-  - Stop 0 (0.0s -> 4.2s):  Earthquake Design Spectrum (zeta = 0.02) hazard plateau
-                             where Sa >= 1.0g for tau_n <= 0.52 s -> req. tau_n > 0.52 s
-  - Stop 1 (4.2s -> 9.8s):  TransformMatchingTex stiffness inversion from tau_n > 0.52 s
-                             into the counter-intuitive ceiling k < 365 kN/m
-  - Stop 2 (9.8s -> 16.6s): Live stiffening sweep (k: 25 -> 600 kN/m) tracking dot along
-                             spectrum curve + wheel/rail contact loss at k >= 365 kN/m
-  - Stop 3 (16.6s -> 19.8s): Clean contrast (k < 365 Safe vs k >= 365 Derails) and causal
-                             chain (k up => tau_n down => Sa >= 1.0g) priming QUIZ-03
+Curriculum-Aligned Replacement (Undamped SDOF + Piecewise Design SRS):
+  Source: seismic_derailment_analysis_of_an_undamped_overhead_crane.md
+  - Undamped Design SRS (zeta = 0): 1.30g (tau_n <= 0.40s), 0.52g / tau_n (tau_n > 0.40s)
+  - Critical period: tau_crit = 0.52 s where S_a(tau_crit) = 1.0g
+  - Parametrized stiffness ceiling: k < k_max = 4*pi^2*m / tau_crit^2 = 365 kN/m
+  - No quiz trigger on crane section (per curriculum scope)
 
-Strict Guardrails Enforced:
-  - Pure #000000 canvas, zero top header banners, zero bulky #0B0F19 cards
-  - <= 10 English words simultaneously on screen (Strict 10-Word Rule)
-  - Strict AGENTS.md palette (#FF644E, #FFB703, #58C4DD, #0097F1, #83C167, #FFFFFF, #B0B8C4)
-  - 65" TV readability: main eqs >= 46-54pt, all labels/ticks >= 34pt, curves >= 3.5-4.2
+4 Presenter-Paced Stops (3Blue1Brown Fullscreen Aesthetic):
+  - Stop 0 (0.0s -> 4.2s):  Undamped Design SRS (zeta = 0) hazard plateau
+                             where S_a >= 1.0g for tau_n <= 0.52 s -> req. tau_n > tau_crit
+  - Stop 1 (4.2s -> 9.8s):  Closed-form stiffness inversion k < k_max = 4*pi^2*m / tau_crit^2
+                             evaluated for m = 2500 kg, tau_crit = 0.52 s -> k < 365 kN/m
+  - Stop 2 (9.8s -> 16.6s): Live stiffening sweep (k: 25 -> 650 kN/m) tracking dot along
+                             SRS curve into 1.30g plateau + wheel lift-off at k >= 365 kN/m
+  - Stop 3 (16.6s -> 19.8s): Clean contrast (k < 365 Safe vs k >= 365 Derails) and causal
+                             chain (k up => tau_n down => S_a >= 1.0g)
 """
 
 from manim import *
@@ -62,19 +63,20 @@ class CraneStiffnessLimitScene(Scene):
         )
 
         # ------------------------------------------------------------------
-        # 3. Left Stage: Corrected Earthquake Design Spectrum (zeta = 0.02)
-        #    Exact calibration: Sa(0.52 s) = 1.00g, Sa(2.00 s) = 0.25g
+        # 3. Left Stage: Undamped Design SRS (zeta = 0)
+        #    Piecewise law: 1.30g (tau_n <= 0.40s), 0.52g / tau_n (tau_n > 0.40s)
+        #    -> Sa(0.52s) = 1.00g, Sa(2.00s) = 0.26g identically.
         # ------------------------------------------------------------------
         x_spec_c = -3.10
         lbl_spec = Tex(
-            r"\textbf{Design Spectrum}\;($\zeta = 0.02$)",
+            r"\textbf{Undamped Design SRS}\;($\zeta = 0$)",
             font_size=34,
             color=SLATE,
         ).move_to([x_spec_c, 2.68, 0.0])
 
         axes = Axes(
             x_range=[0.0, 2.35, 0.5],
-            y_range=[0.0, 1.45, 0.5],
+            y_range=[0.0, 1.50, 0.5],
             x_length=4.95,
             y_length=4.30,
             axis_config={
@@ -92,16 +94,20 @@ class CraneStiffnessLimitScene(Scene):
             axes.c2p(2.35, 0.0), RIGHT, buff=0.12
         )
         lbl_y = MathTex(r"S_a / g", font_size=34, color=SLATE).next_to(
-            axes.c2p(0.0, 1.45), LEFT, buff=0.14
+            axes.c2p(0.0, 1.50), LEFT, buff=0.14
         )
 
-        # Clean explicit ticks >= 34pt (no 0.5 tick colliding with 0.52)
+        # Clean explicit ticks >= 34pt matching SLIDE-17
         lbl_0 = MathTex(r"0", font_size=34, color=SLATE).next_to(
             axes.c2p(0.0, 0.0), LEFT, buff=0.18
         )
         tick_1g = Line(axes.c2p(-0.06, 1.0), axes.c2p(0.06, 1.0), color=RED_SHOCK, stroke_width=2.6)
         lbl_1g = MathTex(r"1.0g", font_size=34, color=RED_SHOCK).next_to(
             axes.c2p(0.0, 1.0), LEFT, buff=0.16
+        )
+        tick_13g = Line(axes.c2p(-0.05, 1.30), axes.c2p(0.05, 1.30), color=DIM, stroke_width=2.2)
+        lbl_13g = MathTex(r"1.3g", font_size=34, color=SLATE).next_to(
+            axes.c2p(0.0, 1.30), LEFT, buff=0.16
         )
 
         x_ticks = VGroup()
@@ -117,28 +123,13 @@ class CraneStiffnessLimitScene(Scene):
             )
             x_ticks.add(tm, tl)
 
-        # Spectrum parameterization:
-        #   - Short-period rise: [0, 0.06] -> 0.40g to 1.22g (crosses 1.0g at 0.0439 s)
-        #   - Acceleration plateau: [0.06, 0.42862] -> 1.22g
-        #   - Constant-velocity decay: t > 0.42862 -> (0.52 / t)**1.029115
-        #     so Sa(0.52) = 1.000g and Sa(2.00) = 0.250g identically.
-        P_EXP = np.log(0.25) / np.log(0.52 / 2.0)  # 1.029115...
-        T_CORNER = 0.52 / (1.22 ** (1.0 / P_EXP))  # 0.42862...
-        T_LEFT_1G = 0.06 * (1.0 - 0.40) / 0.82     # 0.04390...
-
         def spectrum_func(t):
-            if t < 0.06:
-                return 0.40 + (t / 0.06) * 0.82
-            elif t <= T_CORNER:
-                return 1.22
-            else:
-                return (0.52 / t) ** P_EXP
+            return 1.30 if t <= 0.40 else 0.52 / t
 
-        # Dense sampling preserving exact corner at T_CORNER and intersection at 0.52
+        # Dense sampling preserving exact plateau corner at 0.40s and cutoff 0.52s
         t_samples = np.unique(np.concatenate([
-            np.linspace(0.015, 0.06, 20),
-            np.linspace(0.06, T_CORNER, 30),
-            np.linspace(T_CORNER, 0.52, 25),
+            np.linspace(0.0, 0.40, 24),
+            np.linspace(0.40, 0.52, 20),
             np.linspace(0.52, 2.28, 180),
         ]))
         spectrum_curve = (
@@ -152,12 +143,11 @@ class CraneStiffnessLimitScene(Scene):
 
         # Shaded regions strictly behind the spectrum curve (z_index=1)
         t_danger = np.unique(np.concatenate([
-            np.linspace(T_LEFT_1G, 0.06, 12),
-            np.linspace(0.06, T_CORNER, 25),
-            np.linspace(T_CORNER, 0.52, 20),
+            np.linspace(0.0, 0.40, 16),
+            np.linspace(0.40, 0.52, 16),
         ]))
         pts_danger = (
-            [axes.c2p(T_LEFT_1G, 0.0)]
+            [axes.c2p(0.0, 0.0)]
             + [axes.c2p(t, spectrum_func(t)) for t in t_danger]
             + [axes.c2p(0.52, 0.0)]
         )
@@ -191,19 +181,19 @@ class CraneStiffnessLimitScene(Scene):
         cutoff_dot = Dot(axes.c2p(0.52, 1.0), radius=0.075, color=AMBER).set_z_index(4)
 
         tag_danger = Tex(r"\textbf{Danger}", font_size=34, color=RED_SHOCK).move_to(
-            axes.c2p(0.42, 1.36)
+            axes.c2p(0.42, 1.44)
         )
         tag_safe = Tex(r"\textbf{Safe}", font_size=34, color=GREEN_PASS).move_to(
             axes.c2p(1.22, 0.19)
         )
 
         # ------------------------------------------------------------------
-        # 4. Right Stage — Stop 0 & Stop 1 (TransformMatchingTex Inversion)
+        # 4. Right Stage — Stop 0 & Stop 1 (Parametrized Stiffness Inversion)
         # ------------------------------------------------------------------
         x_r = 3.75
 
         param_ref = MathTex(
-            r"m = 2500\text{ kg},\quad \zeta = 0.02",
+            r"m = 2500\text{ kg},\quad \zeta = 0",
             font_size=36,
             color=SLATE,
         ).move_to([x_r, 2.15, 0.0])
@@ -215,14 +205,20 @@ class CraneStiffnessLimitScene(Scene):
 
         eq_imp_0 = MathTex(r"\Downarrow", font_size=44, color=SLATE).move_to([x_r, 0.08, 0.0])
 
-        m_eq0 = MathTex(r"\tau_n", r">", r"0.52\text{ s}", font_size=54).move_to([x_r, -0.78, 0.0])
+        m_eq0 = MathTex(r"\tau_n", r">", r"\tau_{\text{crit}}", font_size=54).move_to([x_r, -0.78, 0.0])
         m_eq0[0].set_color(AMBER)
         m_eq0[1].set_color(TEXT_WHITE)
         m_eq0[2].set_color(GREEN_PASS)
 
+        tau_crit_note = MathTex(
+            r"S_a(\tau_{\text{crit}}) = 1.0g \;\implies\; \tau_{\text{crit}} = 0.52\text{ s}",
+            font_size=34,
+            color=AMBER,
+        ).move_to([x_r, -1.82, 0.0])
+
         # Stop 1 morphed states
         m_eq1 = MathTex(
-            r"2\pi\sqrt{\frac{m}{k}}", r">", r"0.52\text{ s}",
+            r"2\pi\sqrt{\frac{m}{k}}", r">", r"\tau_{\text{crit}}",
             font_size=50,
         ).move_to([x_r, 0.95, 0.0])
         m_eq1[0].set_color(AMBER)
@@ -230,8 +226,8 @@ class CraneStiffnessLimitScene(Scene):
         m_eq1[2].set_color(GREEN_PASS)
 
         m_eq2 = MathTex(
-            r"k", r"<", r"\frac{4\pi^2 m}{(0.52\text{ s})^2}",
-            font_size=50,
+            r"k < k_{\max}", r"=", r"\frac{4\pi^2 m}{\tau_{\text{crit}}^2}",
+            font_size=48,
         ).move_to([x_r, 0.85, 0.0])
         m_eq2[0].set_color(CYAN)
         m_eq2[1].set_color(TEXT_WHITE)
@@ -251,15 +247,18 @@ class CraneStiffnessLimitScene(Scene):
         lbl_ceiling = Tex(
             r"\textbf{Stiffness Ceiling}", font_size=34, color=UT_BLUE
         ).next_to(k_frame, UP, buff=0.22)
+        tau_sub_note = MathTex(
+            r"\tau_{\text{crit}} = 0.52\text{ s}", font_size=34, color=AMBER
+        ).next_to(k_frame, DOWN, buff=0.24)
 
         # ------------------------------------------------------------------
         # 5. Right Stage — Stop 2 (Live Stiffening Sweep via ValueTracker)
-        #    Exponential sweep u in [0, 1] -> k in [24.674, 600.0] kN/m
-        #    so period sweeps smoothly and crosses k = 365 at u = 0.844
+        #    Exponential sweep u in [0, 1] -> k in [24.674, 650.0] kN/m
+        #    crossing k = 365 at u = 0.823 and reaching 1.30g plateau at 0.39s
         # ------------------------------------------------------------------
         M_KG = 2500.0
         K_START = (2.0 * np.pi / 2.0) ** 2 * M_KG / 1000.0   # 24.674 kN/m -> tau_n = 2.00 s
-        K_END = 600.0
+        K_END = 650.0
         u_sweep = ValueTracker(0.0)
 
         def eval_state(u_val):
@@ -279,7 +278,7 @@ class CraneStiffnessLimitScene(Scene):
         lbl_tau_pre = MathTex(r"\tau_n =", font_size=36, color=AMBER)
         num_tau = DecimalNumber(2.00, num_decimal_places=2, font_size=36, color=AMBER)
         lbl_tau_u = MathTex(r"\text{s}\;\cdot\; S_a =", font_size=36, color=SLATE)
-        num_sa = DecimalNumber(0.25, num_decimal_places=2, font_size=36, color=GREEN_PASS)
+        num_sa = DecimalNumber(0.26, num_decimal_places=2, font_size=36, color=GREEN_PASS)
         lbl_sa_u = MathTex(r"g", font_size=36, color=GREEN_PASS)
         readout_sub = VGroup(
             lbl_tau_pre, num_tau, lbl_tau_u, num_sa, lbl_sa_u
@@ -402,18 +401,18 @@ class CraneStiffnessLimitScene(Scene):
         # ------------------------------------------------------------------
         # 6. Stop 3 Components (Clean Takeaway + Spectrum K-Increase Arrow)
         # ------------------------------------------------------------------
-        dot_safe_ref = Dot(axes.c2p(2.00, 0.25), radius=0.095, color=GREEN_PASS).set_z_index(5)
-        dot_stiff_ref = Dot(axes.c2p(0.406, 1.22), radius=0.095, color=RED_SHOCK).set_z_index(5)
+        dot_safe_ref = Dot(axes.c2p(2.00, 0.26), radius=0.095, color=GREEN_PASS).set_z_index(5)
+        dot_stiff_ref = Dot(axes.c2p(0.390, 1.30), radius=0.095, color=RED_SHOCK).set_z_index(5)
         sweep_arc = CurvedArrow(
-            axes.c2p(1.94, 0.34),
-            axes.c2p(0.55, 1.26),
+            axes.c2p(1.94, 0.35),
+            axes.c2p(0.52, 1.34),
             angle=0.38,
             color=AMBER,
             stroke_width=3.2,
             tip_length=0.20,
         ).set_z_index(4)
         lbl_kup = MathTex(r"k \uparrow", font_size=38, color=AMBER).move_to(
-            axes.c2p(1.22, 1.24)
+            axes.c2p(1.24, 1.28)
         )
 
         verdict_safe = VGroup(
@@ -456,7 +455,7 @@ class CraneStiffnessLimitScene(Scene):
         self.play(
             FadeIn(lbl_spec),
             Create(axes),
-            FadeIn(lbl_x, lbl_y, lbl_0, tick_1g, lbl_1g, x_ticks),
+            FadeIn(lbl_x, lbl_y, lbl_0, tick_1g, lbl_1g, tick_13g, lbl_13g, x_ticks),
             run_time=0.9,
         )
         self.play(
@@ -474,16 +473,17 @@ class CraneStiffnessLimitScene(Scene):
             FadeIn(eq_safe_cond, shift=UP * 0.08),
             FadeIn(eq_imp_0),
             Write(m_eq0),
+            FadeIn(tau_crit_note),
             run_time=0.9,
         )
 
         # 3.6s - 4.2s: Hold -> Cuepoint 0 = 4.2s
         self.wait(0.6)
 
-        # --- STOP 1: Stiffness Ceiling via TransformMatchingTex (4.2s -> 9.8s) ---
-        # 4.2s - 5.0s: Clear Stop 0 clutter and float tau_n > 0.52 s to top
+        # --- STOP 1: Parametrized Stiffness Ceiling (4.2s -> 9.8s) ---
+        # 4.2s - 5.0s: Clear Stop 0 clutter and float tau_n > tau_crit to top
         self.play(
-            FadeOut(eq_safe_cond, eq_imp_0),
+            FadeOut(eq_safe_cond, eq_imp_0, tau_crit_note),
             param_ref.animate.move_to([x_r, 2.25, 0.0]),
             m_eq0.animate.move_to([x_r, 1.05, 0.0]),
             run_time=0.8,
@@ -502,7 +502,7 @@ class CraneStiffnessLimitScene(Scene):
         )
         self.wait(0.4)  # 6.6s
 
-        # 6.6s - 7.8s: Invert inequality for k sequentially (zero cross-overlap)
+        # 6.6s - 7.8s: Invert inequality symbolically for k < k_max = 4*pi^2*m / tau_crit^2
         self.play(
             FadeOut(m_eq1, shift=UP * 0.14),
             run_time=0.45,
@@ -515,7 +515,7 @@ class CraneStiffnessLimitScene(Scene):
         # 7.8s - 8.9s: Copy & evaluate numeric stiffness ceiling
         self.play(
             TransformFromCopy(m_eq2, m_eq3),
-            FadeIn(lbl_ceiling),
+            FadeIn(lbl_ceiling, tau_sub_note),
             Create(k_frame),
             run_time=1.1,
         )
@@ -528,14 +528,14 @@ class CraneStiffnessLimitScene(Scene):
         readout_group.add_updater(update_readouts)
 
         self.play(
-            FadeOut(param_ref, m_eq2, m_eq3, k_frame, lbl_ceiling),
+            FadeOut(param_ref, m_eq2, m_eq3, k_frame, lbl_ceiling, tau_sub_note),
             FadeIn(readout_group, rail_static, mg_static),
             FadeIn(op_dot, wheel_dynamic),
             run_time=1.1,
         )
         self.wait(0.5)  # 11.4s: pause briefly on safe k = 25 kN/m state
 
-        # 11.4s - 15.6s: Smooth exponential stiffness sweep (25 -> 600 kN/m)
+        # 11.4s - 15.6s: Smooth exponential stiffness sweep (25 -> 650 kN/m)
         self.play(
             u_sweep.animate.set_value(1.0),
             run_time=4.2,
@@ -546,7 +546,7 @@ class CraneStiffnessLimitScene(Scene):
         readout_group.remove_updater(update_readouts)
         self.wait(1.0)
 
-        # --- STOP 3: Clean Verdict & Causal Chain for QUIZ-03 (16.6s -> 19.8s) ---
+        # --- STOP 3: Clean Verdict & Causal Chain (16.6s -> 19.8s) ---
         # 16.6s - 17.1s: Clear dynamic wheel & readout first (zero crossfade clash)
         wheel_dynamic.clear_updaters()
         self.add(dot_stiff_ref)
@@ -566,7 +566,7 @@ class CraneStiffnessLimitScene(Scene):
             run_time=0.9,
         )
 
-        # 18.0s - 19.0s: Causal intuition chain for QUIZ-03
+        # 18.0s - 19.0s: Causal intuition chain (k up => tau_n down => S_a >= 1.0g)
         self.play(
             Write(causal_chain),
             Create(causal_box),

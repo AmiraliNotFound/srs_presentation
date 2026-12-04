@@ -513,19 +513,18 @@
                data-speaker="person3" 
                data-speaker-name="Person 3: Design Resolution &amp; Applications" 
                data-time-budget="150" 
-               data-quiz-trigger="QUIZ-03" 
                data-cuepoints="4.2, 9.8, 16.6, 19.8"
-               data-mobile-summary="Counter-Intuitive Stiffness: Why softer crane girders (k &lt; 365 kN/m) prevent earthquake derailment by staying below the Sa &ge; 1.0g acceleration threshold." 
-               data-mobile-notes="Now consider Rao Problem 4.57: Suppose a structural consultant recommends reinforcing the crane girder with heavy steel gussets to make it stiffer. What happens? In earthquakes, ground motion creates an acceleration danger zone where Sa exceeds 1.0g whenever the period is below 0.52 seconds! To guarantee the crane never derails, we must stay out of this lethal zone: tau_n > 0.52 seconds. Inverting the period equation yields a strict stiffness ceiling: k < 4*pi^2*m / (0.52)^2 = 365 kN/m! Watch what happens as we stiffen the crane from 25 to 600 kN/m: the operating point climbs left up the spectrum past 0.52 s into the danger plateau, driving Sa above 1.0g so N_min drops to zero and the wheels lift off! Keeping the girder compliant isolates it from earthquake energy. Flexibility is survival. I trigger Quiz 3 to test your intuition."
+               data-mobile-summary="Parametrized Stiffness Sizing: Closed-form ceiling k &lt; k_max = 4*pi^2*m / tau_crit^2 = 365 kN/m keeps the undamped crane below S_a = 1.0g." 
+               data-mobile-notes="Now suppose a structural designer considers making the crane suspension stiffer with heavy gussets. What happens on the undamped Design SRS? Whenever period drops to or below the critical boundary tau_crit = 0.52 seconds, S_a reaches or exceeds 1.0g—crossing into lift-off! Enforcing tau_n &gt; tau_crit yields the closed-form stiffness ceiling k &lt; k_max = 4*pi^2*m / tau_crit^2. Notice the scaling laws: k_max grows linearly with mass m, decreases quadratically with tau_crit, and evaluates to 365 kN/m for m = 2500 kg and tau_crit = 0.52 s. As we stiffen the crane from 25 to 650 kN/m, the operating point climbs up the 0.52g/tau_n branch into the 1.30g plateau, reducing N_min from 0.74 mg to zero so the wheels derail. Maintaining compliance isolates the trolley from vertical shock."
                data-manim-scene="CraneStiffnessLimitScene">
         <div class="slide-stage">
           <video class="stage-video" preload="auto" playsinline muted>
             <source src="assets/videos/SLIDE_18_CraneStiffnessLimitScene.mp4" type="video/mp4">
           </video>
           <!-- Discrete Step Triggers -->
-          <div class="step" data-step="1" data-cuepoint="9.8" data-step-name="Stiffness Ceiling Derivation (k &lt; 365 kN/m)"></div>
-          <div class="step" data-step="2" data-cuepoint="16.6" data-step-name="Live Stiffening Sweep (k = 25 to 600 kN/m)"></div>
-          <div class="step" data-step="3" data-cuepoint="19.8" data-step-name="Stiff Derails vs Compliant Survives (QUIZ-03)"></div>
+          <div class="step" data-step="1" data-cuepoint="9.8" data-step-name="Parametrized Stiffness Ceiling (k &lt; 365 kN/m)"></div>
+          <div class="step" data-step="2" data-cuepoint="16.6" data-step-name="Live Stiffening Sweep (k = 25 to 650 kN/m)"></div>
+          <div class="step" data-step="3" data-cuepoint="19.8" data-step-name="Stiff Derails vs Compliant Survives"></div>
         </div>
       </section>
 
