@@ -368,39 +368,47 @@ class SRSConstructionScene(Scene):
         )
 
         # ------------------------------------------------------------------
-        # 6. Upper-Right Mathematical Equations (Zero Overlap at [3.35, 2.38, 0])
+        # 6. Upper-Right Mathematical Equations (Exact Token & Glyph Colors)
         # ------------------------------------------------------------------
         eq_master = MathTex(
-            r"\mathbf{DLF}\!\left(\frac{t_0}{\tau_n}\right)",
+            r"\mathbf{DLF}", r"\!\left(", r"\frac{t_0}{\tau_n}", r"\right)",
             r"=",
             r"\frac{\max_{t \ge 0}|x(t)|}{\delta_{\text{st}}}",
             font_size=44,
         ).move_to([3.35, 2.38, 0.0])
         eq_master[0].set_color(CORAL)
-        eq_master[1].set_color(TEXT_WHITE)
-        eq_master[2][:10].set_color(AMBER)
-        eq_master[2][10].set_color(TEXT_WHITE)
-        eq_master[2][11:].set_color(UT_BLUE)
+        eq_master[1:5].set_color(TEXT_WHITE)
+        eq_master[5][:12].set_color(AMBER)     # \max_{t >= 0}|x(t)|
+        eq_master[5][12].set_color(TEXT_WHITE) # fraction bar
+        eq_master[5][13:].set_color(UT_BLUE)   # \delta_{st}
 
         eq_pri = MathTex(
             r"\mathbf{DLF}_{\text{primary}}",
             r"=",
-            r"\max_{0 \le t \le t_0}\frac{|x(t)|}{\delta_{\text{st}}}",
+            r"\max_{0 \le t \le t_0}",
+            r"\frac{|x(t)|}{\delta_{\text{st}}}",
             font_size=42,
         ).move_to([3.35, 2.38, 0.0])
         eq_pri[0].set_color(AMBER)
         eq_pri[1].set_color(TEXT_WHITE)
         eq_pri[2].set_color(AMBER)
+        eq_pri[3][:6].set_color(AMBER)         # |x(t)|
+        eq_pri[3][6].set_color(TEXT_WHITE)     # fraction bar
+        eq_pri[3][7:].set_color(UT_BLUE)       # \delta_{st}
 
         eq_res = MathTex(
             r"\mathbf{DLF}_{\text{res}}",
             r"=",
-            r"\max_{t > t_0}\frac{|x(t)|}{\delta_{\text{st}}}",
+            r"\max_{t > t_0}",
+            r"\frac{|x(t)|}{\delta_{\text{st}}}",
             font_size=42,
         ).move_to([3.35, 2.38, 0.0])
         eq_res[0].set_color(CYAN)
         eq_res[1].set_color(TEXT_WHITE)
         eq_res[2].set_color(CYAN)
+        eq_res[3][:6].set_color(CYAN)          # |x(t)|
+        eq_res[3][6].set_color(TEXT_WHITE)     # fraction bar
+        eq_res[3][7:].set_color(UT_BLUE)       # \delta_{st}
 
         eq_max = MathTex(
             r"\mathbf{SRS}_{\max}",
@@ -473,13 +481,13 @@ class SRSConstructionScene(Scene):
         self.wait(1.30)  # Exact Cuepoint 2 = 14.50s
 
         # --- STOP 3 (14.5s -> 18.8s): Primary SRS Curve ---
-        self.play(ReplacementTransform(eq_master, eq_pri), run_time=1.00)
+        self.play(FadeTransform(eq_master, eq_pri), run_time=1.00)
         self.play(Create(pri_solid), run_time=1.60)
         self.play(FadeIn(lbl_pri, shift=UP * 0.08), run_time=0.60)
         self.wait(1.10)  # Exact Cuepoint 3 = 18.80s
 
         # --- STOP 4 (18.8s -> 23.0s): Residual SRS Curve & Zero Nodes ---
-        self.play(ReplacementTransform(eq_pri, eq_res), run_time=1.00)
+        self.play(FadeTransform(eq_pri, eq_res), run_time=1.00)
         self.play(Create(res_curve), run_time=1.60)
         self.play(FadeIn(lbl_res, shift=UP * 0.08), run_time=0.60)
         self.wait(1.00)  # Exact Cuepoint 4 = 23.00s
@@ -504,16 +512,17 @@ class SRSConstructionScene(Scene):
         )
         self.play(
             *dim_animations(left_bank, factor=0.40),
-            ReplacementTransform(eq_res, eq_max),
-            ReplacementTransform(pri_solid, pri_dashed),
+            FadeTransform(eq_res, eq_max),
+            FadeOut(pri_solid),
+            run_time=0.70,
+        )
+        self.play(
             Create(max_curve),
-            run_time=2.30,
+            FadeTransform(lbl_peak_srs, lbl_max),
+            run_time=1.70,
         )
         self.play(
-            ReplacementTransform(lbl_peak_srs, lbl_max),
-            run_time=0.80,
-        )
-        self.play(
+            FadeIn(pri_dashed),
             Flash(
                 target_coords[1],
                 color=CORAL,
@@ -521,6 +530,6 @@ class SRSConstructionScene(Scene):
                 num_lines=8,
                 flash_radius=0.35,
             ),
-            run_time=0.70,
+            run_time=0.80,
         )
-        self.wait(1.80)  # Exact Cuepoint 5 = 28.60s
+        self.wait(2.40)  # Exact Cuepoint 5 = 28.60s
