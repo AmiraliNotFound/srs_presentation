@@ -419,17 +419,19 @@
                data-speaker-name="Person 2: Mathematical Theory &amp; Derivations" 
                data-time-budget="90" 
                data-quiz-trigger="QUIZ-02" 
-               data-cuepoints="4.0, 8.5, 15.0"
-               data-mobile-summary="Asymptotic Limits: Impulsive limit (t0 &ll; tau_n) vs. Quasi-static limit (t0 &gg; tau_n) &amp; Hand-Off." 
-               data-mobile-notes="Asymptotic Limits of the SRS: In the impulsive regime (t0 &lt;&lt; tau_n), response is governed strictly by net impulse I = int(F dt) independent of pulse shape (DLF -&gt; 0). In the quasi-static regime (t0 &gt;&gt; tau_n), DLF -&gt; 1.0 and residual motion vanishes. The dynamic resonance zone occurs where t0 ~ tau_n (DLF up to 2.0). Live Quiz 2: At what pulse-to-period ratio does a rectangular pulse leave zero residual vibration? Hand-off to Person 3 for design resolution."
+               data-cuepoints="4.2, 9.4, 15.0, 20.6, 25.8"
+               data-mobile-summary="Asymptotic Limits across Rectangular (2.00), Half-Sine (1.77), and Triangular (1.52) pulses; Half-Sine SRS hand-off." 
+               data-mobile-notes="Comparing Rectangular (cyan, plateau 2.00), Half-Sine (coral, peak 1.77), and Symmetric Triangular (amber, peak 1.52) Maximax SRS curves: (1) Impulsive (t0 &lt;&lt; tau_n): peak response depends strictly on net impulse I = int F(t) dt, giving linear tangent slopes proportional to pulse area (2*pi for Rectangular, 4 for Half-Sine, pi for Symmetric Triangle). (2) Dynamic Resonance (0.5 &lt;= t0/tau_n &lt;= 2.4): pulse-shape amplification peaks reach 2.00, 1.77, and 1.52. (3) Quasi-Static (t0 &gt;&gt; tau_n): smooth-onset pulses (Half-Sine, Triangle) converge to DLF -&gt; 1.0 with DLF_res -&gt; 0, whereas the discontinuous step onset keeps Rectangular at 2.0. (4) Hand-Off: isolate Half-Sine SRS to unlock drop-box sizing. Trigger QUIZ-02, then pass the stage to S. Sharifi (Part 3)."
                data-manim-scene="AsymptoticLimitsScene">
         <div class="slide-stage">
-          <video class="stage-video" preload="metadata" playsinline muted>
+          <video class="stage-video" preload="auto" playsinline muted>
             <source src="assets/videos/SLIDE_14_AsymptoticLimitsScene.mp4" type="video/mp4">
           </video>
           <!-- Controllable Step Triggers -->
-          <div class="step" data-step="1" data-cuepoint="8.5" data-step-name="Quasi-Static Limit"></div>
-          <div class="step" data-step="2" data-cuepoint="15.0" data-step-name="Dynamic Zone and Hand-Off"></div>
+          <div class="step" data-step="1" data-cuepoint="9.4" data-step-name="Impulsive Limit (Net Impulse Scaling)"></div>
+          <div class="step" data-step="2" data-cuepoint="15.0" data-step-name="Dynamic Resonance Zone (2.00 | 1.77 | 1.52)"></div>
+          <div class="step" data-step="3" data-cuepoint="20.6" data-step-name="Quasi-Static Asymptote (Smooth vs Step)"></div>
+          <div class="step" data-step="4" data-cuepoint="25.8" data-step-name="Half-Sine SRS Hand-Off (QUIZ-02)"></div>
         </div>
       </section>
 
