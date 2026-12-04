@@ -363,7 +363,7 @@
                data-speaker-name="Person 2: Mathematical Theory &amp; Derivations" 
                data-time-budget="150" 
                data-quiz-trigger="" 
-               data-cuepoints="5.0, 9.8, 14.5, 19.2, 23.2, 29.0"
+               data-cuepoints="3.0, 6.0, 8.5, 12.6, 16.0, 18.6, 21.8, 24.6, 29.0, 35.0"
                data-mobile-summary="Half-Sine Shock Pulse: Era 1 forced &amp; primary peak (DLF = 1.77 at t0/tau_n = 0.80), Era 2 residual derivation, and zero-residual cancellation at t0/tau_n = 1.5, 2.5, 3.5..." 
                data-mobile-notes="Half-Sine Shock Pulse: With excitation frequency omega = pi/t0 and frequency ratio r = omega/omega_n = tau_n/(2*t0), Era 1 (0 <= t <= t0) superposes forced and natural responses: x1(t) = delta_st/(1 - r^2) * [sin(omega*t) - r*sin(omega_n*t)]. Setting dx1/dt = 0 gives peak time t_m = 2*t0/(1 + 2*t0/tau_n) and Primary SRS, peaking at DLF_max approx 1.77 when t0/tau_n = 0.80. At cutoff t = t0 (omega*t0 = pi), terminal displacement and velocity yield Era 2 free vibration x2(t) = -2r*delta_st/(1 - r^2) * cos(pi/(2r)) * sin[omega_n*(t - t0/2)], giving DLF_res = |2*cos(pi*t0/tau_n) / (1 - (2*t0/tau_n)^2)| (= 1.66 at t0 = 0.80*tau_n). Notice that at t0/tau_n = 0.5 (r = 1), 0/0 gives pi/2; true zero residual occurs at half-integer ratios t0/tau_n = 1.5, 2.5, 3.5..., where x(t0) = 0 and x_dot(t0) = 0."
                data-manim-scene="HalfSineAnalyticalScene">
@@ -372,11 +372,15 @@
             <source src="assets/videos/SLIDE_12_HalfSineAnalyticalScene.mp4" type="video/mp4">
           </video>
           <!-- Controllable Step Triggers -->
-          <div class="step" data-step="1" data-cuepoint="9.8" data-step-name="Primary Peak Derivation (DLF = 1.77)"></div>
-          <div class="step" data-step="2" data-cuepoint="14.5" data-step-name="Era 2 Cutoff &amp; Free Vibration"></div>
-          <div class="step" data-step="3" data-cuepoint="19.2" data-step-name="Residual SRS Derivation"></div>
-          <div class="step" data-step="4" data-cuepoint="23.2" data-step-name="Residual Ringdown Envelope (DLF = 1.66)"></div>
-          <div class="step" data-step="5" data-cuepoint="29.0" data-step-name="Zero Residual Sweep (t0 = 1.50 tau_n)"></div>
+          <div class="step" data-step="1" data-cuepoint="6.0" data-step-name="Era 1 Forced Solution"></div>
+          <div class="step" data-step="2" data-cuepoint="8.5" data-step-name="Primary Peak Time Condition"></div>
+          <div class="step" data-step="3" data-cuepoint="12.6" data-step-name="Primary SRS Peak (DLF = 1.77)"></div>
+          <div class="step" data-step="4" data-cuepoint="16.0" data-step-name="Cutoff State at t = t0"></div>
+          <div class="step" data-step="5" data-cuepoint="18.6" data-step-name="Era 2 Free Vibration"></div>
+          <div class="step" data-step="6" data-cuepoint="21.8" data-step-name="Prosthaphaeresis Collapse"></div>
+          <div class="step" data-step="7" data-cuepoint="24.6" data-step-name="Residual SRS Theorem"></div>
+          <div class="step" data-step="8" data-cuepoint="29.0" data-step-name="Residual Ringdown Envelope (DLF = 1.66)"></div>
+          <div class="step" data-step="9" data-cuepoint="35.0" data-step-name="Zero Residual Sweep (t0 = 1.50 tau_n)"></div>
         </div>
       </section>
 

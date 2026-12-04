@@ -5,13 +5,17 @@ Academic Context: Mechanical Vibrations (Semester 5) — University of Tehran
 Speaker: Person 2 (Mathematical Theory & Derivations)
 Allocated Time: 24:00 – 26:30 (150 s)
 
-Pedagogical Storytelling, Animated Derivations & Live Physics:
-  - Stop 0 (0.0s -> 5.0s):  Half-sine input F(t) = F0 sin(wt), r = tau_n/(2*t0) -> Era 1 x1(t) + pulse/curve
-  - Stop 1 (5.0s -> 9.8s):  Differentiate dx1/dt = 0 -> tm = 2*t0/(1 + 2*t0/tau_n) -> DLF_primary + peak 1.77
-  - Stop 2 (9.8s -> 14.5s): Full-canvas cutoff state (x1(t0), x1'(t0)/w_n) -> Era 2 free vibration x2(t)
-  - Stop 3 (14.5s -> 19.2s): Full-canvas prosthaphaeresis -> corrected -sin[...] x2(t) & framed DLF_res
-  - Stop 4 (19.2s -> 23.2s): Restore plot -> continuous Cyan residual wave & +/- DLF_res = 1.66 envelope
-  - Stop 5 (23.2s -> 29.0s): Live ValueTracker sweep t0/tau_n: 0.80 -> 1.50 collapsing residual wave to
+Pedagogical Storytelling, Animated Derivations & Live Physics (10 Presenter-Paced Stops):
+  - Stop 0 (0.0s -> 3.0s):   Half-sine input F(t) = F0 sin(wt), w = pi/t0, r = tau_n/(2*t0) + Amber pulse
+  - Stop 1 (3.0s -> 6.0s):   Era 1 closed-form forced solution x1(t) + Coral response wave
+  - Stop 2 (6.0s -> 8.5s):   Primary peak derivative dx1/dt = 0 -> cos(w*tm) = cos(wn*tm) -> tm
+  - Stop 3 (8.5s -> 12.6s):  DLF_primary formula + t0 = 0.80 tau_n cutoff + DLF_max approx 1.77 peak
+  - Stop 4 (12.6s -> 16.0s): Full-canvas cutoff state t = t0 (w*t0 = pi) & terminal (x1(t0), x1'(t0)/wn)
+  - Stop 5 (16.0s -> 18.6s): Full-canvas Era 2 free vibration x2(t) sum of sines
+  - Stop 6 (18.6s -> 21.8s): Prosthaphaeresis trig identity -> corrected -sin[...] x2(t)
+  - Stop 7 (21.8s -> 24.6s): Phase-angle brace & UT-Blue framed DLF_res theorem
+  - Stop 8 (24.6s -> 29.0s): Restored plot -> continuous Cyan residual wave & +/- DLF_res = 1.66 envelope
+  - Stop 9 (29.0s -> 35.0s): Live ValueTracker sweep t0/tau_n: 0.80 -> 1.50 collapsing residual wave to
                               Zero Residual (DLF_res = 0) & lighting half-integer nodes (1.5, 2.5)
 
 Strict Guardrails Enforced:
@@ -489,12 +493,13 @@ class HalfSineAnalyticalScene(Scene):
         eq5_cancel[3].set_color(GREEN)
 
         # ==================================================================
-        # TIMELINE CHOREOGRAPHY & EXACT CUEPOINTS (5.0, 9.8, 14.5, 19.2, 23.2, 29.0)
+        # TIMELINE CHOREOGRAPHY & EXACT CUEPOINTS
+        # (3.0, 6.0, 8.5, 12.6, 16.0, 18.6, 21.8, 24.6, 29.0, 35.0)
         # ==================================================================
 
-        # --- STOP 0 (0.0s -> 5.0s): Pulse Definition & Era 1 Forced Phase ---
+        # --- STOP 0 (0.0s -> 3.0s): Half-Sine Pulse Definition & Frequency Ratio ---
         self.play(FadeIn(title, shift=DOWN * 0.12), run_time=0.45)
-        self.play(Write(eq0_pulse), run_time=1.00)
+        self.play(Write(eq0_pulse), run_time=1.10)
         self.play(
             FadeIn(axes_group),
             FadeIn(f_area_08),
@@ -502,17 +507,23 @@ class HalfSineAnalyticalScene(Scene):
             FadeIn(lbl_f0_08),
             run_time=0.90,
         )
-        self.play(ReplacementTransform(eq0_pulse, eq0_era1), run_time=1.10)
-        self.play(Create(x1_08), run_time=1.00)
-        self.wait(0.55)  # Exact Cuepoint 0 = 5.00s
+        self.wait(0.55)  # Exact Cuepoint 0 = 3.00s
 
-        # --- STOP 1 (5.0s -> 9.8s): Primary Peak Derivation & Resonant Peak ---
-        self.play(ReplacementTransform(eq0_era1, eq1_deriv), run_time=1.10)
+        # --- STOP 1 (3.0s -> 6.0s): Era 1 Closed-Form Forced Solution ---
+        self.play(ReplacementTransform(eq0_pulse, eq0_era1), run_time=1.20)
+        self.play(Create(x1_08), run_time=1.10)
+        self.wait(0.70)  # Exact Cuepoint 1 = 6.00s
+
+        # --- STOP 2 (6.0s -> 8.5s): Primary Peak Derivative Condition ---
+        self.play(ReplacementTransform(eq0_era1, eq1_deriv), run_time=1.30)
+        self.wait(1.20)  # Exact Cuepoint 2 = 8.50s
+
+        # --- STOP 3 (8.5s -> 12.6s): Primary SRS Formula & Resonant Peak ---
         self.play(
             ReplacementTransform(eq1_deriv, eq1_primary),
             Create(boundary_08),
             FadeIn(lbl_t0_08),
-            run_time=1.20,
+            run_time=1.30,
         )
         self.play(
             Create(dash_h),
@@ -521,7 +532,7 @@ class HalfSineAnalyticalScene(Scene):
             FadeIn(halo_peak),
             FadeIn(dot_peak),
             FadeIn(lbl_peak, shift=UP * 0.08),
-            run_time=1.00,
+            run_time=1.10,
         )
         self.play(
             Flash(
@@ -533,9 +544,9 @@ class HalfSineAnalyticalScene(Scene):
             ),
             run_time=0.70,
         )
-        self.wait(0.80)  # Exact Cuepoint 1 = 9.80s
+        self.wait(1.00)  # Exact Cuepoint 3 = 12.60s
 
-        # --- STOP 2 (9.8s -> 14.5s): Full-Canvas Cutoff State -> Free Vibration ---
+        # --- STOP 4 (12.6s -> 16.0s): Full-Canvas Cutoff State at t = t0 ---
         plot_static_all = VGroup(
             axes_group,
             f_area_08, f_curve_08, lbl_f0_08,
@@ -544,30 +555,36 @@ class HalfSineAnalyticalScene(Scene):
         self.play(
             FadeOut(plot_static_all),
             ReplacementTransform(eq1_primary, eq2_cutoff_cond),
-            run_time=0.95,
+            run_time=1.00,
         )
-        self.play(Write(eq2_terminal), run_time=1.40)
-        self.play(Write(eq2_free), run_time=1.40)
-        self.wait(0.95)  # Exact Cuepoint 2 = 14.50s
+        self.play(Write(eq2_terminal), run_time=1.45)
+        self.wait(0.95)  # Exact Cuepoint 4 = 16.00s
 
-        # --- STOP 3 (14.5s -> 19.2s): Prosthaphaeresis -> Corrected x2(t) & Framed DLF_res ---
+        # --- STOP 5 (16.0s -> 18.6s): Era 2 Free Vibration Substitution ---
+        self.play(Write(eq2_free), run_time=1.50)
+        self.wait(1.10)  # Exact Cuepoint 5 = 18.60s
+
+        # --- STOP 6 (18.6s -> 21.8s): Prosthaphaeresis Trig Collapse -> x2(t) ---
         self.play(
             FadeOut(eq2_cutoff_cond),
             FadeOut(eq2_terminal),
             ReplacementTransform(eq2_free, eq3_top_ref),
-            run_time=0.90,
+            run_time=1.00,
         )
-        self.play(Write(eq3_prostha), run_time=1.30)
+        self.play(Write(eq3_prostha), run_time=1.35)
+        self.wait(0.85)  # Exact Cuepoint 6 = 21.80s
+
+        # --- STOP 7 (21.8s -> 24.6s): Phase-Angle Brace & Framed DLF_res Theorem ---
         self.play(
             FadeIn(brace_amp),
             FadeIn(lbl_ratio_note),
             FadeIn(box_dlf),
             Write(eq3_dlf_box),
-            run_time=1.50,
+            run_time=1.60,
         )
-        self.wait(1.00)  # Exact Cuepoint 3 = 19.20s
+        self.wait(1.20)  # Exact Cuepoint 7 = 24.60s
 
-        # --- STOP 4 (19.2s -> 23.2s): Restore Plot -> Continuous Ringdown & Envelope ---
+        # --- STOP 8 (24.6s -> 29.0s): Restore Plot -> Continuous Ringdown & Envelope ---
         self.play(
             FadeOut(eq3_top_ref),
             FadeOut(eq3_prostha),
@@ -576,25 +593,25 @@ class HalfSineAnalyticalScene(Scene):
             FadeOut(box_dlf),
             ReplacementTransform(eq3_dlf_box, eq4_top),
             FadeIn(plot_static_all),
-            run_time=1.10,
+            run_time=1.20,
         )
-        self.play(Create(x2_08), run_time=1.30)
+        self.play(Create(x2_08), run_time=1.40)
         self.play(
             Create(env_upper),
             Create(env_lower),
             FadeIn(res_peak_group, shift=UP * 0.08),
-            run_time=0.85,
+            run_time=0.95,
         )
-        self.wait(0.75)  # Exact Cuepoint 4 = 23.20s
+        self.wait(0.85)  # Exact Cuepoint 8 = 29.00s
 
-        # --- STOP 5 (23.2s -> 29.0s): Live ValueTracker Sweep t0/tau_n: 0.80 -> 1.50 ---
+        # --- STOP 9 (29.0s -> 35.0s): Live ValueTracker Sweep t0/tau_n: 0.80 -> 1.50 ---
         self.play(
             FadeOut(env_upper),
             FadeOut(env_lower),
             FadeOut(res_peak_group),
             FadeOut(peak_group),
             ReplacementTransform(eq4_top, eq5_cancel),
-            run_time=0.90,
+            run_time=1.00,
         )
         # Swap static T0 = 0.80 geometry seamlessly to live ValueTracker curves
         self.remove(f_area_08, f_curve_08, lbl_f0_08, x1_08, x2_08, boundary_08, lbl_t0_08)
@@ -604,7 +621,7 @@ class HalfSineAnalyticalScene(Scene):
         )
         self.play(
             T0_tracker.animate.set_value(T0_final),
-            run_time=2.50,
+            run_time=2.60,
             rate_func=smooth,
         )
         lbl_t0_live.clear_updaters()
@@ -616,4 +633,4 @@ class HalfSineAnalyticalScene(Scene):
             tick_lbl_map[2.5].animate.set_color(GREEN),
             run_time=1.00,
         )
-        self.wait(1.40)  # Exact Cuepoint 5 = 29.00s
+        self.wait(1.40)  # Exact Cuepoint 9 = 35.00s
