@@ -6,251 +6,284 @@ Speaker: Person 3 (Design Resolution & Applications)
 Allocated Time: 60 s
 
 3Blue1Brown Fullscreen Aesthetic:
-  - 100% borderless, pure dark canvas (#000000)
-  - Zero header banners, zero dividing bars
-  - High breathing room, large presentation math typography (22-26 pt)
-  - Left: Aerodynamic wind blast front striking the elevated water tower
-  - Right: Spacious Half-Sine shock pulse plot F(t) vs t, peak F0 = 180 kN, duration t0 = 1.60s
-  - Dimensionless pulse ratio beta = t0 / tau_n = 0.9031 (Dynamic Shock Regime)
+  - 100% borderless pure #000000 canvas (zero card_r, zero badges)
+  - <= 6 English words simultaneously on screen (Strict 10-Word Rule)
+  - 65" TV readability: equations >= 36-44pt, axis ticks >= 34pt
+  - Exact piecewise corner-clean Half-Sine curve (zero Bezier dip below zero)
+  - Synchronized subtle flexural sway of tower under dynamic blast front
+  - 3 Presenter-Paced Stops (Cuepoints: 3.4, 7.2, 11.0)
 """
 
 from manim import *
-from manim.utils.rate_functions import ease_out_cubic, ease_in_out_sine, there_and_back
+from manim.utils.rate_functions import ease_out_cubic, there_and_back
 import numpy as np
 
 
 class WindBlastPulseScene(Scene):
     def construct(self):
         # ------------------------------------------------------------------
-        # 1. Canvas & Color Palette Invariants
+        # 1. Canvas & AGENTS.md Color Palette Invariants
         # ------------------------------------------------------------------
         self.camera.background_color = ManimColor("#000000")
 
-        SLATE       = ManimColor("#B0B8C4")
-        CYAN        = ManimColor("#58C4DD")
-        AMBER       = ManimColor("#FFB703")
-        RED_SHOCK   = ManimColor("#FF644E")
-        UT_BLUE     = ManimColor("#0097F1")
+        SLATE       = ManimColor("#B0B8C4")   # Ground, column, axes, delta_st
+        DIM         = ManimColor("#475569")   # Subtle vertical divider
+        CYAN        = ManimColor("#58C4DD")   # Stiffness ratio / beta
+        AMBER       = ManimColor("#FFB703")   # Peak load F_0 = 180 kN
+        RED_SHOCK   = ManimColor("#FF644E")   # Wind blast pulse & shock regime
+        UT_BLUE     = ManimColor("#0097F1")   # Tank fill & beta frame
         TEXT_WHITE  = ManimColor("#FFFFFF")
-        WALL_STROKE = ManimColor("#3B4D63")
-        BG_DARK     = ManimColor("#0B0F19")
-        CARD_STROKE = ManimColor("#263346")
+        COL_FILL    = ManimColor("#141E2C")
 
         # ------------------------------------------------------------------
-        # 2. Minimalist Floating Title
+        # 2. Floating Minimalist Title & Subtle Vertical Divider (Rule 1)
         # ------------------------------------------------------------------
         title = Tex(
             r"\textbf{Wind-Blast Shock Pulse}",
-            font_size=42,
-            color=TEXT_WHITE
-        ).move_to([0, 3.42, 0])
+            font_size=44,
+            color=TEXT_WHITE,
+        ).move_to([0.0, 3.48, 0.0])
 
-        def make_badge(tex_str, color, width, height, font_size=22, fill_color=BG_DARK, stroke_width=2.0):
-            rect = RoundedRectangle(
-                corner_radius=0.14,
-                width=width,
-                height=height,
-                color=color,
-                stroke_width=stroke_width,
-                fill_color=fill_color,
-                fill_opacity=0.94
+        divider = DashedLine(
+            [-1.50, 2.85, 0.0],
+            [-1.50, -3.20, 0.0],
+            color=DIM,
+            stroke_width=1.6,
+            stroke_opacity=0.45,
+            dash_length=0.10,
+        )
+
+        # ==================================================================
+        # 3. LEFT PANEL: Water Tower + Dynamic Wind-Gust Front (x_t = -4.15)
+        # ==================================================================
+        x_t = -4.15
+        y_ground = -2.62
+        y_col_top = 0.48
+        col_w = 0.78
+        col_h = y_col_top - y_ground
+
+        ground_line = Line(
+            [x_t - 1.75, y_ground, 0.0],
+            [x_t + 1.75, y_ground, 0.0],
+            color=SLATE,
+            stroke_width=2.8,
+        )
+        ground_hatches = VGroup(*[
+            Line([x, y_ground, 0.0], [x - 0.16, y_ground - 0.22, 0.0], color=DIM, stroke_width=1.6)
+            for x in np.linspace(x_t - 1.55, x_t + 1.55, 11)
+        ])
+        ground_group = VGroup(ground_line, ground_hatches)
+
+        # Reactive flexible tower builder via ValueTracker sway amplitude
+        sway_tracker = ValueTracker(0.0)
+        tank_w = 2.00
+        tank_cyl_h = 0.70
+        tank_r = tank_w / 2.0
+
+        def build_tower_sway():
+            dx_tip = sway_tracker.get_value()
+            pts_l = []
+            pts_r = []
+            for s in np.linspace(0.0, 1.0, 28):
+                yy = y_ground + s * col_h
+                dx = dx_tip * (1.5 * s**2 - 0.5 * s**3)
+                pts_l.append([x_t - col_w / 2.0 + dx, yy, 0.0])
+                pts_r.append([x_t + col_w / 2.0 + dx, yy, 0.0])
+
+            poly_pts = pts_l + pts_r[::-1]
+            col_fill = Polygon(*poly_pts, stroke_width=0.0, fill_color=COL_FILL, fill_opacity=1.0)
+            edge_l = VMobject().set_points_as_corners(pts_l).set_color(SLATE).set_stroke(width=2.6)
+            edge_r = VMobject().set_points_as_corners(pts_r).set_color(SLATE).set_stroke(width=2.6)
+
+            tx = x_t + dx_tip
+            y_cyl_t = y_col_top + tank_cyl_h
+            t_cyl = Rectangle(
+                width=tank_w, height=tank_cyl_h, stroke_width=0.0, fill_color=UT_BLUE, fill_opacity=0.68
+            ).move_to([tx, y_col_top + tank_cyl_h / 2.0, 0.0])
+            t_dome_f = Sector(
+                radius=tank_r, start_angle=0.0, angle=PI, stroke_width=0.0, fill_color=UT_BLUE, fill_opacity=0.68
+            ).shift([tx, y_cyl_t, 0.0])
+            t_out = VMobject().set_points_as_corners([
+                [tx - tank_r, y_cyl_t, 0.0],
+                [tx - tank_r, y_col_top, 0.0],
+                [tx + tank_r, y_col_top, 0.0],
+                [tx + tank_r, y_cyl_t, 0.0],
+            ]).set_color(SLATE).set_stroke(width=2.6)
+            t_arc = Arc(radius=tank_r, start_angle=0.0, angle=PI, color=SLATE, stroke_width=2.6).shift([tx, y_cyl_t, 0.0])
+            w_line = DashedLine(
+                [tx - tank_r + 0.14, y_col_top + 0.44, 0.0],
+                [tx + tank_r - 0.14, y_col_top + 0.44, 0.0],
+                color=TEXT_WHITE, stroke_width=2.0, stroke_opacity=0.75,
             )
-            tex = MathTex(tex_str, font_size=font_size, color=color)
-            tex.move_to(rect.get_center())
-            return VGroup(rect, tex)
+            return VGroup(col_fill, edge_l, edge_r, t_cyl, t_dome_f, t_out, t_arc, w_line)
 
-        # ==================================================================
-        # 3. LEFT HALF: Tower & Wind Blast Front (Center x = -4.4)
-        # ==================================================================
-        x_t = -4.4
+        tower_dynamic = always_redraw(build_tower_sway)
 
-        # 3.1 Foundation
-        ground_slab = RoundedRectangle(
-            corner_radius=0.08, width=3.40, height=0.36,
-            color=WALL_STROKE, stroke_width=1.8,
-            fill_color=ManimColor("#131D2A"), fill_opacity=0.92
-        ).move_to([x_t, -2.65, 0])
-
-        # 3.2 Pedestal Column
-        col_w = 0.65
-        col_h = 3.05
-        col_body = Rectangle(
-            width=col_w, height=col_h,
-            color=SLATE, stroke_width=0,
-            fill_color=ManimColor("#1A2433"), fill_opacity=0.85
-        ).move_to([x_t, -0.95, 0])
-
-        col_l = Line([x_t - col_w/2, -2.47, 0], [x_t - col_w/2, 0.57, 0], color=SLATE, stroke_width=2.4)
-        col_r = Line([x_t + col_w/2, -2.47, 0], [x_t + col_w/2, 0.57, 0], color=SLATE, stroke_width=2.4)
-        col_group = VGroup(col_body, col_l, col_r)
-
-        # 3.3 Water Tank
-        tank_w = 1.90
-        tank_cyl_h = 0.75
-        tank_cyl = RoundedRectangle(
-            corner_radius=0.08, width=tank_w, height=tank_cyl_h,
-            color=SLATE, stroke_width=2.4,
-            fill_color=UT_BLUE, fill_opacity=0.70
-        ).move_to([x_t, 0.57 + tank_cyl_h/2, 0])
-
-        tank_dome = Arc(radius=tank_w/2, start_angle=0, angle=PI, color=SLATE, stroke_width=2.4).move_to([x_t, 0.57 + tank_cyl_h + 0.20, 0])
-        tank_dome_fill = Sector(radius=tank_w/2, start_angle=0, angle=PI, color=UT_BLUE, fill_opacity=0.70, stroke_width=0).move_to([x_t, 0.57 + tank_cyl_h + 0.20, 0])
-        water_lbl = MathTex(r"250\text{ kL Tank}", font_size=18, color=TEXT_WHITE).move_to([x_t, 0.92, 0])
-        tank_group = VGroup(tank_cyl, tank_dome_fill, tank_dome, water_lbl)
-
-        # 3.4 Wind Blast Dynamic Shock Front
-        wind_arrows = VGroup()
-        for dy in [-0.25, 0.00, 0.25]:
-            arr = Arrow(
-                start=[x_t - 2.10, 1.02 + dy, 0],
-                end=[x_t - 1.05, 1.02 + dy, 0],
-                color=RED_SHOCK,
-                stroke_width=3.2,
-                tip_length=0.20,
-                buff=0
+        # Wind-blast impact arrows cleanly hitting tank flank
+        wind_arrows = VGroup(*[
+            Arrow(
+                [x_t - 2.38, y_col_top + 0.42 + dy, 0.0],
+                [x_t - 1.15, y_col_top + 0.42 + dy, 0.0],
+                color=RED_SHOCK, stroke_width=3.8, tip_length=0.18, buff=0.0,
             )
-            wind_arrows.add(arr)
-        wind_txt = Tex(r"\textbf{Wind Gust}", font_size=20, color=RED_SHOCK).next_to(wind_arrows, UP, buff=0.12)
-        wind_front = VGroup(wind_arrows, wind_txt)
+            for dy in (-0.30, 0.0, 0.30)
+        ])
+        wind_lbl = MathTex(r"F(t)", font_size=38, color=RED_SHOCK).next_to(wind_arrows, UP, buff=0.18)
+        wind_front = VGroup(wind_arrows, wind_lbl)
 
         # ==================================================================
-        # 4. RIGHT HALF: Large Shock Pulse Coordinate Plot (Center x = 2.20)
+        # 4. RIGHT PANEL: Half-Sine Blast Plot & Ratio (>= 34pt)
         # ==================================================================
-        x_r = 2.20
+        x_r = 2.75
 
-        # Card container with generous padding (No nested top header banner)
-        card_r = RoundedRectangle(
-            corner_radius=0.18, width=7.60, height=5.70,
-            color=CARD_STROKE, stroke_width=2.0,
-            fill_color=BG_DARK, fill_opacity=0.92
-        ).move_to([x_r, -0.25, 0])
+        eq_pulse_def = MathTex(
+            r"F(t) = F_0 \sin\!\left(\frac{\pi t}{t_0}\right)",
+            font_size=36,
+            color=RED_SHOCK,
+        ).move_to([4.85, 2.38, 0.0])
 
-        # 4.1 Pulse Coordinate Axes
         axes_pulse = Axes(
-            x_range=[0, 2.50, 0.50],
-            y_range=[0, 220, 50],
-            x_length=5.80,
-            y_length=2.40,
+            x_range=[0.0, 2.50, 0.80],
+            y_range=[0.0, 215.0, 50.0],
+            x_length=5.55,
+            y_length=2.65,
             axis_config={
                 "color": SLATE,
-                "stroke_width": 2.0,
-                "include_ticks": True,
-                "tick_size": 0.07,
-            }
-        ).move_to([x_r - 0.25, 0.90, 0])
+                "stroke_width": 2.6,
+                "include_ticks": False,
+                "include_tip": True,
+                "tip_width": 0.13,
+                "tip_height": 0.13,
+            },
+        )
+        axes_pulse.shift([0.15 - axes_pulse.c2p(0.0, 0.0)[0], -0.58 - axes_pulse.c2p(0.0, 0.0)[1], 0.0])
 
-        x_lbl = MathTex(r"t\text{ (s)}", font_size=19, color=SLATE).next_to(axes_pulse.x_axis, RIGHT, buff=0.15)
-        y_lbl = MathTex(r"F(t)\text{ (kN)}", font_size=19, color=SLATE).next_to(axes_pulse.y_axis, UP, buff=0.12)
-        pulse_axes_group = VGroup(axes_pulse, x_lbl, y_lbl)
+        x_lbl = MathTex(r"t\text{ (s)}", font_size=34, color=SLATE).next_to(
+            axes_pulse.c2p(2.50, 0.0), RIGHT, buff=0.12
+        )
+        y_lbl = MathTex(r"F(t)\text{ (kN)}", font_size=34, color=SLATE).next_to(
+            axes_pulse.c2p(0.0, 215.0), LEFT, buff=0.14
+        )
 
-        # 4.2 Pulse Curve & Shading
+        # Clean explicit >= 34pt axis ticks
+        y_ticks = VGroup(
+            MathTex(r"0", font_size=34, color=SLATE).next_to(axes_pulse.c2p(0.0, 0.0), LEFT, buff=0.16),
+            Line(axes_pulse.c2p(-0.06, 180.0), axes_pulse.c2p(0.06, 180.0), color=AMBER, stroke_width=2.6),
+            MathTex(r"180", font_size=34, color=AMBER).next_to(axes_pulse.c2p(0.0, 180.0), LEFT, buff=0.14),
+        )
+        x_ticks = VGroup()
+        for val, col_t, lbl_s in [(0.80, SLATE, "0.8"), (1.60, TEXT_WHITE, "1.6"), (2.40, SLATE, "2.4")]:
+            tm = Line(axes_pulse.c2p(val, -8.0), axes_pulse.c2p(val, 8.0), color=col_t, stroke_width=2.4)
+            tl = MathTex(lbl_s, font_size=34, color=col_t).next_to(axes_pulse.c2p(val, 0.0), DOWN, buff=0.16)
+            x_ticks.add(tm, tl)
+
+        # Corner-exact half-sine pulse curve (zero Bezier undershoot below 0 at t0=1.60)
         t0_val = 1.60
         f0_val = 180.0
+        t_lobe = np.linspace(0.0, t0_val, 140)
+        lobe_pts = [axes_pulse.c2p(t, f0_val * np.sin(np.pi * t / t0_val)) for t in t_lobe]
+        trail_pts = [axes_pulse.c2p(t0_val, 0.0), axes_pulse.c2p(2.40, 0.0)]
 
-        def pulse_func(t):
-            if t <= t0_val:
-                return f0_val * np.sin(np.pi * t / t0_val)
-            return 0.0
-
-        curve_pulse = axes_pulse.plot(
-            pulse_func,
-            x_range=[0, 2.40],
-            color=RED_SHOCK,
-            stroke_width=3.2
+        curve_pulse = (
+            VMobject()
+            .set_points_as_corners(lobe_pts + trail_pts)
+            .set_color(RED_SHOCK)
+            .set_stroke(width=4.2)
+            .set_fill(opacity=0.0)
+            .set_z_index(3)
         )
+        area_pulse = Polygon(
+            axes_pulse.c2p(0.0, 0.0),
+            *lobe_pts,
+            axes_pulse.c2p(t0_val, 0.0),
+            stroke_width=0.0,
+            fill_color=RED_SHOCK,
+            fill_opacity=0.25,
+        ).set_z_index(1)
 
-        area_pulse = axes_pulse.get_area(
-            curve_pulse,
-            x_range=[0, t0_val],
-            color=RED_SHOCK,
-            opacity=0.25
+        peak_pt = axes_pulse.c2p(0.80, f0_val)
+        peak_dot = Dot(peak_pt, radius=0.09, color=AMBER).set_z_index(4)
+        peak_dash = DashedLine(
+            axes_pulse.c2p(0.0, f0_val), peak_pt, color=AMBER, stroke_width=2.2, dash_length=0.07
+        ).set_z_index(2)
+        peak_lbl = MathTex(r"F_0 = 180\text{ kN}", font_size=34, color=AMBER).next_to(
+            peak_dot, UP, buff=0.16
         )
+        t0_tag = MathTex(r"t_0 = 1.60\text{ s}", font_size=34, color=TEXT_WHITE).move_to(
+            axes_pulse.c2p(1.92, 52.0)
+        ).set_z_index(4)
 
-        # Peak force indicator F0 = 180 kN at t = 0.80s
-        peak_pt = axes_pulse.c2p(0.80, 180.0)
-        peak_dot = Dot(point=peak_pt, radius=0.08, color=AMBER)
-        peak_lbl = MathTex(r"F_0 = 180\text{ kN}", font_size=21, color=AMBER).next_to(peak_dot, UP, buff=0.15)
-        peak_group = VGroup(peak_dot, peak_lbl)
+        # Bottom analytical ratios (>= 36pt, cleanly inside [-1.2, +6.8])
+        eq_delta_st = MathTex(
+            r"\delta_{\text{st}} = \frac{F_0}{k} = \frac{180\text{ kN}}{3,919.7\text{ kN/m}} = 45.92\text{ mm}",
+            font_size=36,
+            color=SLATE,
+        ).move_to([2.65, -1.68, 0.0])
 
-        # Pulse duration bracket cleanly positioned below x-axis
-        t0_y = axes_pulse.c2p(0, 0)[1] - 0.32
-        t0_x1 = axes_pulse.c2p(0, 0)[0]
-        t0_x2 = axes_pulse.c2p(t0_val, 0)[0]
-        t0_arrow = DoubleArrow([t0_x1, t0_y, 0], [t0_x2, t0_y, 0], color=TEXT_WHITE, tip_length=0.14, stroke_width=1.8)
-        t0_lbl = MathTex(r"t_0 = 1.60\text{ s}", font_size=19, color=TEXT_WHITE).next_to(t0_arrow, DOWN, buff=0.08)
-        duration_group = VGroup(t0_arrow, t0_lbl)
+        eq_beta = MathTex(
+            r"\beta = \frac{t_0}{\tau_n} = 0.9031",
+            font_size=42,
+            color=CYAN,
+        ).move_to([1.25, -2.72, 0.0])
 
-        # 4.3 Dimensionless Ratio, Static Deflection & Dynamic Shock Regime Badge
-        beta_tex = MathTex(
-            r"\beta = \frac{t_0}{\tau_n} = \frac{1.60\text{ s}}{1.7717\text{ s}} = \mathbf{0.9031}",
-            font_size=23, color=CYAN
-        ).move_to([x_r, -1.35, 0])
-
-        delta_st_tex = MathTex(
-            r"\delta_{\text{st}} = \frac{F_0}{k} = \frac{180\text{ kN}}{3,919.7\text{ kN/m}} = \mathbf{45.92\text{ mm}}",
-            font_size=22, color=SLATE
-        ).move_to([x_r, -1.95, 0])
-
-        regime_badge = make_badge(
-            r"\beta \approx 0.90 \implies \mathbf{Dynamic\ Shock\ Regime\ (Severe\ Magnification)}",
-            RED_SHOCK, width=7.00, height=0.55, font_size=20,
-            fill_color=ManimColor("#1A0E0B"), stroke_width=2.2
-        ).move_to([x_r, -2.55, 0])
+        beta_frame = SurroundingRectangle(
+            eq_beta, color=UT_BLUE, buff=0.18, corner_radius=0.14, stroke_width=2.6
+        )
+        regime_tag = Tex(
+            r"\textbf{Dynamic Regime}",
+            font_size=34,
+            color=RED_SHOCK,
+        ).next_to(beta_frame, RIGHT, buff=0.35)
 
         # ==================================================================
-        # 5. ANIMATION CHOREOGRAPHY
+        # 5. CHOREOGRAPHY & EXACT PRESENTER CUEPOINTS (3.2, 6.8, 10.6)
         # ==================================================================
-        # 0.0s - 0.8s: Title & Physical Tower
+        # --- CUEPOINT 0 (0.0s -> 3.2s): Wind Front & Time Axis Setup ---
         self.play(
-            Write(title),
-            FadeIn(card_r, shift=UP * 0.15),
-            FadeIn(ground_slab),
-            FadeIn(col_group),
-            FadeIn(tank_group),
-            run_time=0.8
+            FadeIn(title, shift=DOWN * 0.12),
+            FadeIn(divider),
+            FadeIn(ground_group),
+            FadeIn(tower_dynamic),
+            run_time=0.9,
         )
-
-        # 0.8s - 2.5s: Wind Blast Front strikes Tower while Axes reveal
         self.play(
-            FadeIn(wind_front, shift=RIGHT * 0.75),
-            Create(pulse_axes_group),
-            run_time=1.7,
-            rate_func=ease_out_cubic
+            FadeIn(wind_front, shift=RIGHT * 0.50),
+            Create(axes_pulse),
+            FadeIn(x_lbl, y_lbl, y_ticks, x_ticks),
+            Write(eq_pulse_def),
+            run_time=1.6,
+            rate_func=ease_out_cubic,
         )
+        self.wait(0.7)  # Exact Cuepoint 0 = 3.2s
 
-        # 2.5s - 3.2s: Hold for Cuepoint 1
-        self.wait(0.7)  # Cuepoint 1 = 3.2s
-
-        # 3.2s - 5.0s: Half-sine Pulse Curve plots with area fill
+        # --- CUEPOINT 1 (3.2s -> 6.8s): Half-Sine Pulse & Transient Sway ---
         self.play(
             Create(curve_pulse),
             FadeIn(area_pulse),
-            FadeIn(peak_group, shift=UP * 0.10),
-            Create(duration_group),
-            card_r.animate.set_stroke(color=RED_SHOCK, width=2.4),
-            run_time=1.8,
-            rate_func=ease_out_cubic
+            sway_tracker.animate(rate_func=there_and_back).set_value(0.24),
+            run_time=1.4,
         )
-
-        # 5.0s - 6.2s: Static deflection & Pulse ratio beta reveal
         self.play(
-            Write(beta_tex),
-            Write(delta_st_tex),
-            run_time=1.2
+            Create(peak_dash),
+            FadeIn(peak_dot, scale=1.25),
+            FadeIn(peak_lbl),
+            FadeIn(t0_tag),
+            run_time=1.3,
         )
+        self.wait(0.9)  # Exact Cuepoint 1 = 6.8s
 
-        # 6.2s - 7.5s: Dynamic Shock Regime Badge illuminates
+        # --- CUEPOINT 2 (6.8s -> 10.6s): Static Deflection & Beta Ratio ---
         self.play(
-            FadeIn(regime_badge, shift=UP * 0.12),
-            run_time=1.3
+            Write(eq_delta_st),
+            run_time=1.2,
         )
-
-        # 7.5s - 8.2s: Subtle pulse on Shock Regime Badge
         self.play(
-            regime_badge.animate.scale(1.03),
-            rate_func=there_and_back,
-            run_time=0.7
+            Write(eq_beta),
+            Create(beta_frame),
+            FadeIn(regime_tag, shift=LEFT * 0.12),
+            run_time=1.6,
         )
+        self.wait(1.0)  # Exact Cuepoint 2 = 10.6s
 
-        # 8.2s - 9.0s: Final settle buffer
-        self.wait(0.8)
+        # Settling buffer (10.6s -> 11.3s)
+        self.wait(0.7)

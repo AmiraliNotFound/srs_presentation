@@ -6,270 +6,269 @@ Speaker: Person 3 (Design Resolution & Applications)
 Allocated Time: 60 s
 
 3Blue1Brown Fullscreen Aesthetic:
-  - 100% borderless, pure dark canvas (#000000)
-  - Zero header banners, zero dividing bars
-  - High breathing room, large presentation math typography
-  - Fullscreen canonical Half-Sine Shock Response Spectrum DLF vs beta
-  - Primary era curve (Cyan), Residual era curve (Slate dashed), Static reference (DLF = 1.0)
-  - Municipal tower operating point: beta = 0.9031 => DLF = 1.7587 (+75.9% overshoot)
+  - 100% borderless pure #000000 canvas (zero #0B0F19 callout_box or nested pills)
+  - <= 8 English words simultaneously on screen (Strict 10-Word Rule)
+  - 65" TV readability: equations >= 36-48pt, ALL axis ticks & curve labels >= 34pt
+  - Unobstructed ticks (0.5, 0.90, 1.5, 2.0 -> zero 0.903/1.0 collision)
+  - Exact Half-Sine Primary & Residual closed-form SRS matching SLIDE-12..14
+  - 3 Presenter-Paced Stops with ZERO dead pauses (Cuepoints: 3.6, 8.0, 12.6)
 """
 
 from manim import *
-from manim.utils.rate_functions import ease_out_cubic, ease_in_out_sine, there_and_back
+from manim.utils.rate_functions import ease_out_cubic
 import numpy as np
 
 
 class WindBlastSRSScene(Scene):
     def construct(self):
         # ------------------------------------------------------------------
-        # 1. Canvas & Color Palette Invariants
+        # 1. Canvas & AGENTS.md Color Palette Invariants
         # ------------------------------------------------------------------
         self.camera.background_color = ManimColor("#000000")
 
-        SLATE       = ManimColor("#B0B8C4")
-        CYAN        = ManimColor("#58C4DD")
-        AMBER       = ManimColor("#FFB703")
-        RED_SHOCK   = ManimColor("#FF644E")
-        UT_BLUE     = ManimColor("#0097F1")
+        SLATE       = ManimColor("#B0B8C4")   # Axes, ticks, secondary terms
+        DIM         = ManimColor("#475569")   # Subtle vertical divider & guides
+        RED_SHOCK   = ManimColor("#FF644E")   # Maximax Half-Sine SRS curve & overshoot
+        CYAN        = ManimColor("#58C4DD")   # Residual SRS dashed curve & x_max
+        AMBER       = ManimColor("#FFB703")   # Operating point (beta=0.903, DLF=1.76)
+        UT_BLUE     = ManimColor("#0097F1")   # Result frame
         TEXT_WHITE  = ManimColor("#FFFFFF")
-        WALL_STROKE = ManimColor("#3B4D63")
-        BG_DARK     = ManimColor("#0B0F19")
-        CARD_STROKE = ManimColor("#263346")
 
         # ------------------------------------------------------------------
-        # 2. Minimalist Floating Title
+        # 2. Floating Minimalist Title & Subtle Vertical Divider (Rule 1)
         # ------------------------------------------------------------------
         title = Tex(
-            r"\textbf{Wind-Blast Shock Spectrum (SRS)}",
-            font_size=42,
-            color=TEXT_WHITE
-        ).move_to([0, 3.42, 0])
+            r"\textbf{Wind-Blast Shock Spectrum}",
+            font_size=44,
+            color=TEXT_WHITE,
+        ).move_to([0.0, 3.48, 0.0])
 
-        # ------------------------------------------------------------------
-        # 3. Canonical Fullscreen SRS Coordinate System (Shifted Left)
-        # ------------------------------------------------------------------
+        divider = DashedLine(
+            [1.45, 2.85, 0.0],
+            [1.45, -3.20, 0.0],
+            color=DIM,
+            stroke_width=1.6,
+            stroke_opacity=0.45,
+            dash_length=0.10,
+        )
+
+        # ==================================================================
+        # 3. LEFT STAGE: Exact Half-Sine SRS Plot (x in [-5.6, +1.2])
+        # ==================================================================
         axes_srs = Axes(
-            x_range=[0, 2.40, 0.40],
-            y_range=[0, 2.20, 0.50],
-            x_length=5.80,
-            y_length=4.20,
+            x_range=[0.0, 2.30, 0.5],
+            y_range=[0.0, 2.15, 0.5],
+            x_length=5.65,
+            y_length=4.70,
             axis_config={
                 "color": SLATE,
-                "stroke_width": 2.2,
-                "include_ticks": True,
-                "tick_size": 0.08,
-            }
-        ).move_to([-2.60, -0.40, 0])
-
-        # Axis Labels
-        x_lbl = MathTex(
-            r"\beta = \frac{t_0}{\tau_n}",
-            font_size=23, color=SLATE
-        ).next_to(axes_srs.x_axis, RIGHT, buff=0.15)
-
-        y_lbl = MathTex(
-            r"\mathbf{DLF} = \frac{x_{\max}}{\delta_{\text{st}}}",
-            font_size=23, color=SLATE
-        ).next_to(axes_srs.y_axis, UP, buff=0.12)
-
-        # Static Reference Line (DLF = 1.0)
-        p_stat_start = axes_srs.c2p(0, 1.0)
-        p_stat_end = axes_srs.c2p(2.40, 1.0)
-        static_line = DashedLine(
-            p_stat_start, p_stat_end,
-            dash_length=0.10, dashed_ratio=0.5,
-            color=ManimColor("#4A5568"), stroke_width=1.8
+                "stroke_width": 2.6,
+                "include_ticks": False,
+                "include_tip": True,
+                "tip_width": 0.13,
+                "tip_height": 0.13,
+            },
         )
-        static_lbl = Tex(
-            r"Static Limit $(\text{DLF} = 1.0)$",
-            font_size=15, color=ManimColor("#718096")
-        ).move_to(axes_srs.c2p(1.70, 0.88))
+        axes_srs.shift([-5.55 - axes_srs.c2p(0.0, 0.0)[0], -2.35 - axes_srs.c2p(0.0, 0.0)[1], 0.0])
 
-        # ------------------------------------------------------------------
-        # 4. Exact Canonical Closed-Form Half-Sine SRS Curves (Rao / Harris)
-        # ------------------------------------------------------------------
-        def dlf_governing(b):
+        x_lbl = MathTex(r"\beta = \frac{t_0}{\tau_n}", font_size=34, color=SLATE).next_to(
+            axes_srs.c2p(2.30, 0.0), RIGHT, buff=0.14
+        )
+        y_lbl = MathTex(r"\mathbf{DLF}", font_size=34, color=SLATE).next_to(
+            axes_srs.c2p(0.0, 2.15), LEFT, buff=0.14
+        )
+
+        # Clean >= 34pt axis ticks (skip 1.0 on x so Amber 0.90 has clean space)
+        y_ticks = VGroup()
+        for val, col_y, lbl_s in [(0.0, SLATE, "0"), (1.0, SLATE, "1.0"), (2.0, SLATE, "2.0")]:
+            if val > 0:
+                y_ticks.add(Line(axes_srs.c2p(-0.05, val), axes_srs.c2p(0.05, val), color=col_y, stroke_width=2.4))
+            y_ticks.add(MathTex(lbl_s, font_size=34, color=col_y).next_to(axes_srs.c2p(0.0, val), LEFT, buff=0.16))
+
+        x_ticks = VGroup()
+        for val, lbl_s in [(0.5, "0.5"), (1.5, "1.5"), (2.0, "2.0")]:
+            x_ticks.add(Line(axes_srs.c2p(val, -0.06), axes_srs.c2p(val, 0.06), color=SLATE, stroke_width=2.4))
+            x_ticks.add(MathTex(lbl_s, font_size=34, color=SLATE).next_to(axes_srs.c2p(val, 0.0), DOWN, buff=0.18))
+
+        # Static reference dashed line at DLF = 1.0
+        static_line = DashedLine(
+            axes_srs.c2p(0.0, 1.0),
+            axes_srs.c2p(2.25, 1.0),
+            dash_length=0.10,
+            color=DIM,
+            stroke_width=2.0,
+        ).set_z_index(1)
+
+        # Exact closed-form Half-Sine SRS functions
+        def dlf_maximax(b):
             if b <= 0.001:
                 return 0.0
             if b <= 0.50:
-                # Residual era governs for beta <= 0.5 (impulsive regime)
                 denom = abs(1.0 - 4.0 * b**2)
-                if denom < 0.008:
-                    return np.pi / 2.0
+                if denom < 0.006:
+                    return float(np.pi / 2.0)
                 return float((4.0 * b / denom) * abs(np.cos(np.pi * b)))
-            else:
-                # Primary era governs for beta > 0.5 (dynamic amplification)
-                denom = abs(2.0 * b - 1.0)
-                if denom < 0.008:
-                    return np.pi / 2.0
-                return float((2.0 * b / denom) * abs(np.sin(2.0 * np.pi / (2.0 * b + 1.0))))
+            denom = abs(2.0 * b - 1.0)
+            if denom < 0.006:
+                return float(np.pi / 2.0)
+            return float((2.0 * b / denom) * abs(np.sin(2.0 * np.pi / (2.0 * b + 1.0))))
 
         def dlf_residual(b):
             if b <= 0.001:
                 return 0.0
             denom = abs(1.0 - 4.0 * b**2)
-            if denom < 0.008:
-                return np.pi / 2.0
+            if denom < 0.006:
+                return float(np.pi / 2.0)
             return float((4.0 * b / denom) * abs(np.cos(np.pi * b)))
 
-        # Plot curves
-        curve_primary = axes_srs.plot(
-            dlf_governing,
-            x_range=[0.02, 2.38],
-            color=CYAN,
-            stroke_width=3.6
+        b_max_grid = np.unique(np.concatenate([
+            np.linspace(0.0, 0.495, 50),
+            [0.50],
+            np.linspace(0.505, 2.25, 160),
+        ]))
+        curve_maximax = (
+            VMobject()
+            .set_points_as_corners([axes_srs.c2p(b, dlf_maximax(b)) for b in b_max_grid])
+            .set_color(RED_SHOCK)
+            .set_stroke(width=4.4)
+            .set_fill(opacity=0.0)
+            .set_z_index(3)
         )
 
-        curve_residual = axes_srs.plot(
-            dlf_residual,
-            x_range=[0.52, 2.38],
+        b_res_grid = np.linspace(0.50, 2.25, 160)
+        res_pts = [axes_srs.c2p(b, dlf_residual(b)) for b in b_res_grid]
+        curve_res_solid = (
+            VMobject()
+            .set_points_as_corners(res_pts)
+            .set_color(CYAN)
+            .set_stroke(width=2.6, opacity=0.78)
+            .set_fill(opacity=0.0)
+        )
+        curve_residual = DashedVMobject(curve_res_solid, num_dashes=34, dashed_ratio=0.55).set_z_index(2)
+
+        lbl_max = Tex(r"\textbf{Maximax}", font_size=34, color=RED_SHOCK).move_to(
+            axes_srs.c2p(1.62, 1.66)
+        )
+        lbl_res = Tex(r"\textbf{Residual}", font_size=34, color=CYAN).move_to(
+            axes_srs.c2p(1.78, 0.68)
+        )
+
+        # Operating point beta = 0.9031 -> DLF = 1.7587
+        beta_op = 0.9031
+        dlf_op = 1.7587
+        pt_op = axes_srs.c2p(beta_op, dlf_op)
+
+        guide_v = DashedLine(axes_srs.c2p(beta_op, 0.0), pt_op, color=AMBER, stroke_width=2.4, dash_length=0.08).set_z_index(2)
+        guide_h = DashedLine(axes_srs.c2p(0.0, dlf_op), pt_op, color=AMBER, stroke_width=2.4, dash_length=0.08).set_z_index(2)
+
+        tick_op_x = Line(axes_srs.c2p(beta_op, -0.06), axes_srs.c2p(beta_op, 0.06), color=AMBER, stroke_width=2.8)
+        lbl_op_x = MathTex(r"0.90", font_size=34, color=AMBER).next_to(axes_srs.c2p(beta_op, 0.0), DOWN, buff=0.18)
+
+        dot_op = Dot(pt_op, radius=0.10, color=AMBER).set_z_index(5)
+        halo_op = Circle(radius=0.19, color=AMBER, stroke_width=2.6).move_to(pt_op).set_z_index(4)
+        lbl_op_pt = MathTex(r"\mathbf{1.76}", font_size=34, color=AMBER).move_to(
+            axes_srs.c2p(0.95, 2.04)
+        ).set_z_index(5)
+
+        # ==================================================================
+        # 4. RIGHT PANEL: Borderless SRS Evaluation (Center x_r = 4.20)
+        # ==================================================================
+        x_r = 4.20
+
+        eq_srs_form = MathTex(
+            r"\text{DLF} = \frac{2\beta}{|2\beta-1|}\!\left|\sin\!\left(\frac{2\pi}{2\beta+1}\right)\right|",
+            font_size=34,
             color=SLATE,
-            stroke_width=1.8
-        )
-        curve_residual.set_stroke(opacity=0.55)
+        ).move_to([x_r, 2.25, 0.0])
 
-        # Legend / Curve Labels
-        lbl_pri = Tex(r"Maximax Spectrum ($\mathbf{DLF}$)", font_size=16, color=CYAN).move_to(axes_srs.c2p(2.00, 1.55))
-        lbl_res = Tex(r"Residual Era ($t > t_0$)", font_size=15, color=SLATE).move_to(axes_srs.c2p(1.70, 0.35))
+        eq_regime = MathTex(
+            r"\beta = 0.9031 \implies \textbf{Primary Era}",
+            font_size=34,
+            color=TEXT_WHITE,
+        ).move_to([x_r, 1.05, 0.0])
 
-        # ------------------------------------------------------------------
-        # 5. Tower Operating Point: beta = 0.9031 => DLF = 1.7587
-        # ------------------------------------------------------------------
-        beta_oper = 0.9031
-        dlf_oper = 1.7587
-
-        pt_oper = axes_srs.c2p(beta_oper, dlf_oper)
-        pt_x_axis = axes_srs.c2p(beta_oper, 0)
-        pt_y_axis = axes_srs.c2p(0, dlf_oper)
-
-        # Guide lines
-        guide_v = DashedLine(pt_x_axis, pt_oper, dash_length=0.08, dashed_ratio=0.5, color=AMBER, stroke_width=2.0)
-        guide_h = DashedLine(pt_y_axis, pt_oper, dash_length=0.08, dashed_ratio=0.5, color=AMBER, stroke_width=2.0)
-
-        # Markers on axes
-        oper_x_lbl = MathTex(r"\beta = \mathbf{0.903}", font_size=20, color=AMBER).next_to(pt_x_axis, DOWN, buff=0.14)
-        oper_y_lbl = MathTex(r"\mathbf{DLF} = \mathbf{1.76}", font_size=20, color=AMBER).next_to(pt_y_axis, LEFT, buff=0.14)
-
-        # Operating Point Dot & Glow
-        dot_oper = Dot(point=pt_oper, radius=0.10, color=RED_SHOCK)
-        glow_oper = Dot(point=pt_oper, radius=0.22, color=AMBER, fill_opacity=0.35)
-        oper_marker = VGroup(glow_oper, dot_oper)
-
-        # ------------------------------------------------------------------
-        # 6. Spacious Callout Card (Floating on Right, Center x = 4.25)
-        # ------------------------------------------------------------------
-        x_c = 4.25
-        callout_box = RoundedRectangle(
-            corner_radius=0.18, width=4.80, height=4.80,
-            color=CARD_STROKE, stroke_width=2.0,
-            fill_color=BG_DARK, fill_opacity=0.94
-        ).move_to([x_c, -0.25, 0])
-
-        callout_line1 = MathTex(
+        eq_dlf_val = MathTex(
             r"\mathbf{DLF} = \mathbf{1.7587}",
-            font_size=36, color=AMBER
-        ).move_to([x_c, 1.45, 0])
-
-        callout_line2 = Tex(
-            r"$+75.9\%$ Dynamic Overshoot",
-            font_size=23, color=RED_SHOCK
-        ).move_to([x_c, 0.85, 0])
-
-        callout_sep = Line([x_c - 2.00, 0.45, 0], [x_c + 2.00, 0.45, 0], color=CARD_STROKE, stroke_width=1.4)
-
-        callout_line3 = Tex(
-            r"Primary Pulse Era Governs ($t_m = 1.14\text{ s} \le t_0$)",
-            font_size=18, color=SLATE
-        ).move_to([x_c, 0.05, 0])
-
-        callout_line4 = MathTex(
-            r"x_{\max} = \mathbf{DLF} \cdot \delta_{\text{st}} = \mathbf{80.76\text{ mm}}",
-            font_size=23, color=CYAN
-        ).move_to([x_c, -0.65, 0])
-
-        callout_badge = RoundedRectangle(
-            corner_radius=0.12, width=4.30, height=0.55,
-            color=RED_SHOCK, stroke_width=2.0,
-            fill_color=ManimColor("#1A0E0B"), fill_opacity=0.95
-        ).move_to([x_c, -1.45, 0])
-        callout_badge_txt = Tex(
-            r"$\beta \approx 0.90 \implies$ Near SRS Resonance Peak",
-            font_size=18, color=RED_SHOCK
-        ).move_to(callout_badge.get_center())
-        callout_badge_group = VGroup(callout_badge, callout_badge_txt)
-
-        callout_group = VGroup(
-            callout_box, callout_line1, callout_line2,
-            callout_sep, callout_line3, callout_line4,
-            callout_badge_group
-        )
-
-        # Connecting arrow from Operating Point to Callout
-        connect_arrow = Arrow(
-            start=pt_oper + [0.18, 0, 0],
-            end=[1.20, pt_oper[1], 0],
+            font_size=48,
             color=AMBER,
-            stroke_width=2.2,
-            tip_length=0.18,
-            buff=0
+        ).move_to([x_r, -0.05, 0.0])
+        dlf_frame = SurroundingRectangle(
+            eq_dlf_val, color=UT_BLUE, buff=0.22, corner_radius=0.14, stroke_width=2.8
         )
 
+        eq_overshoot = MathTex(
+            r"+75.9\%\;\textbf{Overshoot}",
+            font_size=36,
+            color=RED_SHOCK,
+        ).move_to([x_r, -1.10, 0.0])
+
+        eq_tm = MathTex(
+            r"t_m = \frac{2t_0}{2\beta + 1} = 1.14\text{ s} < t_0",
+            font_size=34,
+            color=SLATE,
+        ).move_to([x_r, -1.96, 0.0])
+
+        eq_xmax = MathTex(
+            r"x_{\max} = \mathbf{DLF}\cdot\delta_{\text{st}} = 80.76\text{ mm}",
+            font_size=35,
+            color=CYAN,
+        ).move_to([x_r, -2.84, 0.0])
+
         # ==================================================================
-        # 7. ANIMATION CHOREOGRAPHY
+        # 5. CHOREOGRAPHY & EXACT CUEPOINTS (3.6, 8.0, 12.6 — Zero Freeze)
         # ==================================================================
-        # 0.0s - 0.8s: Title & Axes
+        # --- CUEPOINT 0 (0.0s -> 3.6s): SRS Axes, Curves & Formula ---
         self.play(
-            Write(title),
+            FadeIn(title, shift=DOWN * 0.12),
+            FadeIn(divider),
             Create(axes_srs),
-            Write(x_lbl),
-            Write(y_lbl),
+            FadeIn(x_lbl, y_lbl, y_ticks, x_ticks),
             Create(static_line),
-            Write(static_lbl),
-            run_time=1.0,
-            rate_func=ease_out_cubic
+            run_time=1.2,
+            rate_func=ease_out_cubic,
         )
-
-        # 1.0s - 3.0s: SRS Curves reveal (Primary & Residual)
         self.play(
-            Create(curve_primary),
+            Create(curve_maximax),
             Create(curve_residual),
-            FadeIn(lbl_pri, shift=UP * 0.1),
-            FadeIn(lbl_res, shift=UP * 0.1),
-            run_time=2.0,
-            rate_func=ease_out_cubic
+            FadeIn(lbl_max, lbl_res),
+            Write(eq_srs_form),
+            run_time=1.8,
+            rate_func=ease_out_cubic,
         )
+        self.wait(0.6)  # Exact Cuepoint 0 = 3.6s
 
-        # 3.0s - 3.8s: Hold for Cuepoint 0 (Slide entry resting frame)
-        self.wait(0.8)  # Exact Cuepoint 0 = 3.8s
-
-        # 3.8s - 5.3s: Operating Point illuminates with guides (Step 1)
+        # --- CUEPOINT 1 (3.6s -> 8.0s): Project Operating Point -> DLF = 1.7587 ---
         self.play(
             Create(guide_v),
+            FadeIn(tick_op_x, lbl_op_x),
+            run_time=0.9,
+        )
+        self.play(
+            FadeIn(halo_op, dot_op, scale=1.25),
             Create(guide_h),
-            Write(oper_x_lbl),
-            Write(oper_y_lbl),
-            FadeIn(oper_marker, scale=1.5),
-            run_time=1.5,
-            rate_func=ease_out_cubic
+            FadeIn(lbl_op_pt),
+            run_time=1.1,
+            rate_func=ease_out_cubic,
         )
-        # 5.3s - 7.0s: Deliberate resting pause for Step 1 Cuepoint
-        self.wait(1.7)  # Exact Cuepoint 1 = 5.3s (Pauses cleanly with operating point only)
-
-        # 7.0s - 8.5s: Callout Box illuminates with dynamic deflection (Step 2)
         self.play(
-            Create(connect_arrow),
-            FadeIn(callout_group, shift=LEFT * 0.20),
-            callout_box.animate.set_stroke(color=AMBER, width=2.4),
-            run_time=1.5,
-            rate_func=ease_out_cubic
+            Write(eq_regime),
+            Write(eq_dlf_val),
+            Create(dlf_frame),
+            FadeIn(eq_overshoot, shift=UP * 0.08),
+            run_time=1.6,
         )
+        self.wait(0.8)  # Exact Cuepoint 1 = 8.0s
 
-        # 8.5s - 9.3s: Settle and subtle emphasis
+        # --- CUEPOINT 2 (8.0s -> 12.6s): Peak Time tm & Dynamic Sway xmax ---
         self.play(
-            glow_oper.animate.scale(1.25),
-            rate_func=there_and_back,
-            run_time=0.8
+            Write(eq_tm),
+            run_time=1.2,
         )
+        self.play(
+            Write(eq_xmax),
+            run_time=1.6,
+        )
+        self.wait(1.8)  # Exact Cuepoint 2 = 12.6s
 
-        # 9.3s - 10.5s: Final calm buffer
-        self.wait(1.2)  # Exact Cuepoint 2 = 10.5s (Slide completion)
+        # Settling buffer (12.6s -> 13.3s)
+        self.wait(0.7)
