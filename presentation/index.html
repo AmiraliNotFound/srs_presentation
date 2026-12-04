@@ -469,18 +469,17 @@
                data-speaker="person3" 
                data-speaker-name="Person 3: Design Resolution &amp; Applications" 
                data-time-budget="150" 
-               data-cuepoints="3.5, 8.0, 14.2"
-               data-mobile-summary="Evaluating bracket thickness d = 0.4, 0.5, 0.6 inches against 26 ksi allowable stress: d = 0.6 in certified." 
-               data-mobile-notes="Look at the results in our Master Iteration Table. In Trial 1, we test a 0.4-inch plate. With stiffness k = 160 lb/in and period tau_n = 0.0177 s, the pulse ratio is 5.65 and DLF is 1.12. The resulting dynamic load of 55.1 lb produces root stress of 41,328 psi—far exceeding our 26,000 psi limit. Trial 1 yields catastrophically. In Trial 2, thickening to 0.5 inches yields stiffness 312.5 lb/in and stress of 34,315 psi, still 32% over allowable stress. Finally, in Trial 3, stepping to d = 0.60 inches drives stiffness to 540 lb/in and period down to 0.0101 seconds. Here t0/tau_n = 9.91, placing the bracket deep in the quasi-static regime where DLF drops to 1.07. Peak flexural stress drops to 25,664 psi. Because 25,664 psi <= 26,000 psi, d = 0.6 inches is certified!"
+               data-cuepoints="4.2, 9.0, 14.8"
+               data-mobile-summary="Evaluating bracket thickness d = 0.40, 0.50, 0.60 inches against 26 ksi allowable stress: d = 0.60 in passes (25.7 ksi)." 
+               data-mobile-notes="Look at the results across our three sizing trials against the 26 ksi (180 MPa) allowable stress limit. In Trial 1, we test d = 0.40 in (10.2 mm): stiffness k = 160 lb/in and period tau_n = 0.0177 s give pulse ratio t0/tau_n = 5.65 and DLF = 1.12. The dynamic load of 55.1 lb generates 41.3 ksi (41,328 psi)—far exceeding 26 ksi. Trial 1 fails. In Trial 2, d = 0.50 in (12.7 mm) raises stiffness to 312.5 lb/in and drops period to 0.0130 s (t0/tau_n = 7.70, DLF = 1.11). Notice F_dyn actually edges up to 57.2 lb due to added beam weight, yet bending stress drops to 34.3 ksi (34,315 psi)—still 32% over limit. Finally, in Trial 3, d = 0.60 in (15.24 mm) jumps stiffness to 540 lb/in and drives period to 0.0101 s (t0/tau_n = 9.91, DLF = 1.07). Even though F_dyn is 57.6 lb, the d^2 section modulus cuts root stress down to 25.7 ksi (25,664 psi <= 26,000 psi). Trial 3 passes!"
                data-manim-scene="StressVerificationScene">
         <div class="slide-stage">
-          <video class="stage-video" preload="metadata" playsinline muted>
+          <video class="stage-video" preload="auto" playsinline muted>
             <source src="assets/videos/SLIDE_16_StressVerificationScene.mp4" type="video/mp4">
           </video>
           <!-- Discrete Step Triggers -->
-          <div class="step" data-step="1" data-cuepoint="3.5" data-step-name="Trial 1 (d = 0.4 in: 41.3 ksi FAILS)"></div>
-          <div class="step" data-step="2" data-cuepoint="8.0" data-step-name="Trial 2 (d = 0.5 in: 34.3 ksi FAILS)"></div>
-          <div class="step" data-step="3" data-cuepoint="14.2" data-step-name="Trial 3 (d = 0.6 in: 25.7 ksi CERTIFIED)"></div>
+          <div class="step" data-step="1" data-cuepoint="9.0" data-step-name="Trial 2 (d = 0.50 in: 34.3 ksi FAIL)"></div>
+          <div class="step" data-step="2" data-cuepoint="14.8" data-step-name="Trial 3 (d = 0.60 in: 25.7 ksi PASS)"></div>
         </div>
       </section>
 
