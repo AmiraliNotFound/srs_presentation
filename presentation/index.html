@@ -393,17 +393,20 @@
                data-speaker-name="Person 2: Mathematical Theory &amp; Derivations" 
                data-time-budget="120" 
                data-quiz-trigger="" 
-               data-cuepoints="4.0, 8.5, 15.0"
-               data-mobile-summary="Constructing the SRS: Primary, Residual, and Maximax envelopes across an SDOF oscillator ensemble." 
-               data-mobile-notes="Constructing the Shock Response Spectrum: Conceptually, an ensemble of SDOF oscillators of varying natural period tau_n is subjected to the identical shock pulse. For each oscillator, we record the peak response. The locus of these peaks plotted against t0/tau_n forms the SRS. We distinguish between Primary SRS (peak during pulse), Residual SRS (peak after pulse), and the Maximax envelope (overall peak), which serves as the conservative design baseline."
+               data-cuepoints="4.2, 9.4, 14.5, 18.8, 23.0, 28.6"
+               data-mobile-summary="Constructing the SRS: 3 SDOF oscillators (t0/tau_n = 0.35, 0.80, 2.00) traced in time, projected onto the Spectrum Plane, forming Primary, Residual, and Maximax envelopes." 
+               data-mobile-notes="Constructing the Shock Response Spectrum: An ensemble of SDOF oscillators with equal mass m and increasing stiffness (t0/tau_n = 0.35, 0.80, 2.00) is struck by the same half-sine shock pulse F(t) = F0*sin(pi*t/t0). Watching their live normalized responses x(t)/delta_st reveals that flexible systems (0.35) peak after the pulse (1.25 in Era 2), whereas tuned (0.80) and stiff (2.00) systems peak during the pulse (1.77 and 1.27 in Era 1). Mapping each max|x|/delta_st onto the Spectrum Plane builds the Primary SRS (peak for 0 <= t <= t0), Residual SRS (peak for t > t0, vanishing at t0/tau_n = 1.5, 2.5), and the Composite Maximax envelope max(Primary, Residual)."
                data-manim-scene="SRSConstructionScene">
         <div class="slide-stage">
-          <video class="stage-video" preload="metadata" playsinline muted>
+          <video class="stage-video" preload="auto" playsinline muted>
             <source src="assets/videos/SLIDE_13_SRSConstructionScene.mp4" type="video/mp4">
           </video>
           <!-- Controllable Step Triggers -->
-          <div class="step" data-step="1" data-cuepoint="8.5" data-step-name="Projecting Peaks to Spectrum Plane"></div>
-          <div class="step" data-step="2" data-cuepoint="15.0" data-step-name="Maximax Spectrum Envelope"></div>
+          <div class="step" data-step="1" data-cuepoint="9.4" data-step-name="SDOF Time Histories &amp; Peaks"></div>
+          <div class="step" data-step="2" data-cuepoint="14.5" data-step-name="Spectral Mapping onto DLF Plane"></div>
+          <div class="step" data-step="3" data-cuepoint="18.8" data-step-name="Primary SRS Envelope"></div>
+          <div class="step" data-step="4" data-cuepoint="23.0" data-step-name="Residual SRS Envelope"></div>
+          <div class="step" data-step="5" data-cuepoint="28.6" data-step-name="Composite Maximax Envelope"></div>
         </div>
       </section>
 
