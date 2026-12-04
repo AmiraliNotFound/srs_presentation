@@ -447,18 +447,18 @@
                data-speaker="person3" 
                data-speaker-name="Person 3: Design Resolution &amp; Applications" 
                data-time-budget="150" 
-               data-cuepoints="3.5, 8.5, 14.2"
-               data-mobile-summary="Closing the Dilemma Loop: Half-Sine SRS unlocks the missing link between pulse duration ratio and dynamic load factor, completing the design formulation." 
-               data-mobile-notes="Colleagues, Person 2 has provided our missing key. In Slide 07 we were paralyzed because dynamic load factor DLF was an unknown function of stiffness. Now, with the Half-Sine Shock Response Spectrum derived, the loop closes completely: selecting candidate thickness d determines stiffness k and period tau_n. The ratio t0/tau_n indexes directly into the SRS curve to read DLF. Multiplying by 100g gives dynamic load F_dyn, which yields peak root stress sigma_max. If stress exceeds 26 ksi, we iterate d. Let us now execute the sizing iterations."
+               data-cuepoints="4.2, 9.6, 15.0, 20.0"
+               data-mobile-summary="Closing the Dilemma Loop: Half-Sine SRS unlocks the missing link between pulse duration ratio and dynamic load factor, completing the iterative sizing formulation." 
+               data-mobile-notes="Colleagues, Person 2 has provided our missing key. In Slide 07 we were paralyzed because dynamic load factor DLF was an unknown function of stiffness. Now, with the exact Half-Sine Shock Response Spectrum derived, the loop closes completely: selecting candidate thickness d determines stiffness k and natural period tau_n. The ratio t0/tau_n indexes directly into the Half-Sine SRS curve to read DLF. Multiplying by 100g gives dynamic load F_dyn = 100 * DLF * W_eq, which yields peak root bending stress sigma_max. If sigma_max exceeds 26 ksi, we iterate d; once sigma_max <= 26 ksi, the bracket is safe. Let us now execute the sizing iterations."
                data-manim-scene="IterativeDesignScene">
         <div class="slide-stage">
-          <video class="stage-video" preload="metadata" playsinline muted>
+          <video class="stage-video" preload="auto" playsinline muted>
             <source src="assets/videos/SLIDE_15_IterativeDesignScene.mp4" type="video/mp4">
           </video>
           <!-- Discrete Step Triggers -->
-          <div class="step" data-step="1" data-cuepoint="3.5" data-step-name="Recall Circular Dilemma"></div>
-          <div class="step" data-step="2" data-cuepoint="8.5" data-step-name="SRS Curve Bridges the Gap"></div>
-          <div class="step" data-step="3" data-cuepoint="14.2" data-step-name="Loop Closed: Dynamic Stress &amp; Iteration"></div>
+          <div class="step" data-step="1" data-cuepoint="9.6" data-step-name="Half-Sine SRS Unlocks DLF"></div>
+          <div class="step" data-step="2" data-cuepoint="15.0" data-step-name="Dynamic Load &amp; Stress Check"></div>
+          <div class="step" data-step="3" data-cuepoint="20.0" data-step-name="Closed Iteration Loop (Iterate vs Safe)"></div>
         </div>
       </section>
 
