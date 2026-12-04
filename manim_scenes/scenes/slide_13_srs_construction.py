@@ -13,10 +13,10 @@ Pedagogical Storytelling & Live Physics (6 Presenter-Paced Stops):
                              Era 2 Residual peak (1.25) vs Era 1 Primary peaks (1.77, 1.27)
   - Stop 2 (9.4s -> 14.5s): Spectrum Plane (t0/tau_n vs DLF), Master DLF definition, and clean
                              dot projections onto (0.35, 1.25), (0.80, 1.77), (2.00, 1.27)
-  - Stop 3 (14.5s -> 18.8s): Primary SRS definition & Amber curve (max over 0 <= t <= t0)
+  - Stop 3 (14.5s -> 18.8s): Primary SRS definition & dashed Amber curve (max over 0 <= t <= t0)
   - Stop 4 (18.8s -> 23.0s): Residual SRS definition & dashed Cyan curve (nodes at 1.5, 2.5)
-  - Stop 5 (23.0s -> 28.6s): Composite Maximax envelope (bold Coral over Amber Primary dashes
-                             & Cyan Residual dashes) + SRS_max = max(Primary, Residual)
+  - Stop 5 (23.0s -> 28.6s): Composite Maximax envelope (bold Coral drawn cleanly beneath
+                             persistent Amber Primary dashes) + SRS_max = max(Primary, Residual)
 
 Strict Guardrails Enforced:
   - Pure #000000 canvas, zero top header banners, floating 3-word title ("Constructing the SRS")
@@ -345,10 +345,9 @@ class SRSConstructionScene(Scene):
         res_pts = [axes.c2p(t, r) for t, r in zip(T_dom, res_vals)]
         max_pts = [axes.c2p(t, m) for t, m in zip(T_dom, max_vals)]
 
-        pri_solid = VMobject().set_points_smoothly(pri_pts).set_color(AMBER).set_stroke(width=3.6).set_z_index(2)
         pri_dashed = DashedVMobject(
             VMobject().set_points_smoothly(pri_pts), num_dashes=42, dashed_ratio=0.58
-        ).set_color(AMBER).set_stroke(width=3.2).set_z_index(3)
+        ).set_color(AMBER).set_stroke(width=3.4).set_z_index(3)
 
         res_curve = DashedVMobject(
             VMobject().set_points_smoothly(res_pts), num_dashes=42, dashed_ratio=0.62
@@ -480,15 +479,15 @@ class SRSConstructionScene(Scene):
         self.play(FadeIn(lbl_peak_srs, shift=UP * 0.08), run_time=0.70)
         self.wait(1.30)  # Exact Cuepoint 2 = 14.50s
 
-        # --- STOP 3 (14.5s -> 18.8s): Primary SRS Curve ---
+        # --- STOP 3 (14.5s -> 18.8s): Primary SRS Curve (Dashed Amber) ---
         self.play(FadeTransform(eq_master, eq_pri), run_time=1.00)
-        self.play(Create(pri_solid), run_time=1.60)
+        self.play(Create(pri_dashed, lag_ratio=0.40), run_time=1.60)
         self.play(FadeIn(lbl_pri, shift=UP * 0.08), run_time=0.60)
         self.wait(1.10)  # Exact Cuepoint 3 = 18.80s
 
         # --- STOP 4 (18.8s -> 23.0s): Residual SRS Curve & Zero Nodes ---
         self.play(FadeTransform(eq_pri, eq_res), run_time=1.00)
-        self.play(Create(res_curve), run_time=1.60)
+        self.play(Create(res_curve, lag_ratio=0.40), run_time=1.60)
         self.play(FadeIn(lbl_res, shift=UP * 0.08), run_time=0.60)
         self.wait(1.00)  # Exact Cuepoint 4 = 23.00s
 
@@ -513,16 +512,11 @@ class SRSConstructionScene(Scene):
         self.play(
             *dim_animations(left_bank, factor=0.40),
             FadeTransform(eq_res, eq_max),
-            FadeOut(pri_solid),
-            run_time=0.70,
-        )
-        self.play(
             Create(max_curve),
             FadeTransform(lbl_peak_srs, lbl_max),
-            run_time=1.70,
+            run_time=2.50,
         )
         self.play(
-            FadeIn(pri_dashed),
             Flash(
                 target_coords[1],
                 color=CORAL,
@@ -530,6 +524,6 @@ class SRSConstructionScene(Scene):
                 num_lines=8,
                 flash_radius=0.35,
             ),
-            run_time=0.80,
+            run_time=0.70,
         )
         self.wait(2.40)  # Exact Cuepoint 5 = 28.60s
