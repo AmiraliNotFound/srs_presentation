@@ -517,18 +517,18 @@
                data-speaker-name="Person 3: Design Resolution &amp; Applications" 
                data-time-budget="150" 
                data-quiz-trigger="QUIZ-03" 
-               data-cuepoints="3.5, 8.5, 14.2"
+               data-cuepoints="4.2, 9.8, 16.6, 19.8"
                data-mobile-summary="Counter-Intuitive Stiffness: Why softer crane girders (k &lt; 365 kN/m) prevent earthquake derailment by staying below the Sa &ge; 1.0g acceleration threshold." 
-               data-mobile-notes="Now consider Rao Problem 4.57: Suppose a structural consultant recommends reinforcing the crane girder with heavy steel gussets to make it stiffer. What happens? In earthquakes, ground motion creates an acceleration danger zone where Sa exceeds 1.0g whenever the period is below 0.52 seconds! To guarantee the crane never derails, we must stay out of this lethal zone: tau_n > 0.52 seconds. Inverting the period equation yields a strict stiffness ceiling: k < 4*pi^2*m / (0.52)^2 = 365 kN/m! This demonstrates one of the most profound principles in structural vibrations: stiffening the girder beyond 365 kN/m drives its period directly into the danger zone, boosting Sa above 1.0g and triggering derailment! Keeping the girder compliant isolates it from earthquake energy. Flexibility is survival. I trigger Quiz 3 to test your intuition."
+               data-mobile-notes="Now consider Rao Problem 4.57: Suppose a structural consultant recommends reinforcing the crane girder with heavy steel gussets to make it stiffer. What happens? In earthquakes, ground motion creates an acceleration danger zone where Sa exceeds 1.0g whenever the period is below 0.52 seconds! To guarantee the crane never derails, we must stay out of this lethal zone: tau_n > 0.52 seconds. Inverting the period equation yields a strict stiffness ceiling: k < 4*pi^2*m / (0.52)^2 = 365 kN/m! Watch what happens as we stiffen the crane from 25 to 600 kN/m: the operating point climbs left up the spectrum past 0.52 s into the danger plateau, driving Sa above 1.0g so N_min drops to zero and the wheels lift off! Keeping the girder compliant isolates it from earthquake energy. Flexibility is survival. I trigger Quiz 3 to test your intuition."
                data-manim-scene="CraneStiffnessLimitScene">
         <div class="slide-stage">
-          <video class="stage-video" preload="metadata" playsinline muted>
+          <video class="stage-video" preload="auto" playsinline muted>
             <source src="assets/videos/SLIDE_18_CraneStiffnessLimitScene.mp4" type="video/mp4">
           </video>
           <!-- Discrete Step Triggers -->
-          <div class="step" data-step="1" data-cuepoint="3.5" data-step-name="Acceleration Danger Zone (&tau;n &le; 0.52s)"></div>
-          <div class="step" data-step="2" data-cuepoint="8.5" data-step-name="Stiffness Ceiling Derivation (k &lt; 365 kN/m)"></div>
-          <div class="step" data-step="3" data-cuepoint="14.2" data-step-name="Stiff Derails vs Compliant Survives (QUIZ-03)"></div>
+          <div class="step" data-step="1" data-cuepoint="9.8" data-step-name="Stiffness Ceiling Derivation (k &lt; 365 kN/m)"></div>
+          <div class="step" data-step="2" data-cuepoint="16.6" data-step-name="Live Stiffening Sweep (k = 25 to 600 kN/m)"></div>
+          <div class="step" data-step="3" data-cuepoint="19.8" data-step-name="Stiff Derails vs Compliant Survives (QUIZ-03)"></div>
         </div>
       </section>
 
