@@ -310,17 +310,18 @@
                data-speaker-name="Person 2: Mathematical Theory &amp; Derivations" 
                data-time-budget="120" 
                data-quiz-trigger="" 
-               data-cuepoints="4.0, 8.0, 14.5"
-               data-mobile-summary="Temporal Partitioning: Era 1 Forced Phase (0 &le; t &le; t0) vs. Era 2 Residual Free Ringdown (t &gt; t0)." 
-               data-mobile-notes="Dual Temporal Eras: Any transient shock response partitions into two distinct regimes. In Era 1 (0 &le; t &le; t0), the force is active and drives the Duhamel convolution. At t = t0, the pulse ends, leaving boundary state x(t0) and x'(t0). In Era 2 (t &gt; t0), the force is zero and the system rings down in free vibration. The maximum response can occur in Era 1 (Primary SRS) or Era 2 (Residual SRS), which dictates the spectrum envelopes."
+               data-cuepoints="4.0, 9.0, 16.0, 21.5"
+               data-mobile-summary="Dual Temporal Eras: Duhamel integral split at t0 -> trig collapse into free vibration (x(t0), x'(t0)) -> Primary vs Residual SRS." 
+               data-mobile-notes="Dual Temporal Eras: [4.0s] For 0 <= t <= t0 (Era 1), the shock force F(t) is active and drives the Duhamel integral up to Primary Peak. [9.0s] For t > t0, split Duhamel into int_0^{t0} + int_{t0}^t: since F(tau) = 0 after t0, the upper integral vanishes cleanly and freezes permanently at t0, handing off displacement x(t0) and slope velocity x'(t0). [16.0s] Writing omega_n(t - tau) = omega_n(t - t0) + omega_n(t0 - tau) and expanding sin(alpha + beta) pulls cos(omega_n(t - t0)) and sin(omega_n(t - t0)) outside the integral, proving the two frozen constants equal x(t0) and x'(t0)/omega_n cleanly! [21.5s] Launching x2(t) tangentially off t0 crowns Residual Peak; overall SRS = max(|x1|_max, |x2|_max)."
                data-manim-scene="DualEraPartitionScene">
         <div class="slide-stage">
           <video class="stage-video" preload="metadata" playsinline muted>
             <source src="assets/videos/SLIDE_10_DualEraPartitionScene.mp4" type="video/mp4">
           </video>
           <!-- Controllable Step Triggers -->
-          <div class="step" data-step="1" data-cuepoint="8.0" data-step-name="Boundary Handoff at t0"></div>
-          <div class="step" data-step="2" data-cuepoint="14.5" data-step-name="Era 2 Residual Ringdown"></div>
+          <div class="step" data-step="1" data-cuepoint="9.0" data-step-name="Causal Cutoff &amp; Terminal State"></div>
+          <div class="step" data-step="2" data-cuepoint="16.0" data-step-name="Trig Expansion to Free Vibration"></div>
+          <div class="step" data-step="3" data-cuepoint="21.5" data-step-name="Residual Wave &amp; SRS Climax"></div>
         </div>
       </section>
 
