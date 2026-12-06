@@ -8,13 +8,12 @@ Allocated Time: 28:30 – 30:00 (90 s)
 5 Presenter-Paced Stops (Three-Pulse Asymptotic Comparison & Hand-Off):
   - Stop 0 (0.0s -> 4.2s):   Spectrum plane (t0/tau_n vs DLF) & 3 canonical Maximax curves
                              with miniature pulse icons (Rectangular, Half-Sine, Triangular)
-  - Stop 1 (4.2s -> 9.4s):   Impulsive Regime (t0 << tau_n): linear origin tangent slopes
-                             governed strictly by net impulse I = integral F(t) dt
-  - Stop 2 (9.4s -> 15.0s):  Dynamic Resonance (0.5 <= t0/tau_n <= 2.4): canonical peaks
-                             2.00 (Rectangular) | 1.77 (Half-Sine) | 1.52 (Symmetric Triangle)
-  - Stop 3 (15.0s -> 20.6s): Quasi-Static Limit (t0 >> tau_n): smooth pulses converge to
+  - Stop 1 (4.2s -> 8.4s):   Impulsive Regime (t0 << tau_n): DLF < 1 attenuation zone
+  - Stop 2 (8.4s -> 14.0s):  Quasi-Static Limit (t0 >> tau_n): smooth pulses converge to
                              DLF -> 1.0 (DLF_res -> 0) vs step plateau at 2.0
-  - Stop 4 (20.6s -> 25.8s): Part 3 Hand-Off focusing on Half-Sine SRS (1.77 -> QUIZ-02)
+  - Stop 3 (14.0s -> 19.6s): Dynamic Resonance (0.5 <= t0/tau_n <= 2.4): canonical peaks
+                             2.00 (Rectangular) | 1.77 (Half-Sine) | 1.52 (Symmetric Triangle)
+  - Stop 4 (19.6s -> 24.8s): Part 3 Hand-Off focusing on Half-Sine SRS (1.77 -> QUIZ-02)
 
 Strict Guardrails Enforced:
   - Pure #000000 background, zero top header banners or divider bars
@@ -236,21 +235,7 @@ class AsymptoticLimitsScene(Scene):
         lbl_dyn = Tex(r"\textbf{Dynamic}", font_size=34, color=TEXT_WHITE).move_to([-1.75, 1.44, 0.0])
         lbl_stat = Tex(r"\textbf{Quasi-Static}", font_size=34, color=GREEN).move_to([2.74, 1.44, 0.0])
 
-        # Stop 1: 3 linear origin tangent rays clipped cleanly inside [0, 0.45] (slopes 2*pi, 4, pi)
-        tan_rect = DashedLine(
-            axes.c2p(0.0, 0.0), axes.c2p(1.82 / (2.0 * np.pi), 1.82),
-            dash_length=0.06, color=CYAN, stroke_width=2.6,
-        ).set_z_index(4)
-        tan_hs = DashedLine(
-            axes.c2p(0.0, 0.0), axes.c2p(0.45, 1.80),
-            dash_length=0.06, color=CORAL, stroke_width=2.6,
-        ).set_z_index(4)
-        tan_tri = DashedLine(
-            axes.c2p(0.0, 0.0), axes.c2p(0.45, np.pi * 0.45),
-            dash_length=0.06, color=AMBER, stroke_width=2.6,
-        ).set_z_index(4)
-
-        # Stop 2: 3 canonical Dynamic Resonance peak dots & >=34pt values
+        # Stop 2 (Dynamic): 3 canonical Dynamic Resonance peak dots & >=34pt values
         pt_rect = axes.c2p(1.50, 2.00)
         dot_rect = VGroup(
             Dot(pt_rect, color=CYAN, radius=0.14, fill_opacity=0.32),
@@ -290,19 +275,15 @@ class AsymptoticLimitsScene(Scene):
             r"t_0 \ll \tau_n",
             r"\implies",
             r"\mathbf{DLF}",
-            r"=",
-            r"2\pi\!\left(",
-            r"\frac{\mathcal{I}}{F_0 t_0}",
-            r"\right)\!",
-            r"\frac{t_0}{\tau_n}",
-            r",\qquad",
-            r"\mathcal{I} = \int_0^{t_0}\! F(t)\,dt",
-            font_size=40,
+            r"<",
+            r"1",
+            font_size=44,
         ).move_to([0.0, 2.42, 0.0])
         eq_imp[0].set_color(UT_BLUE)
         eq_imp[1].set_color(SLATE)
-        eq_imp[2:9].set_color(TEXT_WHITE)
-        eq_imp[9].set_color(UT_BLUE)
+        eq_imp[2].set_color(TEXT_WHITE)
+        eq_imp[3].set_color(UT_BLUE)
+        eq_imp[4].set_color(UT_BLUE)
 
         eq_dyn = MathTex(
             r"0.5 \le \frac{t_0}{\tau_n} \le 2.4",
@@ -371,7 +352,7 @@ class AsymptoticLimitsScene(Scene):
             return anims
 
         # ==================================================================
-        # TIMELINE CHOREOGRAPHY & EXACT CUEPOINTS (4.2, 9.4, 15.0, 20.6, 25.8)
+        # TIMELINE CHOREOGRAPHY & EXACT CUEPOINTS (4.2, 8.4, 14.0, 19.6, 24.8)
         # ==================================================================
 
         # --- STOP 0 (0.0s -> 4.2s): 3 Canonical SRS Envelopes & Shape Keys ---
@@ -382,7 +363,7 @@ class AsymptoticLimitsScene(Scene):
         self.play(Create(curve_tri), FadeIn(key_tri, shift=UP * 0.06), run_time=0.65)
         self.wait(0.95)  # Exact Cuepoint 0 = 4.20s
 
-        # --- STOP 1 (4.2s -> 9.4s): Impulsive Regime & Linear Net-Impulse Slopes ---
+        # --- STOP 1 (4.2s -> 8.4s): Impulsive Regime (DLF < 1) ---
         self.play(
             FadeIn(imp_poly),
             Create(div_imp),
@@ -391,31 +372,47 @@ class AsymptoticLimitsScene(Scene):
             run_time=1.10,
         )
         self.play(
-            Create(tan_rect),
-            Create(tan_hs),
-            Create(tan_tri),
             Write(eq_imp),
-            run_time=1.80,
+            run_time=1.10,
         )
         self.play(
-            ShowPassingFlash(tan_rect.copy().set_color(WHITE), time_width=0.45),
-            ShowPassingFlash(tan_hs.copy().set_color(WHITE), time_width=0.45),
-            ShowPassingFlash(tan_tri.copy().set_color(WHITE), time_width=0.45),
-            run_time=0.80,
+            Indicate(VGroup(eq_imp[2], eq_imp[3], eq_imp[4]), color=UT_BLUE, scale_factor=1.12),
+            run_time=0.70,
         )
-        self.wait(1.50)  # Exact Cuepoint 1 = 9.40s
+        self.wait(1.30)  # Exact Cuepoint 1 = 8.40s
 
-        # --- STOP 2 (9.4s -> 15.0s): Dynamic Resonance & Peak Comparison ---
+        # --- STOP 2 (8.4s -> 14.0s): Quasi-Static Asymptote & Smooth Convergence ---
         self.play(
-            *dim_animations(VGroup(tan_rect, tan_hs, tan_tri), factor=0.30),
             *dim_animations(imp_poly, factor=0.55),
             *dim_animations(VGroup(lbl_imp, imp_arrow), factor=0.70),
-            FadeTransform(eq_imp, eq_dyn),
+            FadeTransform(eq_imp, eq_stat),
+            run_time=1.10,
+        )
+        self.play(
+            FadeIn(stat_poly),
+            Create(div_stat),
+            FadeIn(lbl_stat),
+            Create(stat_asym),
+            lbl_1.animate.set_color(GREEN),
+            run_time=1.50,
+        )
+        self.play(
+            ShowPassingFlash(stat_asym.copy().set_color(WHITE), time_width=0.45),
+            run_time=1.10,
+        )
+        self.wait(1.90)  # Exact Cuepoint 2 = 14.00s
+
+        # --- STOP 3 (14.0s -> 19.6s): Dynamic Resonance & Peak Comparison ---
+        self.play(
+            *dim_animations(stat_poly, factor=0.55),
+            *dim_animations(lbl_stat, factor=0.70),
+            *dim_animations(stat_asym, factor=0.45),
+            lbl_1.animate.set_color(SLATE),
+            FadeTransform(eq_stat, eq_dyn),
             run_time=1.10,
         )
         self.play(
             FadeIn(dyn_poly),
-            Create(div_stat),
             FadeIn(lbl_dyn),
             run_time=1.10,
         )
@@ -429,42 +426,20 @@ class AsymptoticLimitsScene(Scene):
             Flash(pt_hs, color=CORAL, line_length=0.20, num_lines=8, flash_radius=0.32),
             run_time=0.70,
         )
-        self.wait(1.50)  # Exact Cuepoint 2 = 15.00s
+        self.wait(1.50)  # Exact Cuepoint 3 = 19.60s
 
-        # --- STOP 3 (15.0s -> 20.6s): Quasi-Static Asymptote & Smooth Convergence ---
+        # --- STOP 4 (19.6s -> 24.8s): Part 3 Hand-Off (Isolating Half-Sine SRS) ---
         self.play(
-            *dim_animations(dyn_poly, factor=0.55),
-            *dim_animations(lbl_dyn, factor=0.70),
-            FadeTransform(eq_dyn, eq_stat),
-            run_time=1.10,
-        )
-        self.play(
-            FadeIn(stat_poly),
-            FadeIn(lbl_stat),
-            Create(stat_asym),
-            lbl_1.animate.set_color(GREEN),
-            run_time=1.50,
-        )
-        self.play(
-            ShowPassingFlash(stat_asym.copy().set_color(WHITE), time_width=0.45),
-            run_time=1.10,
-        )
-        self.wait(1.90)  # Exact Cuepoint 3 = 20.60s
-
-        # --- STOP 4 (20.6s -> 25.8s): Part 3 Hand-Off (Isolating Half-Sine SRS) ---
-        self.play(
-            FadeTransform(eq_stat, eq_handoff),
+            FadeTransform(eq_dyn, eq_handoff),
             *dim_animations(
                 VGroup(
                     curve_rect, key_rect, curve_tri, key_tri,
                     pk_rect_grp, pk_tri_grp,
-                    tan_rect, tan_hs, tan_tri,
                     imp_poly, dyn_poly, stat_poly, stat_asym,
                     lbl_imp, imp_arrow, lbl_dyn, lbl_stat,
                 ),
                 factor=0.35,
             ),
-            lbl_1.animate.set_color(SLATE),
             curve_hs.animate.set_stroke(width=4.8),
             run_time=1.60,
         )
@@ -472,4 +447,4 @@ class AsymptoticLimitsScene(Scene):
             ShowPassingFlash(curve_hs.copy().set_color(WHITE), time_width=0.35),
             run_time=1.10,
         )
-        self.wait(2.50)  # Exact Cuepoint 4 = 25.80s
+        self.wait(2.50)  # Exact Cuepoint 4 = 24.80s

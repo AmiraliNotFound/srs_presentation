@@ -45,6 +45,11 @@ LINK_MIT_OCW = {
     "url": "https://ocw.mit.edu/courses/2-003sc-engineering-dynamics-fall-2011/",
     "kind": "external",
 }
+LINK_CHEATSHEET_PDF = {
+    "label": "SRS Theory Cheat Sheet PDF",
+    "url": "/assets/docs/SRS_Theory_Cheatsheet.pdf",
+    "kind": "pdf",
+}
 LINK_CASE1_PDF = {
     "label": "Case 1 Solution PDF",
     "url": "/assets/docs/Case_Study_1_Helicopter_Drop_Box.pdf",
@@ -81,7 +86,7 @@ SLIDE_CONTENT: dict[str, dict[str, Any]] = {
             "No steady state — survival depends on first-cycle peak stress.",
         ],
         "deepDive": "Mechanical Vibrations (Semester 5), University of Tehran. Sources: Dr. H. Yousefi (Sessions 18–19) and S. S. Rao (6th Ed., Ch. 4 & 9).",
-        "links": [explorer_link("half_sine", 0.80), LINK_CASE1_PDF, LINK_CASE2_PDF, LINK_CASE3_PDF, LINK_WIKI_SRS],
+        "links": [explorer_link("half_sine", 0.80), LINK_CHEATSHEET_PDF, LINK_CASE1_PDF, LINK_CASE2_PDF, LINK_CASE3_PDF, LINK_WIKI_SRS],
     },
     "SLIDE-02": {
         "headline": "Lecture Architecture",
@@ -278,13 +283,13 @@ SLIDE_CONTENT: dict[str, dict[str, Any]] = {
     "SLIDE-14": {
         "headline": "Asymptotic Limits",
         "equations": [
-            r"\text{Impulsive } (t_0 \ll \tau_n): \quad \text{DLF} \propto \mathcal{I} = \int_0^{t_0} F(t)\,dt",
+            r"\text{Impulsive } (t_0 \ll \tau_n): \quad \text{DLF} < 1",
             r"\text{Quasi-Static } (t_0 \gg \tau_n): \quad \text{DLF} \to 1.0"
         ],
         "takeaways": [
-            "Impulsive ($t_0 \\ll \\tau_n$): governed by net impulse $\\mathcal{I} = \\int F\\,dt$ (slopes $2\\pi, 4, \\pi$).",
-            "Resonance peaks: $2.00$ (Rect), $1.77$ (Half-Sine), $1.52$ (Sym. Triangle).",
+            "Impulsive ($t_0 \\ll \\tau_n$): short shock duration attenuates response ($\\text{DLF} < 1$).",
             "Quasi-static ($t_0 \\gg \\tau_n$): smooth pulses approach $1.0$; step stays $2.0$.",
+            "Resonance peaks: $2.00$ (Rect), $1.77$ (Half-Sine), $1.52$ (Sym. Triangle).",
         ],
         "deepDive": "Isolating the Half-Sine Maximax curve provides the exact DLF lookup needed for Part III.",
         "links": [explorer_link("triangle", 0.85, "Compare 3 Pulses"), LINK_NASA_7003A],
@@ -394,17 +399,17 @@ SLIDE_CONTENT: dict[str, dict[str, Any]] = {
         "links": [LINK_CASE3_PDF],
     },
     "SLIDE-21": {
-        "headline": "Master Synthesis",
+        "headline": "Thank You — SRS Archive & Cheat Sheet",
+        "isClosing": True,
         "equations": [
-            r"\text{Bracket: } d = 0.60\text{ in } (25.7\text{ ksi} \le 26\text{ ksi})",
-            r"\text{Crane: } k < 365\text{ kN/m} \qquad|\qquad \text{Tower: } \text{FS} = 1.44"
+            r"m\ddot{x} + c\dot{x} + kx = F(t) \;\longrightarrow\; \mathbf{SRS}_{\max}\!\left(\frac{t_0}{\tau_n}\right)"
         ],
         "takeaways": [
             "Drop Bracket: $d = 0.60\\text{ in}$ certified at $25.7\\text{ ksi} \\le 26\\text{ ksi}$.",
             "EOT Crane: $k < 365\\text{ kN/m}$ guarantees $S_a < 1.0g$ (no derailment).",
             "Water Tower: $\\text{DLF} = 1.76$, $\\sigma_{\\max} = 8.31\\text{ MPa}$ ($\\text{FS} = 1.44$).",
         ],
-        "deepDive": "Thank you for attending! Explore the interactive SRS curve simulator or download the worked case study PDFs below.",
-        "links": [explorer_link("half_sine", 0.80), LINK_CASE1_PDF, LINK_CASE2_PDF, LINK_CASE3_PDF],
+        "deepDive": "Thank you for attending! Download the 2-page SRS Theory Cheat Sheet, explore the interactive SRS curve simulator, or review the three worked case studies.",
+        "links": [LINK_CHEATSHEET_PDF, explorer_link("half_sine", 0.80), LINK_CASE1_PDF, LINK_CASE2_PDF, LINK_CASE3_PDF],
     },
 }
