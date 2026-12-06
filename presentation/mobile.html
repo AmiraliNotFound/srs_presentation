@@ -13,7 +13,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
 
-  <link rel="stylesheet" href="./css/mobile.css">
+  <link rel="stylesheet" href="./css/mobile.css?v=20261206b">
 </head>
 <body>
   <!-- ====================================================================== -->
@@ -107,6 +107,27 @@
     </header>
 
     <main id="companion-main" class="companion-main">
+      <!-- Live Video Link (Shown ONLY while presenter plays an interlude video) -->
+      <section id="live-video-banner" class="live-video-banner hidden" aria-live="polite" aria-label="Live Video on Stage">
+        <div class="live-video-top">
+          <span class="live-video-badge">
+            <span class="live-video-dot" aria-hidden="true"></span>
+            <span id="live-video-status">PLAYING ON SCREEN</span>
+          </span>
+          <span class="live-video-tag">YOUTUBE</span>
+        </div>
+        <div id="live-video-title" class="live-video-title">Video Demonstration</div>
+        <p id="live-video-sub" class="live-video-sub"></p>
+        <a id="live-video-link"
+           class="live-video-cta"
+           href="#"
+           target="_blank"
+           rel="noopener noreferrer">
+          <span>Watch on YouTube</span>
+          <span aria-hidden="true">&nearr;</span>
+        </a>
+      </section>
+
       <div class="meta-line">
         <span id="speaker-name" class="speaker-name p1">A. Navidi</span>
         <span id="slide-tag" class="slide-tag">SLIDE-01</span>
@@ -137,6 +158,121 @@
       <nav id="links-block" class="links-block hidden" aria-label="References &amp; Tools">
         <div id="links-list" class="links-list"></div>
       </nav>
+
+      <!-- ================================================================== -->
+      <!-- AESTHETIC CLOSING ARCHIVE & CHEAT SHEET HUB (SLIDE-21)             -->
+      <!-- ================================================================== -->
+      <section id="closing-stage" class="closing-stage hidden" aria-label="Closing Archive &amp; Cheat Sheet">
+        <div class="closing-crest">
+          <div class="closing-logos">
+            <img src="assets/images/logo_eng_blue.png" alt="Faculty of Engineering" class="closing-logo">
+            <img src="assets/images/logo_ut_blue.png" alt="University of Tehran" class="closing-logo">
+          </div>
+          <div class="closing-inst">
+            <span class="closing-univ">University of Tehran · Mechanical Vibrations</span>
+            <span class="closing-prof">Instructor: Prof. Yousofi Koma</span>
+          </div>
+        </div>
+
+        <div class="closing-hero-head">
+          <span class="closing-kicker">LECTURE COMPLETE · 26 / 26</span>
+          <h1 class="closing-title">Thank You</h1>
+          <div class="closing-accent-rule" aria-hidden="true"></div>
+          <p class="closing-subtitle">
+            Shock Response Spectrum — Complete Study Kit &amp; Reference Archive
+          </p>
+          <div class="closing-authors">
+            <span class="author-chip p1">A. Navidi</span>
+            <span class="author-sep">&middot;</span>
+            <span class="author-chip p2">S. Asadi</span>
+            <span class="author-sep">&middot;</span>
+            <span class="author-chip p3">S. Sharifi</span>
+          </div>
+        </div>
+
+        <!-- Featured Hero Download Card: SRS Theory Cheat Sheet -->
+        <a class="closing-hero-card closing-track-link"
+           href="/assets/docs/SRS_Theory_Cheatsheet.pdf"
+           data-label="SRS Theory Cheat Sheet PDF"
+           target="_blank"
+           rel="noopener">
+          <div class="hero-card-top">
+            <span class="hero-badge">CHEAT SHEET &middot; 2-PAGE PDF</span>
+            <span class="hero-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="12" y1="18" x2="12" y2="12"/>
+                <polyline points="9 15 12 18 15 15"/>
+              </svg>
+            </span>
+          </div>
+          <div class="hero-card-title">SRS Theory Cheat Sheet</div>
+          <p class="hero-card-desc">
+            Slides 03A&ndash;14 &middot; Governing EOMs, Laplace &amp; Duhamel, Dual-Era Partition, Canonical SRS Curves, Asymptotics &amp; Traps
+          </p>
+          <div class="hero-card-cta">
+            <span>Open / Download Print-Ready PDF</span>
+            <span class="cta-arrow">&nearr;</span>
+          </div>
+        </a>
+
+        <!-- Interactive Lab & Worked Case Studies -->
+        <div class="closing-section-label">INTERACTIVE TOOL &amp; WORKED CASE STUDIES</div>
+        <div class="closing-resource-list">
+          <a class="closing-resource-row interactive closing-track-link"
+             href="/explorer?pulse=half_sine&amp;ratio=0.80"
+             data-label="SRS Explorer"
+             target="_blank"
+             rel="noopener">
+            <div class="res-main">
+              <span class="res-title">Interactive SRS Curve Simulator</span>
+              <span class="res-meta">Live 3-pulse DLF &amp; time-history sweep</span>
+            </div>
+            <span class="res-tag">LAB &nearr;</span>
+          </a>
+
+          <a class="closing-resource-row pdf closing-track-link"
+             href="/assets/docs/Case_Study_1_Helicopter_Drop_Box.pdf"
+             data-label="Case 1 Solution PDF"
+             target="_blank"
+             rel="noopener">
+            <div class="res-main">
+              <span class="res-title">Case 1 &middot; Helicopter Drop-Box</span>
+              <span class="res-meta">$d = 0.60\text{ in} \;\cdot\; \sigma_{\max} = 25.7\text{ ksi} \le 26\text{ ksi}$</span>
+            </div>
+            <span class="res-tag">PDF &nearr;</span>
+          </a>
+
+          <a class="closing-resource-row pdf closing-track-link"
+             href="/assets/docs/Case_Study_2_Overhead_Crane_Derailment.pdf"
+             data-label="Case 2 Solution PDF"
+             target="_blank"
+             rel="noopener">
+            <div class="res-main">
+              <span class="res-title">Case 2 &middot; EOT Crane Derailment</span>
+              <span class="res-meta">$k &lt; 365\text{ kN/m} \;\cdot\; S_a &lt; 1.0g$</span>
+            </div>
+            <span class="res-tag">PDF &nearr;</span>
+          </a>
+
+          <a class="closing-resource-row pdf closing-track-link"
+             href="/assets/docs/Case_Study_3_Municipal_Water_Tower_Blast.pdf"
+             data-label="Case 3 Solution PDF"
+             target="_blank"
+             rel="noopener">
+            <div class="res-main">
+              <span class="res-title">Case 3 &middot; Water Tower Wind Blast</span>
+              <span class="res-meta">$\text{DLF} = 1.76 \;\cdot\; \text{FS} = 1.44\text{ Safe}$</span>
+            </div>
+            <span class="res-tag">PDF &nearr;</span>
+          </a>
+        </div>
+
+        <div class="closing-eq-strip">
+          $$m\ddot{x} + c\dot{x} + kx = F(t) \;\longrightarrow\; \mathbf{SRS}_{\max}\!\left(\frac{t_0}{\tau_n}\right)$$
+        </div>
+      </section>
 
       <!-- Flat Hairline Interactive Quiz -->
       <section id="quiz-block" class="quiz-block hidden" aria-label="Live Audience Question">
@@ -173,6 +309,6 @@
     </div>
   </div>
 
-  <script src="./js/mobile.js"></script>
+  <script src="./js/mobile.js?v=20261206b"></script>
 </body>
 </html>

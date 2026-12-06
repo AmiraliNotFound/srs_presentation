@@ -145,6 +145,48 @@ body {
 .kpi-value.amber { color: var(--amber); }
 .kpi-value.white { color: var(--text); }
 
+/* Remote Presentation Timer Control */
+.timer-panel {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.timer-panel-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.timer-readout-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.timer-readout {
+  font-family: var(--font-mono);
+  font-size: 1.55rem;
+  font-weight: 500;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-readout.warn { color: var(--amber); }
+.timer-readout.overtime { color: var(--red); }
+.timer-readout.paused { color: var(--amber); opacity: 0.8; }
+
+.timer-panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 /* Sections */
 .section-block {
   display: flex;
@@ -217,6 +259,7 @@ body {
 
 .tag.green { color: var(--green); }
 .tag.amber { color: var(--amber); }
+.tag.red { color: var(--red); }
 
 .quiz-q {
   font-size: 0.98rem;

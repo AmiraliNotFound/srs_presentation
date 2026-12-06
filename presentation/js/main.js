@@ -14,6 +14,33 @@
  *  - Mathematical KaTeX Auto-Rendering
  */
 
+const INTERLUDE_VIDEOS = [
+  {
+    id: 'VID-01',
+    afterSlideId: 'SLIDE-03C', // After slide 5/26
+    speaker: 'person1',
+    title: 'Static vs. Dynamic Load',
+    src: 'assets/additional/clip_01_static_vs_dynamic.mp4',
+    mutedByDefault: true,
+  },
+  {
+    id: 'VID-02',
+    afterSlideId: 'SLIDE-11', // After slide 14/26
+    speaker: 'person2',
+    title: 'Zero Residual Vibration',
+    src: 'assets/additional/clip_02_zero_residual.mp4',
+    mutedByDefault: false,
+  },
+  {
+    id: 'VID-03',
+    afterSlideId: 'SLIDE-13', // After slide 16/26
+    speaker: 'person2',
+    title: 'SRS Construction',
+    src: 'assets/additional/clip_03_srs_construction.mp4',
+    mutedByDefault: true,
+  },
+];
+
 class PresentationController {
   constructor() {
     // Stage & Slide DOM Elements
@@ -22,6 +49,32 @@ class PresentationController {
     this.totalSlides = this.slides.length;
     this.currentSlideIndex = 0;
     this.currentFragmentIndex = -1;
+
+    // Interlude Video Player Elements
+    this.interludeStage = document.getElementById('interlude-stage');
+    this.interludeVideo = document.getElementById('interlude-video');
+    this.interludeControls = document.getElementById('interlude-controls');
+    this.vidBtnPrev = document.getElementById('vid-btn-prev');
+    this.vidBtnPlay = document.getElementById('vid-btn-play');
+    this.vidIconPlay = document.getElementById('vid-icon-play');
+    this.vidIconPause = document.getElementById('vid-icon-pause');
+    this.vidProgress = document.getElementById('vid-progress');
+    this.vidProgressFill = document.getElementById('vid-progress-fill');
+    this.vidTime = document.getElementById('vid-time');
+    this.vidBtnMute = document.getElementById('vid-btn-mute');
+    this.vidIconVolOn = document.getElementById('vid-icon-vol-on');
+    this.vidIconVolOff = document.getElementById('vid-icon-vol-off');
+    this.vidBtnNext = document.getElementById('vid-btn-next');
+    this.interludeBadge = document.getElementById('interlude-badge');
+
+    this.activeInterlude = null;
+    this.interludesBySlideIndex = new Map();
+    INTERLUDE_VIDEOS.forEach((v) => {
+      const idx = this.slides.findIndex((s) => s.dataset.slideId === v.afterSlideId);
+      if (idx >= 0) {
+        this.interludesBySlideIndex.set(idx, { ...v, afterSlideIndex: idx });
+      }
+    });
 
     // Rehearsal Presenter HUD Elements
     this.hud = document.getElementById('presenter-hud');
@@ -69,6 +122,7 @@ class PresentationController {
     }
 
     this.initVideos();
+    this.initInterludePlayer();
     this.bindEvents();
     this.initCursorHiding();
     this.initKaTeX();
@@ -134,7 +188,8 @@ class PresentationController {
 
     // Mouse click to advance
     document.addEventListener('click', (e) => {
-      if (e.target.closest('button, a, input, textarea, select')) return;
+      if (this.activeInterlude) return;
+      if (e.target.closest('button, a, input, textarea, select, #interlude-stage')) return;
       this.next();
     });
 
@@ -239,10 +294,180 @@ class PresentationController {
   }
 
   /**
+   * Minimal pure-black video interlude controls (presenter-only clips).
+   */
+  initInterludePlayer() {
+    const video = this.interludeVideo;
+    if (!this.interludeStage || !video) return;
+
+    const fmtTime = (sec) => {
+      if (!Number.isFinite(sec) || sec < 0) return '0:00';
+      const total = Math.floor(sec);
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    };
+
+    const syncControlsUI = () => {
+      const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+      const cur = Number.isFinite(video.currentTime) ? video.currentTime : 0;
+      const pct = dur > 0 ? Math.min(100, Math.max(0, (cur / dur) * 100)) : 0;
+
+      if (this.vidProgressFill) this.vidProgressFill.style.width = `${pct.toFixed(2)}%`;
+      if (this.vidProgress) this.vidProgress.setAttribute('aria-valuenow', String(Math.round(pct)));
+      if (this.vidTime) this.vidTime.textContent = `${fmtTime(cur)} / ${fmtTime(dur)}`;
+
+      const isPlaying = !video.paused && !video.ended;
+      this.interludeStage.classList.toggle('is-playing', isPlaying);
+      if (this.vidIconPlay && this.vidIconPause) {
+        this.vidIconPlay.classList.toggle('is-hidden', isPlaying);
+        this.vidIconPause.classList.toggle('is-hidden', !isPlaying);
+      }
+
+      const isMuted = Boolean(video.muted || video.volume === 0);
+      if (this.vidIconVolOn && this.vidIconVolOff) {
+        this.vidIconVolOn.classList.toggle('is-hidden', isMuted);
+        this.vidIconVolOff.classList.toggle('is-hidden', !isMuted);
+      }
+      if (this.vidBtnMute && !isMuted) {
+        this.vidBtnMute.classList.remove('is-muted-alert');
+      }
+    };
+
+    this._syncInterludeUI = syncControlsUI;
+
+    video.addEventListener('loadedmetadata', syncControlsUI);
+    video.addEventListener('timeupdate', syncControlsUI);
+    video.addEventListener('volumechange', syncControlsUI);
+    video.addEventListener('play', () => {
+      syncControlsUI();
+      if (this.activeInterlude) this.sendVideoState();
+    });
+    video.addEventListener('pause', () => {
+      syncControlsUI();
+      if (this.activeInterlude) this.sendVideoState();
+    });
+    video.addEventListener('ended', () => {
+      syncControlsUI();
+      if (this.activeInterlude) this.sendVideoState();
+    });
+
+    this.interludeStage.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (e.target.closest('#interlude-controls')) return;
+      this.toggleInterludePlay();
+    });
+
+    if (this.vidBtnPlay) {
+      this.vidBtnPlay.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.toggleInterludePlay();
+      });
+    }
+    if (this.vidBtnMute) {
+      this.vidBtnMute.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.toggleInterludeMute();
+      });
+    }
+    if (this.vidBtnPrev) {
+      this.vidBtnPrev.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.prev();
+      });
+    }
+    if (this.vidBtnNext) {
+      this.vidBtnNext.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.next();
+      });
+    }
+
+    if (this.vidProgress) {
+      let dragging = false;
+      const seekAtClientX = (clientX) => {
+        const rect = this.vidProgress.getBoundingClientRect();
+        if (!rect.width || !Number.isFinite(video.duration) || video.duration <= 0) return;
+        const frac = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+        video.currentTime = frac * video.duration;
+        syncControlsUI();
+      };
+      this.vidProgress.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        dragging = true;
+        try { this.vidProgress.setPointerCapture(e.pointerId); } catch {}
+        seekAtClientX(e.clientX);
+      });
+      this.vidProgress.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        e.stopPropagation();
+        seekAtClientX(e.clientX);
+      });
+      this.vidProgress.addEventListener('pointerup', (e) => {
+        if (!dragging) return;
+        e.stopPropagation();
+        dragging = false;
+        try { this.vidProgress.releasePointerCapture(e.pointerId); } catch {}
+      });
+    }
+  }
+
+  toggleInterludePlay() {
+    const video = this.interludeVideo;
+    if (!this.activeInterlude || !video) return;
+    if (video.paused || video.ended) {
+      if (video.ended) video.currentTime = 0;
+      const p = video.play();
+      if (p !== undefined) {
+        p.catch(() => {
+          video.muted = true;
+          if (this.vidBtnMute) this.vidBtnMute.classList.add('is-muted-alert');
+          video.play().catch(() => {});
+        });
+      }
+    } else {
+      video.pause();
+    }
+  }
+
+  toggleInterludeMute() {
+    const video = this.interludeVideo;
+    if (!video) return;
+    video.muted = !video.muted;
+    if (this.vidBtnMute) this.vidBtnMute.classList.remove('is-muted-alert');
+    if (this._syncInterludeUI) this._syncInterludeUI();
+  }
+
+  restartInterlude() {
+    const video = this.interludeVideo;
+    if (!this.activeInterlude || !video) return;
+    video.currentTime = 0;
+    video.play().catch(() => {});
+  }
+
+  /**
    * Handles keyboard navigation events.
    */
   handleKeyDown(e) {
     if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+
+    if (this.activeInterlude) {
+      if (e.code === 'KeyK' || e.code === 'KeyP' || e.code === 'Enter') {
+        e.preventDefault();
+        this.toggleInterludePlay();
+        return;
+      }
+      if (e.code === 'KeyM') {
+        e.preventDefault();
+        this.toggleInterludeMute();
+        return;
+      }
+      if (e.code === 'KeyR') {
+        e.preventDefault();
+        this.restartInterlude();
+        return;
+      }
+    }
 
     switch (e.code) {
       case 'ArrowRight':
@@ -292,9 +517,18 @@ class PresentationController {
   }
 
   /**
-   * Advances forward: either reveals next fragment/step, or advances to next slide.
+   * Advances forward: reveals next fragment/step, enters interlude video, or advances slide.
    */
   next() {
+    if (this.activeInterlude) {
+      const nextIdx = this.activeInterlude.afterSlideIndex + 1;
+      this.exitInterlude({ silent: true });
+      if (nextIdx < this.totalSlides) {
+        this.goToSlide(nextIdx, false);
+      }
+      return;
+    }
+
     const currentSlide = this.slides[this.currentSlideIndex];
     const steps = Array.from(currentSlide.querySelectorAll('.fragment, .step'));
 
@@ -302,16 +536,26 @@ class PresentationController {
       this.currentFragmentIndex++;
       this.revealFragment(steps, this.currentFragmentIndex);
     } else {
-      if (this.currentSlideIndex < this.totalSlides - 1) {
+      const interlude = this.interludesBySlideIndex.get(this.currentSlideIndex);
+      if (interlude) {
+        this.enterInterlude(interlude);
+      } else if (this.currentSlideIndex < this.totalSlides - 1) {
         this.goToSlide(this.currentSlideIndex + 1);
       }
     }
   }
 
   /**
-   * Reverses backward: either hides previous fragment/step, or jumps to previous slide.
+   * Reverses backward: hides previous fragment/step, enters previous interlude, or jumps to previous slide.
    */
   prev() {
+    if (this.activeInterlude) {
+      const backIdx = this.activeInterlude.afterSlideIndex;
+      this.exitInterlude({ silent: true });
+      this.goToSlide(backIdx, true);
+      return;
+    }
+
     const currentSlide = this.slides[this.currentSlideIndex];
     const steps = Array.from(currentSlide.querySelectorAll('.fragment, .step'));
 
@@ -320,7 +564,12 @@ class PresentationController {
       this.currentFragmentIndex--;
     } else {
       if (this.currentSlideIndex > 0) {
-        this.goToSlide(this.currentSlideIndex - 1, true);
+        const prevInterlude = this.interludesBySlideIndex.get(this.currentSlideIndex - 1);
+        if (prevInterlude) {
+          this.enterInterlude(prevInterlude);
+        } else {
+          this.goToSlide(this.currentSlideIndex - 1, true);
+        }
       }
     }
   }
@@ -473,10 +722,104 @@ class PresentationController {
   }
 
   /**
+   * Enters a presenter-only video interlude right after its anchor slide.
+   */
+  enterInterlude(interlude) {
+    if (!interlude || !this.interludeStage || !this.interludeVideo) return;
+
+    const anchorIdx = interlude.afterSlideIndex;
+    const anchorSlide = this.slides[anchorIdx];
+    if (!anchorSlide) return;
+
+    // Pause outgoing slides and keep anchor slide synced cleanly underneath
+    this.slides.forEach((s, idx) => {
+      if (idx !== anchorIdx) s.classList.remove('active');
+      this.handleVideoExit(s);
+    });
+    this.manageVideoDecoders(anchorIdx);
+
+    this.currentSlideIndex = anchorIdx;
+    anchorSlide.classList.add('active');
+    const steps = Array.from(anchorSlide.querySelectorAll('.fragment, .step'));
+    steps.forEach((f) => f.classList.add('visible'));
+    this.currentFragmentIndex = steps.length - 1;
+
+    this.activeInterlude = interlude;
+    this.isTimerPaused = true;
+
+    this.updateHUD(anchorSlide);
+    if (this.interludeBadge) this.interludeBadge.classList.remove('is-hidden');
+    if (this.hudScene) this.hudScene.textContent = `Video: ${interlude.title}`;
+
+    const video = this.interludeVideo;
+    video.pause();
+    video.muted = Boolean(interlude.mutedByDefault);
+    video.src = interlude.src;
+    video.currentTime = 0;
+    video.load();
+
+    if (this.stage) this.stage.classList.add('interlude-active');
+    document.body.classList.add('interlude-open');
+    this.interludeStage.classList.add('is-visible');
+    this.interludeStage.setAttribute('aria-hidden', 'false');
+    if (this._syncInterludeUI) this._syncInterludeUI();
+
+    const playPromise = video.play();
+    if (playPromise !== undefined) {
+      playPromise.catch((err) => {
+        console.warn('[SRS Engine] Interlude autoplay fallback:', err);
+        video.muted = true;
+        if (!interlude.mutedByDefault && this.vidBtnMute) {
+          this.vidBtnMute.classList.add('is-muted-alert');
+        }
+        video.play().catch(() => {});
+      });
+    }
+
+    this.dispatchSlideChangeEvent(anchorSlide, steps.length);
+  }
+
+  /**
+   * Closes any active interlude video and immediately frees its hardware decoder.
+   */
+  exitInterlude({ silent = false } = {}) {
+    if (!this.activeInterlude) return;
+    const anchorSlide = this.slides[this.currentSlideIndex];
+    this.activeInterlude = null;
+    this.isTimerPaused = false;
+
+    if (this.stage) this.stage.classList.remove('interlude-active');
+    document.body.classList.remove('interlude-open');
+    if (this.interludeStage) {
+      this.interludeStage.classList.remove('is-visible', 'is-playing');
+      this.interludeStage.setAttribute('aria-hidden', 'true');
+    }
+    if (this.interludeBadge) this.interludeBadge.classList.add('is-hidden');
+    if (this.vidBtnMute) this.vidBtnMute.classList.remove('is-muted-alert');
+
+    if (this.interludeVideo) {
+      this.interludeVideo.pause();
+      if (this.interludeVideo.getAttribute('src')) {
+        this.interludeVideo.removeAttribute('src');
+        this.interludeVideo.load();
+      }
+    }
+    if (this.vidProgressFill) this.vidProgressFill.style.width = '0%';
+    if (this.vidTime) this.vidTime.textContent = '0:00 / 0:00';
+
+    if (!silent && anchorSlide) {
+      const steps = anchorSlide.querySelectorAll('.fragment, .step');
+      this.dispatchSlideChangeEvent(anchorSlide, steps.length);
+    }
+  }
+
+  /**
    * Transitions to target slide index.
    */
   goToSlide(targetIndex, showAllFragments = false) {
     if (targetIndex < 0 || targetIndex >= this.totalSlides) return;
+
+    this.exitInterlude({ silent: true });
 
     // Dynamically manage hardware decoder pool (never exceeds 4 active decoders)
     this.manageVideoDecoders(targetIndex);
@@ -875,6 +1218,8 @@ class PresentationController {
       manimScene: slide.dataset.manimScene || '',
       fragmentIndex: this.currentFragmentIndex,
       totalFragments: totalFragments,
+      activeVideoId: this.activeInterlude ? this.activeInterlude.id : null,
+      videoPlaying: Boolean(this.activeInterlude && this.interludeVideo && !this.interludeVideo.paused && !this.interludeVideo.ended),
       timestamp: new Date().toISOString()
     };
 
@@ -891,6 +1236,21 @@ class PresentationController {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       }).catch(() => {});
+    }
+  }
+
+  sendVideoState() {
+    if (!this.activeInterlude) return;
+    const activeVideoId = this.activeInterlude.id;
+    const videoPlaying = Boolean(this.interludeVideo && !this.interludeVideo.paused && !this.interludeVideo.ended);
+    if (window.SRS_SOCKET && window.SRS_SOCKET.readyState === WebSocket.OPEN) {
+      window.SRS_SOCKET.send(JSON.stringify({ type: 'VIDEO_STATE', activeVideoId, videoPlaying }));
+    } else if (this.companionKey && this.companionHttpBase) {
+      const slide = this.slides[this.currentSlideIndex];
+      if (slide) {
+        const steps = slide.querySelectorAll('.fragment, .step');
+        this.dispatchSlideChangeEvent(slide, steps.length);
+      }
     }
   }
 
@@ -968,6 +1328,9 @@ class PresentationController {
               else if (cmd === 'goto' && typeof msg.slideIndex === 'number') this.goToSlide(msg.slideIndex);
               else if (cmd === 'hud') this.togglePresenterHud();
               else if (cmd === 'fullscreen') this.toggleFullscreen();
+              else if (cmd === 'video_toggle') this.toggleInterludePlay();
+              else if (cmd === 'video_mute') this.toggleInterludeMute();
+              else if (cmd === 'video_restart') this.restartInterlude();
             }
           } catch {}
         });

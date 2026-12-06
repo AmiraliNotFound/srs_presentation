@@ -6,9 +6,10 @@
 *.mkv
 *.gif
 
-# Track production slide videos, but ignore raw rendering caches
+# Track production slide videos and web-ready additional clips, ignore raw rendering caches
 !presentation/assets/videos/*.mp4
 !presentation/assets/videos/.gitkeep
+!presentation/assets/additional/clip_*.mp4
 
 # PDF documents (ignore heavy textbook PDFs, keep course sample problems tracked)
 *.pdf

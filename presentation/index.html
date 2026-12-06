@@ -639,6 +639,33 @@
           <div class="step" data-step="4" data-cuepoint="18.2" data-hide-footer="true" data-step-name="Closing: Thank You for Your Attention"></div>
         </div>
       </section>
+
+      <!-- Minimal Pure-#000000 Interlude Video Stage (Presenter-Only Clips) -->
+      <section id="interlude-stage" class="interlude-stage" aria-hidden="true">
+        <video id="interlude-video" class="interlude-video" preload="metadata" playsinline></video>
+        <div id="interlude-controls" class="interlude-controls">
+          <button id="vid-btn-prev" class="vid-icon-btn" type="button" title="Back to Slide (Left Arrow)" aria-label="Previous slide">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button id="vid-btn-play" class="vid-icon-btn vid-play-btn" type="button" title="Play / Pause (K)" aria-label="Play or pause">
+            <svg id="vid-icon-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <svg id="vid-icon-pause" class="is-hidden" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          </button>
+          <div id="vid-progress" class="vid-progress" role="slider" aria-label="Seek video" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+            <div class="vid-progress-track">
+              <div id="vid-progress-fill" class="vid-progress-fill"></div>
+            </div>
+          </div>
+          <span id="vid-time" class="vid-time">0:00 / 0:00</span>
+          <button id="vid-btn-mute" class="vid-icon-btn" type="button" title="Mute / Unmute (M)" aria-label="Mute or unmute">
+            <svg id="vid-icon-vol-on" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            <svg id="vid-icon-vol-off" class="is-hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          </button>
+          <button id="vid-btn-next" class="vid-icon-btn" type="button" title="Continue to Next Slide (Right Arrow / Space)" aria-label="Continue to next slide">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </section>
     </div>
 
     <!-- Minimal University & Faculty Logos (Slides 02–26 Bottom-Left) -->
@@ -649,7 +676,7 @@
 
     <!-- Minimal Presenter & Slide Counter Indicator (65" TV Minimalist HUD) -->
     <div id="deck-status" class="deck-status-minimal">
-      <span id="speaker-badge">A. Navidi</span> &nbsp;•&nbsp; <span id="slide-counter"><input id="slide-num-input" type="text" inputmode="numeric" maxlength="2" value="01" aria-label="Slide number (type and press Enter to jump)"> / <span id="slide-total">26</span></span>
+      <span id="speaker-badge">A. Navidi</span> &nbsp;•&nbsp; <span id="slide-counter"><input id="slide-num-input" type="text" inputmode="numeric" maxlength="2" value="01" aria-label="Slide number (type and press Enter to jump)"> / <span id="slide-total">26</span></span><span id="interlude-badge" class="interlude-badge is-hidden">&nbsp;·&nbsp;Video</span>
     </div>
   </main>
 

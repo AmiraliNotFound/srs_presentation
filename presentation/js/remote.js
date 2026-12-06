@@ -9,15 +9,22 @@ class PresenterRemote {
   constructor() {
     this.slides = [];
     this.quizzes = {};
+    this.interludes = [];
+    this.activeVideo = null;
     this.state = { slideIndex: 0, fragmentIndex: -1, totalFragments: 0 };
     this.presenterConnected = false;
     this.presenterRemoteReady = false;
 
     this.socket = null;
     this.pingTimer = null;
+    this.pollTimer = null;
     this.timerInterval = null;
-    this.secondsRemaining = 60;
-    this.lastSlideKey = null;
+    this.timerSync = {
+      durationSeconds: 900,
+      remainingAtSync: 900,
+      syncedAtMs: Date.now(),
+      running: true,
+    };
 
     // Volume shortcut direction: true => Vol+ = Next, Vol- = Prev
     this.volUpIsNext = this.loadVolPref();
@@ -28,7 +35,7 @@ class PresenterRemote {
     this.els = {
       deckDot: document.getElementById('deck-dot'),
       deckStatus: document.getElementById('deck-status-text'),
-      slideTimer: document.getElementById('slide-timer'),
+      timer: document.getElementById('presentation-timer'),
       counter: document.getElementById('slide-counter'),
       btnJump: document.getElementById('btn-jump'),
 
@@ -50,6 +57,8 @@ class PresenterRemote {
       volDirLabel: document.getElementById('vol-dir-label'),
       btnHud: document.getElementById('btn-hud'),
       btnFs: document.getElementById('btn-fs'),
+      btnVidPlay: document.getElementById('btn-vid-play'),
+      btnVidMute: document.getElementById('btn-vid-mute'),
       btnQuiz: document.getElementById('btn-quiz'),
 
       drawer: document.getElementById('jump-drawer'),
@@ -83,6 +92,11 @@ class PresenterRemote {
     this.connectSocket();
     this.requestWakeLock();
     this.startTimerLoop();
+    this.pollTimer = setInterval(() => {
+      if (!this.socket || this.socket.readyState !== WebSocket.OPEN) {
+        this.fetchState();
+      }
+    }, 4000);
   }
 
   bindControls() {
@@ -90,6 +104,12 @@ class PresenterRemote {
     this.els.btnPrev.addEventListener('click', () => this.sendCmd('prev', this.els.btnPrev));
     this.els.btnHud.addEventListener('click', () => this.sendCmd('hud'));
     this.els.btnFs.addEventListener('click', () => this.sendCmd('fullscreen'));
+    if (this.els.btnVidPlay) {
+      this.els.btnVidPlay.addEventListener('click', () => this.sendCmd('video_toggle', this.els.btnVidPlay));
+    }
+    if (this.els.btnVidMute) {
+      this.els.btnVidMute.addEventListener('click', () => this.sendCmd('video_mute', this.els.btnVidMute));
+    }
 
     this.els.btnQuiz.addEventListener('click', () => {
       const slide = this.slides[this.state.slideIndex || 0];
@@ -232,8 +252,16 @@ class PresenterRemote {
       } catch {}
     }
     document.addEventListener('visibilitychange', async () => {
-      if (document.visibilityState === 'visible' && 'wakeLock' in navigator) {
-        try { this.wakeLock = await navigator.wakeLock.request('screen'); } catch {}
+      if (document.visibilityState === 'visible') {
+        this.renderTimer();
+        if (this.socket && this.socket.readyState === WebSocket.OPEN) {
+          this.socket.send(JSON.stringify({ type: 'PING' }));
+        } else {
+          this.fetchState();
+        }
+        if ('wakeLock' in navigator) {
+          try { this.wakeLock = await navigator.wakeLock.request('screen'); } catch {}
+        }
       }
     });
   }
@@ -287,6 +315,8 @@ class PresenterRemote {
           const msg = JSON.parse(evt.data);
           if (msg.type === 'STATE_SYNC') {
             this.applySync(msg);
+          } else if (msg.type === 'PONG' && msg.timer) {
+            this.syncTimer(msg.timer);
           }
         } catch {}
       });
@@ -332,6 +362,9 @@ class PresenterRemote {
   applySync(payload) {
     if (!payload) return;
     if (payload.state) this.state = payload.state;
+    if (payload.timer) this.syncTimer(payload.timer);
+    this.activeVideo = payload.activeVideo || null;
+    if (Array.isArray(payload.interludes)) this.interludes = payload.interludes;
     if (payload.quizzes) this.quizzes = payload.quizzes;
     if (typeof payload.presenterConnected === 'boolean') {
       this.presenterConnected = payload.presenterConnected;
@@ -341,6 +374,17 @@ class PresenterRemote {
     }
     this.updateDeckStatus();
     this.render();
+  }
+
+  syncTimer(timer) {
+    if (!timer || typeof timer.remainingSeconds !== 'number') return;
+    this.timerSync = {
+      durationSeconds: Number(timer.durationSeconds || 900),
+      remainingAtSync: Number(timer.remainingSeconds),
+      syncedAtMs: Date.now(),
+      running: Boolean(timer.running),
+    };
+    this.renderTimer();
   }
 
   updateDeckStatus() {
@@ -360,19 +404,38 @@ class PresenterRemote {
   }
 
   startTimerLoop() {
+    clearInterval(this.timerInterval);
+    this.renderTimer();
     this.timerInterval = setInterval(() => {
-      this.secondsRemaining -= 1;
       this.renderTimer();
-    }, 1000);
+    }, 250);
+  }
+
+  getRemainingSeconds() {
+    if (!this.timerSync) return 900;
+    let rem = this.timerSync.remainingAtSync;
+    if (this.timerSync.running) {
+      rem -= (Date.now() - this.timerSync.syncedAtMs) / 1000;
+    }
+    return rem;
   }
 
   renderTimer() {
-    const neg = this.secondsRemaining < 0;
-    const abs = Math.abs(this.secondsRemaining);
+    if (!this.els.timer) return;
+    const rem = this.getRemainingSeconds();
+    const absFloor = Math.floor(Math.abs(rem));
+    const sec = rem > 0 ? Math.ceil(rem) : (absFloor === 0 ? 0 : -absFloor);
+    const neg = sec < 0;
+    const abs = Math.abs(sec);
     const m = Math.floor(abs / 60);
     const s = abs % 60;
-    this.els.slideTimer.textContent = `${neg ? '-' : ''}${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    this.els.slideTimer.classList.toggle('overtime', neg);
+    const paused = this.timerSync && !this.timerSync.running;
+    const warn = !paused && !neg && sec <= 60;
+
+    this.els.timer.textContent = `${neg ? '-' : ''}${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    this.els.timer.classList.toggle('overtime', neg);
+    this.els.timer.classList.toggle('warn', warn);
+    this.els.timer.classList.toggle('paused', paused);
   }
 
   escapeHtml(str) {
@@ -388,24 +451,20 @@ class PresenterRemote {
     const idx = Math.max(0, Math.min(this.state.slideIndex || 0, total - 1));
     const slide = this.slides[idx];
 
-    if (this.lastSlideKey !== slide.slideId) {
-      this.lastSlideKey = slide.slideId;
-      this.secondsRemaining = slide.timeBudget || 90;
-      this.renderTimer();
-    }
-
     this.els.counter.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
     this.els.speaker.textContent = slide.speakerShort || 'A. Navidi';
     this.els.speaker.className = 'speaker-name ' + (
       slide.speaker === 'person2' ? 'p2' : slide.speaker === 'person3' ? 'p3' : 'p1'
     );
-    this.els.slideTag.textContent = slide.slideId || '';
-    this.els.title.innerHTML = this.escapeHtml(slide.headline || slide.manimScene || '');
+    this.els.slideTag.textContent = this.activeVideo ? `${slide.slideId || ''} · VIDEO` : (slide.slideId || '');
+    this.els.title.innerHTML = this.activeVideo
+      ? this.escapeHtml(this.activeVideo.title || 'Video')
+      : this.escapeHtml(slide.headline || slide.manimScene || '');
 
     // Step progress
     const steps = slide.steps || [];
     const fragIdx = this.state.fragmentIndex ?? -1;
-    if (steps.length > 0) {
+    if (steps.length > 0 && !this.activeVideo) {
       this.els.stepProgress.innerHTML = steps
         .map((_, sIdx) => {
           let cls = 'step-seg';
@@ -419,14 +478,37 @@ class PresenterRemote {
       this.els.stepProgress.classList.add('hidden');
     }
 
-    // Next step / slide preview
-    if (fragIdx + 1 < steps.length) {
+    // Next step / video / slide preview
+    if (this.activeVideo) {
+      if (idx + 1 < total) {
+        const nxt = this.slides[idx + 1];
+        this.els.nextPreview.textContent = `Next Slide › ${nxt.slideId}: ${nxt.headline}`;
+      } else {
+        this.els.nextPreview.textContent = 'End of Video';
+      }
+    } else if (fragIdx + 1 < steps.length) {
       this.els.nextPreview.textContent = `Next (${fragIdx + 2}/${steps.length}) › ${steps[fragIdx + 1]}`;
-    } else if (idx + 1 < total) {
-      const nxt = this.slides[idx + 1];
-      this.els.nextPreview.textContent = `Next Slide › ${nxt.slideId}: ${nxt.headline}`;
     } else {
-      this.els.nextPreview.textContent = 'Final Slide';
+      const nextInterlude = this.interludes.find((v) => v.afterSlideId === slide.slideId);
+      if (nextInterlude) {
+        this.els.nextPreview.textContent = `Next Video › ${nextInterlude.title}`;
+      } else if (idx + 1 < total) {
+        const nxt = this.slides[idx + 1];
+        this.els.nextPreview.textContent = `Next Slide › ${nxt.slideId}: ${nxt.headline}`;
+      } else {
+        this.els.nextPreview.textContent = 'Final Slide';
+      }
+    }
+
+    if (this.els.btnVidPlay && this.els.btnVidMute) {
+      if (this.activeVideo) {
+        this.els.btnVidPlay.classList.remove('hidden');
+        this.els.btnVidMute.classList.remove('hidden');
+        this.els.btnVidPlay.textContent = this.activeVideo.playing ? 'Pause' : 'Play';
+      } else {
+        this.els.btnVidPlay.classList.add('hidden');
+        this.els.btnVidMute.classList.add('hidden');
+      }
     }
 
     // Speaker cue

@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="./css/manage.css">
+  <link rel="stylesheet" href="./css/manage.css?v=20261206c">
 </head>
 <body>
   <div class="mgr-shell">
@@ -47,6 +47,21 @@
       <div class="kpi-card">
         <div class="kpi-label">RESPONSES</div>
         <div id="kpi-votes" class="kpi-value amber">0</div>
+      </div>
+    </section>
+
+    <!-- Remote Presentation Timer (15:00) -->
+    <section class="timer-panel" aria-label="Remote Presentation Timer">
+      <div class="timer-panel-info">
+        <span class="kpi-label">REMOTE PRESENTATION TIMER (15:00)</span>
+        <div class="timer-readout-row">
+          <span id="mgr-timer" class="timer-readout">15:00</span>
+          <span id="mgr-timer-state" class="tag green">RUNNING</span>
+        </div>
+      </div>
+      <div class="timer-panel-actions">
+        <button id="btn-timer-toggle" type="button" class="btn">Pause</button>
+        <button id="btn-timer-reset" type="button" class="btn danger">Reset 15:00</button>
       </div>
     </section>
 
@@ -112,6 +127,6 @@
     </section>
   </div>
 
-  <script src="./js/manage.js"></script>
+  <script src="./js/manage.js?v=20261206c"></script>
 </body>
 </html>

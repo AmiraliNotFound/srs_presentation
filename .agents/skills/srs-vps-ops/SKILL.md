@@ -26,7 +26,7 @@ Use this skill to interact with and deploy updates to the Ubuntu 24.04 VPS hosti
 | **Systemd Service** | `srs-companion.service` | Single-worker Uvicorn on `127.0.0.1:8001` (`--workers 1`) |
 | **Service Env** | `/etc/srs-companion.env` | Holds `SRS_PRESENTER_KEY` |
 | **Nginx Site** | `/etc/nginx/sites-available/srs-presentation` | Serves static files + proxies `/ws`, `/api/`, `/health` |
-| **Deck Access Lock** | `/etc/nginx/conf.d/srs-auth.conf` | Blocks `/`, `/index.html`, `/assets/videos/*`, `main.js`, `style.css` (`403`) unless `?presenter=` or `srs_deck_auth` cookie is present |
+| **Deck Access Lock** | `/etc/nginx/sites-available/srs-presentation` | Redirects `/` (`302`) to `/mobile` and blocks `/index.html`, `/assets/videos/*`, `/assets/additional/*`, `main.js`, `style.css` (`403`) unless `?presenter=` or `srs_deck_auth` cookie is present |
 | **Security Headers** | `/etc/nginx/snippets/srs-security-headers.conf` | `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `HSTS` |
 | **TLS Certificate** | `/etc/letsencrypt/live/srs.anfou.space/` | Managed by Certbot (`certbot.timer` auto-renew) |
 | **Firewall & Intrusion** | `ufw` + `fail2ban` | Rate-limited `22/tcp`, open `80/tcp`, `443/tcp`; `sshd` jail active |
@@ -71,6 +71,6 @@ Run all commands from the repository root via `uv run --with paramiko`:
 After any backend, companion, or Nginx change, verify:
 1. `https://srs.anfou.space/health` returns `200` with `"slidesLoaded": 26`.
 2. `https://srs.anfou.space/mobile` returns `200`.
-3. `https://srs.anfou.space/` without the secret returns `403`.
+3. `https://srs.anfou.space/` without the secret redirects (`302`) to `/mobile`, while `/index.html`, `/assets/videos/*`, and `/assets/additional/*` return `403`.
 4. `https://srs.anfou.space/?presenter=<SRS_PRESENTER_KEY>` returns `200` and sets the `srs_deck_auth` cookie.
 5. `wss://srs.anfou.space/ws?role=audience` completes the WebSocket handshake and receives `STATE_SYNC`.

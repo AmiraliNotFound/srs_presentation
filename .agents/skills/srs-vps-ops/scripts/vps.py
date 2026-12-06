@@ -30,9 +30,12 @@ COMPANION_FILES = [
     "presentation/css/remote.css",
     "presentation/js/remote.js",
     "presentation/explorer.html",
+    "presentation/assets/docs/SRS_Theory_Cheatsheet.pdf",
     "presentation/assets/docs/Case_Study_1_Helicopter_Drop_Box.pdf",
     "presentation/assets/docs/Case_Study_2_Overhead_Crane_Derailment.pdf",
     "presentation/assets/docs/Case_Study_3_Municipal_Water_Tower_Blast.pdf",
+    "presentation/css/style.css",
+    "presentation/css/part3_theme.css",
     "presentation/js/main.js",
     "presentation/index.html",
 ]
@@ -103,7 +106,10 @@ def cmd_deploy(cfg: dict[str, str], full: bool) -> int:
             p
             for folder in ["presentation", "backend"]
             for p in (REPO_ROOT / folder).rglob("*")
-            if p.is_file() and "__pycache__" not in p.parts
+            if p.is_file()
+            and "__pycache__" not in p.parts
+            and not p.relative_to(REPO_ROOT).as_posix().startswith("backend/data/")
+            and (p.parent.name != "additional" or p.name.startswith("clip_"))
         )
     else:
         files = [REPO_ROOT / rel for rel in COMPANION_FILES if (REPO_ROOT / rel).exists()]

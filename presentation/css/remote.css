@@ -102,14 +102,31 @@ html, body {
   gap: 12px;
 }
 
-.slide-timer {
+.presentation-timer {
   font-family: var(--font-mono);
   font-size: 0.86rem;
   color: var(--slate);
+  font-variant-numeric: tabular-nums;
 }
 
-.slide-timer.overtime {
+.presentation-timer.warn {
+  color: var(--amber);
+}
+
+.presentation-timer.overtime {
   color: var(--red);
+}
+
+.presentation-timer.paused {
+  color: var(--amber);
+  opacity: 0.8;
+}
+
+.presentation-timer.paused::after {
+  content: " PAUSED";
+  font-size: 0.64em;
+  letter-spacing: 0.4px;
+  opacity: 0.85;
 }
 
 .counter-btn {
@@ -284,6 +301,11 @@ html, body {
 .util-btn.amber {
   border-color: rgba(255, 183, 3, 0.5);
   color: var(--amber);
+}
+
+.util-btn.cyan {
+  border-color: rgba(88, 196, 221, 0.55);
+  color: var(--cyan);
 }
 
 /* Jump Drawer */

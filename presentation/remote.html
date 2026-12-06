@@ -13,7 +13,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
 
-  <link rel="stylesheet" href="./css/remote.css">
+  <link rel="stylesheet" href="./css/remote.css?v=20261206c">
 </head>
 <body>
   <div id="remote-shell" class="remote-shell">
@@ -26,7 +26,7 @@
       </div>
 
       <div class="header-right">
-        <span id="slide-timer" class="slide-timer">01:00</span>
+        <span id="presentation-timer" class="presentation-timer" title="15-minute presentation timer">15:00</span>
         <button id="btn-jump" class="counter-btn" type="button" title="Jump to slide">
           <span id="slide-counter">01 / 26</span>
         </button>
@@ -73,6 +73,8 @@
       </button>
       <button id="btn-hud" class="util-btn" type="button">HUD</button>
       <button id="btn-fs" class="util-btn" type="button">FS</button>
+      <button id="btn-vid-play" class="util-btn cyan hidden" type="button">Pause</button>
+      <button id="btn-vid-mute" class="util-btn hidden" type="button">Mute</button>
       <button id="btn-quiz" class="util-btn amber hidden" type="button">Quiz</button>
     </footer>
   </div>
@@ -88,6 +90,6 @@
     </div>
   </div>
 
-  <script src="./js/remote.js"></script>
+  <script src="./js/remote.js?v=20261206c"></script>
 </body>
 </html>

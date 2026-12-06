@@ -9,6 +9,13 @@ class AudienceManager {
     this.data = null;
     this.socket = null;
     this.pingTimer = null;
+    this.timerInterval = null;
+    this.timerSync = {
+      durationSeconds: 900,
+      remainingAtSync: 900,
+      syncedAtMs: Date.now(),
+      running: true,
+    };
     this.searchTerm = '';
     this.filterMode = 'all';
 
@@ -18,6 +25,10 @@ class AudienceManager {
       kpiTotal: document.getElementById('kpi-total'),
       kpiSlide: document.getElementById('kpi-slide'),
       kpiVotes: document.getElementById('kpi-votes'),
+      mgrTimer: document.getElementById('mgr-timer'),
+      mgrTimerState: document.getElementById('mgr-timer-state'),
+      btnTimerToggle: document.getElementById('btn-timer-toggle'),
+      btnTimerReset: document.getElementById('btn-timer-reset'),
       quizGrid: document.getElementById('quiz-grid'),
       rosterBody: document.getElementById('roster-body'),
       eventFeed: document.getElementById('event-feed'),
@@ -37,7 +48,24 @@ class AudienceManager {
       this.filterMode = e.target.value;
       this.renderRoster();
     });
+    if (this.els.btnTimerReset) {
+      this.els.btnTimerReset.addEventListener('click', () => this.resetTimer());
+    }
+    if (this.els.btnTimerToggle) {
+      this.els.btnTimerToggle.addEventListener('click', () => this.toggleTimer());
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        this.renderTimer();
+        if (this.socket && this.socket.readyState === WebSocket.OPEN) {
+          this.socket.send(JSON.stringify({ type: 'PING' }));
+        } else {
+          this.fetchOverview();
+        }
+      }
+    });
 
+    this.startTimerLoop();
     await this.fetchOverview();
     this.connectSocket();
     setInterval(() => {
@@ -77,6 +105,8 @@ class AudienceManager {
           if (msg.type === 'MANAGER_SYNC') {
             this.data = msg;
             this.renderAll();
+          } else if (msg.type === 'PONG' && msg.timer) {
+            this.syncTimer(msg.timer);
           }
         } catch {}
       });
@@ -133,9 +163,15 @@ class AudienceManager {
     const quizzes = this.data.quizzes || {};
     const roster = this.data.roster || [];
 
+    if (this.data.timer) {
+      this.syncTimer(this.data.timer);
+    }
+
     this.els.kpiOnline.textContent = String(this.data.audienceCount || 0);
     this.els.kpiTotal.textContent = String(this.data.totalRegistered || roster.length || 0);
-    this.els.kpiSlide.textContent = state.slideId || 'SLIDE-01';
+    this.els.kpiSlide.textContent = this.data.activeVideo
+      ? `${state.slideId || 'SLIDE-01'} · ${this.data.activeVideo.id}`
+      : (state.slideId || 'SLIDE-01');
 
     const totalVotes = Object.values(quizzes).reduce((acc, q) => acc + (q.total || 0), 0);
     this.els.kpiVotes.textContent = String(totalVotes);
@@ -143,6 +179,75 @@ class AudienceManager {
     this.renderQuizzes();
     this.renderRoster();
     this.renderEvents();
+  }
+
+  syncTimer(timer) {
+    if (!timer || typeof timer.remainingSeconds !== 'number') return;
+    this.timerSync = {
+      durationSeconds: Number(timer.durationSeconds || 900),
+      remainingAtSync: Number(timer.remainingSeconds),
+      syncedAtMs: Date.now(),
+      running: Boolean(timer.running),
+    };
+    this.renderTimer();
+  }
+
+  startTimerLoop() {
+    clearInterval(this.timerInterval);
+    this.renderTimer();
+    this.timerInterval = setInterval(() => {
+      this.renderTimer();
+    }, 250);
+  }
+
+  getRemainingSeconds() {
+    if (!this.timerSync) return 900;
+    let rem = this.timerSync.remainingAtSync;
+    if (this.timerSync.running) {
+      rem -= (Date.now() - this.timerSync.syncedAtMs) / 1000;
+    }
+    return rem;
+  }
+
+  renderTimer() {
+    if (!this.els.mgrTimer) return;
+    const rem = this.getRemainingSeconds();
+    const absFloor = Math.floor(Math.abs(rem));
+    const sec = rem > 0 ? Math.ceil(rem) : (absFloor === 0 ? 0 : -absFloor);
+    const neg = sec < 0;
+    const abs = Math.abs(sec);
+    const m = Math.floor(abs / 60);
+    const s = abs % 60;
+    const running = !this.timerSync || this.timerSync.running;
+    const paused = !running;
+    const warn = running && !neg && sec <= 60;
+
+    this.els.mgrTimer.textContent = `${neg ? '-' : ''}${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    this.els.mgrTimer.classList.toggle('overtime', neg);
+    this.els.mgrTimer.classList.toggle('warn', warn);
+    this.els.mgrTimer.classList.toggle('paused', paused);
+
+    if (this.els.mgrTimerState) {
+      this.els.mgrTimerState.classList.remove('green', 'amber', 'red');
+      if (paused) {
+        this.els.mgrTimerState.textContent = 'PAUSED';
+        this.els.mgrTimerState.classList.add('amber');
+      } else if (neg) {
+        this.els.mgrTimerState.textContent = 'OVERTIME';
+        this.els.mgrTimerState.classList.add('red');
+      } else if (warn) {
+        this.els.mgrTimerState.textContent = 'FINAL MIN';
+        this.els.mgrTimerState.classList.add('amber');
+      } else {
+        this.els.mgrTimerState.textContent = 'RUNNING';
+        this.els.mgrTimerState.classList.add('green');
+      }
+    }
+
+    if (this.els.btnTimerToggle) {
+      this.els.btnTimerToggle.textContent = running ? 'Pause' : 'Resume';
+      this.els.btnTimerToggle.classList.toggle('active', paused);
+    }
   }
 
   renderQuizzes() {
@@ -341,6 +446,24 @@ class AudienceManager {
 
   async deleteStudent(studentId) {
     await fetch(`/api/manage/student/${encodeURIComponent(studentId)}`, { method: 'DELETE' });
+    this.fetchOverview();
+  }
+
+  async resetTimer() {
+    const res = await fetch('/api/manage/timer/reset', { method: 'POST' });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.timer) this.syncTimer(data.timer);
+    }
+    this.fetchOverview();
+  }
+
+  async toggleTimer() {
+    const res = await fetch('/api/manage/timer/toggle', { method: 'POST' });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.timer) this.syncTimer(data.timer);
+    }
     this.fetchOverview();
   }
 }

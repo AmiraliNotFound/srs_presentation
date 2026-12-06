@@ -9,6 +9,7 @@ class CompanionClient {
     this.slides = [];
     this.quizzes = {};
     this.liveState = { slideIndex: 0, fragmentIndex: -1, totalFragments: 0, activeQuizOverride: null };
+    this.activeVideo = null;
     this.viewIndex = 0;
     this.followLive = true;
     this.socket = null;
@@ -45,13 +46,17 @@ class CompanionClient {
 
       speaker: document.getElementById('speaker-name'),
       slideTag: document.getElementById('slide-tag'),
+      metaLine: document.querySelector('#companion-main > .meta-line'),
       summary: document.getElementById('slide-summary'),
       stepProgress: document.getElementById('step-progress'),
       stepCue: document.getElementById('step-cue'),
       equations: document.getElementById('equations-block'),
+      mainHairline: document.querySelector('#companion-main > .hairline'),
       takeawaysList: document.getElementById('takeaways-list'),
       deepDiveWrap: document.getElementById('deep-dive-wrap'),
       deepDiveBody: document.getElementById('deep-dive-body'),
+
+      closingStage: document.getElementById('closing-stage'),
 
       quizBlock: document.getElementById('quiz-block'),
       quizKicker: document.getElementById('quiz-kicker'),
@@ -63,6 +68,12 @@ class CompanionClient {
 
       linksBlock: document.getElementById('links-block'),
       linksList: document.getElementById('links-list'),
+
+      liveVideoBanner: document.getElementById('live-video-banner'),
+      liveVideoStatus: document.getElementById('live-video-status'),
+      liveVideoTitle: document.getElementById('live-video-title'),
+      liveVideoSub: document.getElementById('live-video-sub'),
+      liveVideoLink: document.getElementById('live-video-link'),
 
       btnPrev: document.getElementById('btn-prev'),
       btnNext: document.getElementById('btn-next'),
@@ -170,6 +181,21 @@ class CompanionClient {
     this.els.drawer.addEventListener('click', (e) => {
       if (e.target === this.els.drawer) this.closeDrawer();
     });
+
+    if (this.els.closingStage) {
+      this.els.closingStage.querySelectorAll('.closing-track-link').forEach((a) => {
+        a.addEventListener('click', () => {
+          this.reportLinkClick(a.dataset.label || a.textContent.trim(), a.getAttribute('href') || '');
+        });
+      });
+    }
+
+    if (this.els.liveVideoLink) {
+      this.els.liveVideoLink.addEventListener('click', () => {
+        if (!this.activeVideo) return;
+        this.reportLinkClick(`YouTube: ${this.activeVideo.title}`, this.activeVideo.youtubeUrl || '');
+      });
+    }
   }
 
   showLoginGate(msg = '') {
@@ -249,6 +275,7 @@ class CompanionClient {
       this.localVotes = (data.me && data.me.votes) || {};
       this.saveStoredToken(data.token || '');
       if (data.state) this.liveState = data.state;
+      this.activeVideo = data.activeVideo || null;
       if (data.quizzes) this.quizzes = data.quizzes;
       if (this.followLive) this.viewIndex = this.liveState.slideIndex || 0;
       this.enterCompanion();
@@ -378,8 +405,11 @@ class CompanionClient {
     if (!payload || !payload.state) return;
     const prevSlide = this.liveState.slideIndex;
     const prevFrag = this.liveState.fragmentIndex;
+    const prevVidId = this.activeVideo ? this.activeVideo.id : null;
+    const prevVidPlaying = this.activeVideo ? Boolean(this.activeVideo.playing) : false;
 
     this.liveState = payload.state;
+    this.activeVideo = payload.activeVideo || null;
     if (payload.quizzes) {
       this.quizzes = payload.quizzes;
     }
@@ -388,9 +418,12 @@ class CompanionClient {
       this.viewIndex = this.liveState.slideIndex || 0;
     }
 
+    const nextVidId = this.activeVideo ? this.activeVideo.id : null;
+    const nextVidPlaying = this.activeVideo ? Boolean(this.activeVideo.playing) : false;
     const slideChanged = prevSlide !== this.liveState.slideIndex || prevFrag !== this.liveState.fragmentIndex;
+    const videoChanged = prevVidId !== nextVidId || prevVidPlaying !== nextVidPlaying;
     if (this.me) {
-      this.render(slideChanged && this.followLive);
+      this.render((slideChanged && this.followLive) || videoChanged);
       if (slideChanged && this.followLive) {
         this.reportSlideView();
       }
@@ -474,105 +507,130 @@ class CompanionClient {
 
     this.els.counter.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
 
-    this.els.speaker.textContent = slide.speakerShort || 'A. Navidi';
-    this.els.speaker.className = 'speaker-name ' + (
-      slide.speaker === 'person2' ? 'p2' : slide.speaker === 'person3' ? 'p3' : 'p1'
-    );
-    this.els.slideTag.textContent = slide.slideId || `SLIDE-${idx + 1}`;
+    const isClosing = Boolean(slide.isClosing || slide.slideId === 'SLIDE-21');
+    if (this.els.shell) this.els.shell.classList.toggle('is-closing', isClosing);
 
-    this.els.summary.innerHTML = this.escapeHtml(slide.headline || slide.mobileSummary || slide.manimScene || '');
-    this.renderKaTeX(this.els.summary);
-
-    // Razor-thin step progress + active step label
-    const steps = slide.steps || [];
-    const isLiveSlide = idx === this.liveState.slideIndex;
-    const fragIdx = this.liveState.fragmentIndex;
-    if (steps.length > 0 && isLiveSlide) {
-      this.els.stepProgress.innerHTML = steps
-        .map((_, sIdx) => {
-          let cls = 'step-seg';
-          if (sIdx < fragIdx) cls += ' done';
-          else if (sIdx === fragIdx) cls += ' active';
-          return `<span class="${cls}"></span>`;
-        })
-        .join('');
-      this.els.stepProgress.classList.remove('hidden');
-
-      if (fragIdx >= 0 && steps[fragIdx]) {
-        this.els.stepCue.textContent = `Step ${fragIdx + 1}/${steps.length} · ${steps[fragIdx]}`;
-        this.els.stepCue.classList.remove('hidden');
-      } else {
-        this.els.stepCue.classList.add('hidden');
-      }
-    } else {
+    if (isClosing && this.els.closingStage) {
+      if (this.els.metaLine) this.els.metaLine.classList.add('hidden');
+      this.els.summary.classList.add('hidden');
       this.els.stepProgress.classList.add('hidden');
       this.els.stepCue.classList.add('hidden');
-    }
-
-    // Floating Equations
-    const eqs = slide.equations || [];
-    if (eqs.length > 0) {
-      this.els.equations.innerHTML = eqs
-        .map((tex) => `<div class="equation-line">$$${tex}$$</div>`)
-        .join('');
-      this.els.equations.classList.remove('hidden');
-      this.renderKaTeX(this.els.equations);
-    } else {
-      this.els.equations.innerHTML = '';
       this.els.equations.classList.add('hidden');
-    }
-
-    // Concise Takeaways
-    const takeaways = slide.takeaways || [];
-    if (takeaways.length > 0) {
-      this.els.takeawaysList.innerHTML = takeaways
-        .map((item) => `<li>${this.escapeHtml(item)}</li>`)
-        .join('');
-      this.els.takeawaysList.classList.remove('hidden');
-      this.renderKaTeX(this.els.takeawaysList);
-    } else {
-      this.els.takeawaysList.innerHTML = '';
+      if (this.els.mainHairline) this.els.mainHairline.classList.add('hidden');
       this.els.takeawaysList.classList.add('hidden');
-    }
-
-    // Deep Dive
-    if (slide.deepDive) {
-      this.els.deepDiveBody.innerHTML = this.escapeHtml(slide.deepDive);
-      this.els.deepDiveWrap.classList.remove('hidden');
-      this.renderKaTeX(this.els.deepDiveBody);
-    } else {
       this.els.deepDiveWrap.classList.add('hidden');
-      this.els.deepDiveWrap.open = false;
-    }
-
-    // Inline Hairline Links
-    const links = slide.links || [];
-    if (links.length > 0) {
-      this.els.linksList.innerHTML = links
-        .map((lnk) => {
-          const kind = lnk.kind || 'external';
-          const isLocal = lnk.url.startsWith('/');
-          const targetAttr = isLocal ? 'target="_blank" rel="noopener"' : 'target="_blank" rel="noopener noreferrer"';
-          return `
-            <a class="resource-link ${this.escapeHtml(kind)}"
-               href="${this.escapeHtml(lnk.url)}"
-               data-label="${this.escapeHtml(lnk.label)}"
-               ${targetAttr}>${this.escapeHtml(lnk.label)} &nearr;</a>
-          `;
-        })
-        .join('');
-      this.els.linksList.querySelectorAll('.resource-link').forEach((a) => {
-        a.addEventListener('click', () => {
-          this.reportLinkClick(a.dataset.label || a.textContent.trim(), a.getAttribute('href') || '');
-        });
-      });
-      this.els.linksBlock.classList.remove('hidden');
-    } else {
-      this.els.linksList.innerHTML = '';
       this.els.linksBlock.classList.add('hidden');
+
+      this.els.closingStage.classList.remove('hidden');
+      this.renderKaTeX(this.els.closingStage);
+    } else {
+      if (this.els.closingStage) this.els.closingStage.classList.add('hidden');
+      if (this.els.metaLine) this.els.metaLine.classList.remove('hidden');
+      this.els.summary.classList.remove('hidden');
+      if (this.els.mainHairline) this.els.mainHairline.classList.remove('hidden');
+
+      this.els.speaker.textContent = slide.speakerShort || 'A. Navidi';
+      this.els.speaker.className = 'speaker-name ' + (
+        slide.speaker === 'person2' ? 'p2' : slide.speaker === 'person3' ? 'p3' : 'p1'
+      );
+      this.els.slideTag.textContent = slide.slideId || `SLIDE-${idx + 1}`;
+
+      this.els.summary.innerHTML = this.escapeHtml(slide.headline || slide.mobileSummary || slide.manimScene || '');
+      this.renderKaTeX(this.els.summary);
+
+      // Razor-thin step progress + active step label
+      const steps = slide.steps || [];
+      const isLiveSlide = idx === this.liveState.slideIndex;
+      const fragIdx = this.liveState.fragmentIndex;
+      if (steps.length > 0 && isLiveSlide) {
+        this.els.stepProgress.innerHTML = steps
+          .map((_, sIdx) => {
+            let cls = 'step-seg';
+            if (sIdx < fragIdx) cls += ' done';
+            else if (sIdx === fragIdx) cls += ' active';
+            return `<span class="${cls}"></span>`;
+          })
+          .join('');
+        this.els.stepProgress.classList.remove('hidden');
+
+        if (fragIdx >= 0 && steps[fragIdx]) {
+          this.els.stepCue.textContent = `Step ${fragIdx + 1}/${steps.length} · ${steps[fragIdx]}`;
+          this.els.stepCue.classList.remove('hidden');
+        } else {
+          this.els.stepCue.classList.add('hidden');
+        }
+      } else {
+        this.els.stepProgress.classList.add('hidden');
+        this.els.stepCue.classList.add('hidden');
+      }
+
+      // Floating Equations
+      const eqs = slide.equations || [];
+      if (eqs.length > 0) {
+        this.els.equations.innerHTML = eqs
+          .map((tex) => `<div class="equation-line">$$${tex}$$</div>`)
+          .join('');
+        this.els.equations.classList.remove('hidden');
+        this.renderKaTeX(this.els.equations);
+      } else {
+        this.els.equations.innerHTML = '';
+        this.els.equations.classList.add('hidden');
+      }
+
+      // Concise Takeaways
+      const takeaways = slide.takeaways || [];
+      if (takeaways.length > 0) {
+        this.els.takeawaysList.innerHTML = takeaways
+          .map((item) => `<li>${this.escapeHtml(item)}</li>`)
+          .join('');
+        this.els.takeawaysList.classList.remove('hidden');
+        this.renderKaTeX(this.els.takeawaysList);
+      } else {
+        this.els.takeawaysList.innerHTML = '';
+        this.els.takeawaysList.classList.add('hidden');
+      }
+
+      // Deep Dive
+      if (slide.deepDive) {
+        this.els.deepDiveBody.innerHTML = this.escapeHtml(slide.deepDive);
+        this.els.deepDiveWrap.classList.remove('hidden');
+        this.renderKaTeX(this.els.deepDiveBody);
+      } else {
+        this.els.deepDiveWrap.classList.add('hidden');
+        this.els.deepDiveWrap.open = false;
+      }
+
+      // Inline Hairline Links
+      const links = slide.links || [];
+      if (links.length > 0) {
+        this.els.linksList.innerHTML = links
+          .map((lnk) => {
+            const kind = lnk.kind || 'external';
+            const isLocal = lnk.url.startsWith('/');
+            const targetAttr = isLocal ? 'target="_blank" rel="noopener"' : 'target="_blank" rel="noopener noreferrer"';
+            return `
+              <a class="resource-link ${this.escapeHtml(kind)}"
+                 href="${this.escapeHtml(lnk.url)}"
+                 data-label="${this.escapeHtml(lnk.label)}"
+                 ${targetAttr}>${this.escapeHtml(lnk.label)} &nearr;</a>
+            `;
+          })
+          .join('');
+        this.els.linksList.querySelectorAll('.resource-link').forEach((a) => {
+          a.addEventListener('click', () => {
+            this.reportLinkClick(a.dataset.label || a.textContent.trim(), a.getAttribute('href') || '');
+          });
+        });
+        this.els.linksBlock.classList.remove('hidden');
+      } else {
+        this.els.linksList.innerHTML = '';
+        this.els.linksBlock.classList.add('hidden');
+      }
     }
 
-    // Quiz
+    this.renderLiveVideo();
+
+    // Quiz (only shown if pushed live or attached to slide)
     const activeQuizId = this.liveState.activeQuizOverride || slide.quizTrigger;
     this.renderQuiz(activeQuizId, Boolean(this.liveState.activeQuizOverride && this.liveState.activeQuizOverride !== slide.quizTrigger));
 
@@ -583,6 +641,33 @@ class CompanionClient {
     this.els.liveLabel.textContent = this.followLive
       ? 'Following Live'
       : `Return to Live (${String((this.liveState.slideIndex || 0) + 1).padStart(2, '0')})`;
+  }
+
+  renderLiveVideo() {
+    const banner = this.els.liveVideoBanner;
+    if (!banner) return;
+    const vid = this.activeVideo;
+    if (!vid || !vid.youtubeUrl) {
+      banner.classList.add('hidden');
+      banner.classList.remove('is-paused');
+      if (this.els.liveVideoLink) this.els.liveVideoLink.setAttribute('href', '#');
+      return;
+    }
+
+    banner.classList.remove('hidden');
+    banner.classList.toggle('is-paused', !vid.playing);
+    if (this.els.liveVideoStatus) {
+      this.els.liveVideoStatus.textContent = vid.playing ? 'PLAYING ON SCREEN' : 'VIDEO ON SCREEN';
+    }
+    if (this.els.liveVideoTitle) {
+      this.els.liveVideoTitle.textContent = vid.title || 'Live Video';
+    }
+    if (this.els.liveVideoSub) {
+      this.els.liveVideoSub.textContent = vid.subtitle || 'Open the YouTube video currently playing on stage.';
+    }
+    if (this.els.liveVideoLink) {
+      this.els.liveVideoLink.setAttribute('href', vid.youtubeUrl);
+    }
   }
 
   renderQuiz(quizId, isPushed = false) {

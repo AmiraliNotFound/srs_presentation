@@ -1,0 +1,529 @@
+% !TeX program = xelatex
+\documentclass[10pt]{article}
+
+% =========================================================================
+% GLOBAL TUNING CONTROLS (Adjust ONLY these during QA calibration passes)
+% =========================================================================
+\newcommand{\CheatFontSize}{9.2pt}      % HARD FLOOR: >= 7pt (never < 7pt)
+\newcommand{\CheatLineStretch}{1.17}    % Line leading multiplier (1.05-1.18)
+\newcommand{\CheatColCount}{3}          % Columns per page (default: 3)
+\newcommand{\CheatMargin}{5mm}          % Outer page margin (4.5mm-8mm)
+\newcommand{\CheatColSep}{5.5mm}        % Horizontal gap between columns
+\newcommand{\CheatMathSkip}{4.0pt}      % Above/below display equation skip
+\newcommand{\CheatBoxPad}{3.6pt}        % Inner padding for boxes/cards
+
+% Bilingual Persian/English mode (false = English only, true = mixed via xepersian)
+\newif\ifCheatBilingual
+\CheatBilingualfalse
+
+% =========================================================================
+% CORE PACKAGES & HARD READABILITY FLOOR CHECK
+% =========================================================================
+\usepackage[a4paper,landscape,margin=\CheatMargin]{geometry}
+\usepackage{fontspec}
+\usepackage{fontsize}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{bm}
+\usepackage{booktabs,tabularx}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{multicol}
+\usepackage{needspace}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{siunitx}
+\usepackage{microtype}
+
+% Enforce hard 7pt readability floor at compile time
+\makeatletter
+\ifdim\dimexpr\CheatFontSize\relax<7pt
+  \PackageError{cheatsheet}{CheatFontSize (\CheatFontSize) is below the 7pt readability floor}{Increase \string\CheatFontSize\space to at least 7pt.}
+\fi
+\makeatother
+
+% =========================================================================
+% FONT SCALING, MONOCHROME PRINT-SAFE PALETTE & LAYOUT DEFAULTS
+% =========================================================================
+\changefontsize{\CheatFontSize}
+\linespread{\CheatLineStretch}
+
+\sisetup{detect-all, per-mode=symbol}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1.1pt}
+\setlength{\columnsep}{\CheatColSep}
+\setlength{\columnseprule}{0.35pt}
+\def\columnseprulecolor{\color{black!25}}
+\raggedcolumns
+
+% Compact list defaults
+\setlist{nosep, leftmargin=1.15em, itemsep=0.8pt, topsep=1pt, partopsep=0pt}
+
+% Compact table defaults
+\setlength{\tabcolsep}{2.6pt}
+\renewcommand{\arraystretch}{1.10}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+
+% =========================================================================
+% MONOCHROME PRINT-SAFE MACROS & ENVIRONMENTS
+% =========================================================================
+\newcommand{\CheatHeader}[3]{%
+  \noindent\begin{minipage}{\textwidth}
+    \small\textbf{#1}\hfill{\footnotesize #2 \;|\; \textit{#3}}%
+    \vspace{1.2pt}\hrule height 0.5pt\vspace{2.5pt}
+  \end{minipage}\par
+}
+
+\makeatletter
+\newcommand{\CheatSection}[1]{%
+  \par\vspace{2.2pt}\needspace{4\baselineskip}%
+  \begin{tcolorbox}[
+    enhanced,
+    nobeforeafter,
+    sharp corners,
+    colback=black!6,
+    colframe=black!50,
+    boxrule=0pt,
+    borderline west={1.5pt}{0pt}{black!75},
+    borderline south={0.4pt}{0pt}{black!45},
+    left=3pt, right=3pt, top=1.5pt, bottom=1.5pt,
+    boxsep=0pt
+  ]
+    {\small\bfseries #1}
+  \end{tcolorbox}%
+  \par\nopagebreak\kern 1.0pt\nopagebreak%
+}
+
+\newcommand{\CheatSub}[1]{%
+  \par\vspace{1.6pt}\needspace{2.8\baselineskip}\noindent{\footnotesize\bfseries #1}%
+  \kern 0.8pt{\color{black!35}\hrule height 0.35pt}%
+  \par\nopagebreak\kern 0.9pt\nopagebreak%
+}
+
+\newtcolorbox{cheatbox}[2][]{%
+  enhanced,
+  colback=white,
+  colframe=black!60,
+  boxrule=0.45pt,
+  arc=1pt,
+  boxsep=0pt,
+  left=\CheatBoxPad,
+  right=\CheatBoxPad,
+  top=\CheatBoxPad,
+  bottom=\CheatBoxPad,
+  colbacktitle=black!6,
+  coltitle=black,
+  fonttitle=\bfseries\footnotesize,
+  titlerule=0.4pt,
+  toptitle=1.3pt,
+  bottomtitle=1.3pt,
+  before={\par\vspace{1.5pt}},
+  after={\par\vspace{1.8pt}},
+  title={#2},
+  #1
+}
+
+\newtcolorbox{trapbox}[2][]{%
+  enhanced,
+  colback=black!3,
+  colframe=black!65,
+  boxrule=0.45pt,
+  borderline west={1.5pt}{0pt}{black!80},
+  arc=1pt,
+  boxsep=0pt,
+  left=\CheatBoxPad,
+  right=\CheatBoxPad,
+  top=\CheatBoxPad,
+  bottom=\CheatBoxPad,
+  colbacktitle=black!8,
+  coltitle=black,
+  fonttitle=\bfseries\footnotesize,
+  titlerule=0.4pt,
+  toptitle=1.3pt,
+  bottomtitle=1.3pt,
+  before={\par\vspace{1.5pt}},
+  after={\par\vspace{1.8pt}},
+  title={#2},
+  #1
+}
+
+\newtcolorbox{workflowbox}[2][]{%
+  enhanced,
+  colback=white,
+  colframe=black!55,
+  boxrule=0.45pt,
+  borderline north={1.2pt}{0pt}{black!75},
+  arc=1pt,
+  boxsep=0pt,
+  left=\CheatBoxPad,
+  right=\CheatBoxPad,
+  top=\CheatBoxPad,
+  bottom=\CheatBoxPad,
+  colbacktitle=black!6,
+  coltitle=black,
+  fonttitle=\bfseries\footnotesize,
+  titlerule=0.4pt,
+  toptitle=1.3pt,
+  bottomtitle=1.3pt,
+  before={\par\vspace{1.5pt}},
+  after={\par\vspace{1.8pt}},
+  title={#2},
+  #1
+}
+\makeatother
+
+\newcommand{\vtag}[1]{{\text{\scriptsize\textsf{[#1]}}}}
+\newcommand{\CheatFigCap}[1]{{\par\centering\scriptsize\textit{#1}\par}}
+\newcommand{\DLF}{\mathbf{DLF}}
+\newcommand{\SRS}{\mathbf{SRS}}
+
+\ifCheatBilingual
+  \usepackage{xepersian}
+\fi
+
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{\CheatMathSkip plus 0.8pt minus 0.6pt}%
+  \setlength{\belowdisplayskip}{\CheatMathSkip plus 0.8pt minus 0.6pt}%
+  \setlength{\abovedisplayshortskip}{1.2pt plus 0.5pt minus 0.4pt}%
+  \setlength{\belowdisplayshortskip}{1.2pt plus 0.5pt minus 0.4pt}%
+  \setlength{\jot}{1.4pt}%
+  \medmuskip=2mu plus 1mu minus 1mu%
+  \thickmuskip=3mu plus 1mu minus 1mu%
+}
+
+\begin{document}
+
+\CheatHeader{MECH VIBRATIONS — Shock Response Spectrum (SRS) Theory Cheat Sheet}{Slides 03A--14 | Rao Ch.\,4, 9 \& Yousefi Sess.\,18--19}{Full Reference}
+
+\begin{multicols}{\CheatColCount}
+
+% =========================================================================
+% SECTION 1: SHOCK VS HARMONIC & FAILURE OF STATICS
+% =========================================================================
+\CheatSection{1. Shock vs.\ Harmonic \& Statics Failure}
+
+\begin{cheatbox}{Excitation Regimes \& Failure Modes}
+  \begin{tabularx}{\linewidth}{@{}l L L@{}}
+    \toprule
+    \textbf{Regime} & \textbf{Duration / Driver} & \textbf{Failure Mode} \\
+    \midrule
+    Harmonic & $t \to \infty$, ratio $r = \omega/\omega_n$ & High-cycle fatigue ($X = M\delta_{\text{st}}$) \\
+    Shock & Finite $t_0 \lesssim \tau_n$, ratio $t_0/\tau_n$ & Peak stress rupture / yield \\
+    \bottomrule
+  \end{tabularx}
+\end{cheatbox}
+
+\begin{cheatbox}{Dynamic Load Factor \& Quadratic Energy}
+  \[
+    \delta_{\text{st}} = \frac{F_0}{k}, \qquad
+    x_{\max} = \DLF \cdot \delta_{\text{st}}
+    \quad \vtag{linear elastic SDOF}
+  \]
+  \[
+    U_{\text{dyn}} = \tfrac{1}{2}k x_{\max}^2 = \DLF^2\, U_{\text{st}}
+    \quad \vtag{$\DLF=2 \Rightarrow 4\,U_{\text{st}}$}
+  \]
+  \begin{itemize}
+    \item \textbf{Shock criterion}: $t_0 \lesssim \tau_n$; mass inertia prevents instantaneous static equilibrium.
+    \item \textbf{Governing parameter}: Dimensionless ratio $t_0/\tau_n$ (or $\omega_n t_0 = 2\pi\,t_0/\tau_n$) dictates $\DLF$ for any fixed waveform.
+    \item \textbf{Two-structure paradox} \vtag{Slides 04A--04B}: Holding $(F_0, t_0)$ fixed, a stiff system ($\tau_n \ll t_0$) tracks statically ($\DLF\!\to\!1$) while a tuned flexible system ($\tau_n \sim t_0$) surges ($\DLF\!\approx\!1.77$).
+  \end{itemize}
+\end{cheatbox}
+
+% =========================================================================
+% SECTION 2: SDOF IDEALIZATION & RAYLEIGH EQUIVALENCE
+% =========================================================================
+\CheatSection{2. SDOF Idealization \& Rayleigh Equivalence}
+
+\begin{cheatbox}{Governing EOMs \& Modal Parameters}
+  \textbf{External force:}
+  \[
+    m\ddot{x} + c\dot{x} + kx = F(t)
+    \;\Longleftrightarrow\;
+    \ddot{x} + 2\zeta\omega_n\dot{x} + \omega_n^2 x = \frac{F(t)}{m}
+  \]
+  \textbf{Base acceleration} $\ddot{y}(t)$ \vtag{relative $z = x - y$}:
+  \[
+    \ddot{z} + 2\zeta\omega_n\dot{z} + \omega_n^2 z = -\ddot{y}(t)
+  \]
+  \[
+    \omega_n = \sqrt{\frac{k}{m}}, \quad
+    \tau_n = \frac{2\pi}{\omega_n}, \quad
+    \zeta = \frac{c}{2m\omega_n} = \frac{c}{2\sqrt{km}}, \quad
+    \omega_d = \omega_n\sqrt{1-\zeta^2}
+  \]
+\end{cheatbox}
+
+\begin{cheatbox}{Rayleigh Cantilever-to-SDOF Reduction}
+  Continuous beam ($m_{\text{beam}} = \rho b d l$) with tip mass $m_{\text{tip}}$ and static shape $\psi(y)=\frac{y^2}{2l^3}(3l-y)$:
+  \[
+    m_{\text{eq}} = m_{\text{tip}} + \frac{33}{140}\,m_{\text{beam}}
+    \approx m_{\text{tip}} + 0.23\,m_{\text{beam}}
+    \quad \vtag{kinetic equiv.}
+  \]
+  \[
+    k = \frac{3EI}{l^3} = \frac{E b d^3}{4 l^3}, \qquad
+    \tau_n = 2\pi\sqrt{\frac{m_{\text{eq}}}{k}}
+    \quad \vtag{rect.\ $I=\tfrac{1}{12}bd^3$}
+  \]
+  Root bending stress \vtag{Slide 07}: $\;\sigma_{\max} = \frac{M_{\max}c}{I} = \frac{6 F_{\text{dyn}} l}{b d^2}$.
+\end{cheatbox}
+
+% =========================================================================
+% SECTION 3: LAPLACE TRANSFORM, IMPEDANCE & IMPULSE RESPONSE
+% =========================================================================
+\CheatSection{3. Laplace, Impedance \& Impulse Response}
+
+\begin{cheatbox}{Laplace Domain \& Transfer Function}
+  With $\mathcal{L}\{\cdot\}$ ($\tfrac{d}{dt}\mapsto s$) and initial state $(x_0,\dot{x}_0)$:
+  \[
+    \underbrace{(ms^2 + cs + k)}_{Z(s)} X(s) = F(s) + (ms + c)x_0 + m\dot{x}_0
+  \]
+  At rest ($x_0 = \dot{x}_0 = 0$) \vtag{Dynamic Impedance $Z(s)=1/H(s)$}:
+  \[
+    H(s) = \frac{X(s)}{F(s)} = \frac{1}{m(s^2 + 2\zeta\omega_n s + \omega_n^2)}
+    \;\implies\; X(s) = H(s)F(s)
+  \]
+\end{cheatbox}
+
+\begin{cheatbox}{Unit Impulse Response $g(t)$}
+  Unit impulse $\mathcal{F} = \int F\,dt = 1 \implies x(0)=0,\;\dot{x}(0^+)=1/m$:
+  \[
+    g(t) = \mathcal{L}^{-1}\{H(s)\}
+    = \frac{1}{m\omega_d} e^{-\zeta\omega_n t}\sin(\omega_d t)\,u(t)
+    \quad \vtag{$\zeta < 1$}
+  \]
+  Undamped limit \vtag{$\zeta=0$}: $\;g(t) = \frac{1}{m\omega_n}\sin(\omega_n t)\,u(t)$; scaling $x(t)=\mathcal{F}g(t)$.
+\end{cheatbox}
+
+% =========================================================================
+% SECTION 4: DUHAMEL CONVOLUTION INTEGRAL
+% =========================================================================
+\CheatSection{4. Duhamel Convolution Integral}
+
+\begin{cheatbox}{Superposition \& General Damped Solution}
+  Force sliced into impulses $\Delta\mathcal{F}_j = F(\tau_j)\Delta\tau$ with lag $(t-\tau_j)$:
+  \[
+    x(t) = \int_0^t F(\tau)\,g(t-\tau)\,d\tau
+    \quad \vtag{rest ICs, $\Delta\tau\to 0$}
+  \]
+  \textbf{Full damped response} \vtag{general ICs, $\zeta < 1$}:
+  \[
+    \begin{aligned}
+      x(t) &= e^{-\zeta\omega_n t}\!\left[x_0\cos\omega_d t + \frac{\dot{x}_0 + \zeta\omega_n x_0}{\omega_d}\sin\omega_d t\right] \\
+      &\quad + \frac{1}{m\omega_d}\int_0^t F(\tau)\,e^{-\zeta\omega_n(t-\tau)}\sin\omega_d(t-\tau)\,d\tau
+    \end{aligned}
+  \]
+\end{cheatbox}
+
+\begin{cheatbox}{Undamped \& Base-Shock Specializations}
+  \textbf{Undamped force} \vtag{$\zeta=0$, rest}:
+  \[
+    x(t) = \frac{1}{m\omega_n}\int_0^t F(\tau)\sin\omega_n(t-\tau)\,d\tau
+  \]
+  \textbf{Base shock} \vtag{$F_{\text{eff}}(\tau)=-m\ddot{y}(\tau)$, $\zeta=0$}:
+  \[
+    z(t) = -\frac{1}{\omega_n}\int_0^t \ddot{y}(\tau)\sin\omega_n(t-\tau)\,d\tau
+  \]
+  \textbf{Cutoff phase-angle split} \vtag{Slide 10}: $\;\omega_n(t-\tau) = \omega_n(t-t_0) + \omega_n(t_0-\tau)$ decouples $(t-t_0)$ from $\tau$-integration.
+\end{cheatbox}
+
+% =========================================================================
+% SECTION 5: DUAL-ERA PARTITIONING & SRS DEFINITION
+% =========================================================================
+\CheatSection{5. Dual-Era Partitioning \& SRS}
+
+\begin{cheatbox}{Era 1 (Forced) vs.\ Era 2 (Residual) Equivalence}
+  Because $F(\tau)=0$ for $\tau > t_0$, split at $t_0$:
+  \[
+    \begin{aligned}
+      &\text{Era 1 }(0\le t\le t_0):\; x_1(t) = \frac{1}{m\omega_n}\int_0^t F(\tau)\sin\omega_n(t-\tau)\,d\tau \\
+      &\text{Era 2 }(t > t_0):\; x_2(t) = \frac{1}{m\omega_n}\int_0^{t_0} F(\tau)\sin\omega_n(t-\tau)\,d\tau
+    \end{aligned}
+  \]
+  Expanding $\omega_n(t-\tau)=\omega_n(t-t_0)+\omega_n(t_0-\tau)$ yields free ringdown:
+  \[
+    x_2(t) = x(t_0)\cos\omega_n(t-t_0) + \frac{\dot{x}(t_0)}{\omega_n}\sin\omega_n(t-t_0)
+    \quad \vtag{$\zeta=0$}
+  \]
+  where $x(t_0) = \frac{1}{m\omega_n}\!\int_0^{t_0}\!F(\tau)\sin\omega_n(t_0-\tau)\,d\tau$ and $\frac{\dot{x}(t_0)}{\omega_n} = \frac{1}{m\omega_n}\!\int_0^{t_0}\!F(\tau)\cos\omega_n(t_0-\tau)\,d\tau$.
+  Residual crest amplitude: $|x_2|_{\max} = \sqrt{x(t_0)^2 + \big(\dot{x}(t_0)/\omega_n\big)^2}$.
+\end{cheatbox}
+
+\begin{cheatbox}{Dual-Era Timeline \& Hand-Off State}
+  \centering
+  \includegraphics[width=0.98\linewidth,keepaspectratio]{figs/fig1_dual_era_timeline.png}
+  \CheatFigCap{Force cutoff at $t_0$ hands terminal $(x(t_0),\dot{x}(t_0))$ to Era 2 free vibration.}
+\end{cheatbox}
+
+\begin{cheatbox}{Shock Response Spectrum (SRS) Envelopes}
+  \[
+    \DLF_{\text{primary}} = \max_{0\le t\le t_0}\frac{|x(t)|}{\delta_{\text{st}}}, \qquad
+    \DLF_{\text{res}} = \max_{t > t_0}\frac{|x(t)|}{\delta_{\text{st}}}
+  \]
+  \[
+    \SRS_{\max}\!\left(\frac{t_0}{\tau_n}\right)
+    = \max\!\big(\DLF_{\text{primary}},\,\DLF_{\text{res}}\big)
+    \quad \vtag{Maximax}
+  \]
+  Damping ($\zeta > 0$) lowers peak $\DLF$ and decays Era 2 ringdown; $\zeta = 0$ gives the conservative upper bound.
+\end{cheatbox}
+
+% =========================================================================
+% CANONICAL PULSES, ASYMPTOTICS, WORKFLOWS & TRAPS
+% =========================================================================
+\CheatSection{6. Canonical Shock Pulses ($\zeta = 0$, Rest)}
+
+\begin{cheatbox}{Rectangular (Step-Dwell) Pulse}
+  $F(t) = F_0\,[u(t) - u(t-t_0)]$ \vtag{instant jump at $t=0^+$}:
+  \[
+    \begin{aligned}
+      \frac{x_1(t)}{\delta_{\text{st}}} &= 1 - \cos\omega_n t \quad \vtag{Era 1: $0\le t\le t_0$} \\
+      \frac{x_2(t)}{\delta_{\text{st}}} &= \cos\omega_n(t-t_0) - \cos\omega_n t \\
+      &= 2\sin\!\left(\pi\frac{t_0}{\tau_n}\right)\sin\!\left(\omega_n t - \pi\frac{t_0}{\tau_n}\right) \quad \vtag{Era 2}
+    \end{aligned}
+  \]
+  \[
+    \DLF_{\text{primary}} =
+    \begin{cases}
+      1 - \cos\!\left(\frac{2\pi t_0}{\tau_n}\right), & \frac{t_0}{\tau_n} < \frac{1}{2} \\
+      2.0, & \frac{t_0}{\tau_n} \ge \frac{1}{2}
+    \end{cases}
+  \]
+  \[
+    \DLF_{\text{res}} = 2\left|\sin\!\left(\pi\frac{t_0}{\tau_n}\right)\right|,
+    \quad \vtag{zeros: $\frac{t_0}{\tau_n}\in\{1,2,3,\dots\}$}
+  \]
+  At integer $t_0/\tau_n$, $x(t_0)=\dot{x}(t_0)=0$ (complete halt).
+\end{cheatbox}
+
+\begin{cheatbox}{Half-Sine Shock Pulse}
+  $F(t) = F_0\sin(\omega t)$ on $[0,t_0]$, $\;\omega=\frac{\pi}{t_0}$, $\;r=\frac{\omega}{\omega_n}=\frac{\tau_n}{2t_0}$:
+  \[
+    \frac{x_1(t)}{\delta_{\text{st}}} = \frac{1}{1-r^2}\big[\sin(\omega t) - r\sin(\omega_n t)\big]
+    \quad \vtag{Era 1, $r\ne 1$}
+  \]
+  Peak time ($\dot{x}_1(t_m)=0$, $\frac{t_0}{\tau_n}\ge \frac{1}{2}$): $\;t_m = \frac{2t_0}{1 + 2t_0/\tau_n}$:
+  \[
+    \DLF_{\text{primary}} = \left|\frac{1}{1-r}\sin\!\left(\frac{2\pi r}{1+r}\right)\right|
+    \quad \vtag{$\max\approx 1.77$ at $t_0/\tau_n\approx 0.80$}
+  \]
+  \[
+    \frac{x_2(t)}{\delta_{\text{st}}} = -\frac{2r}{1-r^2}\cos\!\left(\frac{\pi}{2r}\right)\sin\!\left[\omega_n\!\left(t-\frac{t_0}{2}\right)\right]
+    \quad \vtag{Era 2}
+  \]
+  \[
+    \DLF_{\text{res}} = \left|\frac{2\cos(\pi t_0/\tau_n)}{1 - (2t_0/\tau_n)^2}\right|
+    \quad \vtag{zeros: $\frac{t_0}{\tau_n}\in\{1.5,2.5,3.5,\dots\}$}
+  \]
+\end{cheatbox}
+
+\begin{cheatbox}{Half-Sine SRS Curves (Primary, Residual, Maximax)}
+  \centering
+  \includegraphics[width=0.98\linewidth,keepaspectratio]{figs/fig2_half_sine_srs.png}
+  \CheatFigCap{Residual dominates for $t_0/\tau_n < 0.5$; Primary governs $\ge 0.5$ (peak $1.77$).}
+\end{cheatbox}
+
+\begin{cheatbox}{Triangular Pulses (Symmetric \& Blast Ramp)}
+  \textbf{Symmetric Triangle} \vtag{peak $F_0$ at $t_0/2$; res.=0 at $2,4,6\dots$}:
+  \[
+    \DLF_{\max} \approx 1.52, \qquad
+    \DLF_{\text{res}} = \frac{4}{\pi(t_0/\tau_n)}\sin^2\!\left(\frac{\pi t_0}{2\tau_n}\right)
+  \]
+  \textbf{Decaying Ramp} \vtag{$F_0(1-t/t_0)$, Rao Ex.\,4.13, $\max\approx 1.55$}:
+  \[
+    \begin{aligned}
+      \frac{x_1(t)}{\delta_{\text{st}}} &= 1 - \frac{t}{t_0} - \cos\omega_n t + \frac{\sin\omega_n t}{\omega_n t_0} \\
+      \DLF_{\text{res}} &= \frac{\sqrt{(1-\cos\omega_n t_0)^2 + (\omega_n t_0 - \sin\omega_n t_0)^2}}{\omega_n t_0}
+    \end{aligned}
+  \]
+\end{cheatbox}
+
+% =========================================================================
+% SECTION 7: MASTER COMPARISON & ASYMPTOTIC LIMITS
+% =========================================================================
+\CheatSection{7. Asymptotic Limits \& Pulse Comparison}
+
+\begin{cheatbox}{Canonical Maximax SRS Comparison}
+  \begingroup\setlength{\tabcolsep}{1.8pt}%
+  \begin{tabularx}{\linewidth}{@{}l c c c c c@{}}
+    \toprule
+    \textbf{Pulse} & $\mathcal{I}/(F_0 t_0)$ & \textbf{Slope} & $\DLF_{\max}$ & \textbf{Static} & \textbf{Res.=0} \\
+    \midrule
+    Rect. & $1$ & $2\pi\,(6.28)$ & $2.00$ & $2.0$ & $1,2,3\dots$ \\
+    Half-Sine & $2/\pi\,(0.64)$ & $4.00$ & $1.77$ & $1.0$ & $1.5,2.5\dots$ \\
+    Sym.\ Tri. & $1/2\,(0.50)$ & $\pi\,(3.14)$ & $1.52$ & $1.0$ & $2,4,6\dots$ \\
+    \bottomrule
+  \end{tabularx}
+  \endgroup
+\end{cheatbox}
+
+\begin{cheatbox}{Three Asymptotic Regimes}
+  \begin{itemize}
+    \item \textbf{Impulsive} ($t_0/\tau_n \ll 1$, typ.\ $<0.25$): Mass barely moves during pulse; impulse $\mathcal{I}=\int_0^{t_0} F\,dt = m\dot{x}(0^+)$ sets kinetic energy $\frac{1}{2}kx_{\max}^2 = \frac{\mathcal{I}^2}{2m}$:
+    \[
+      x_{\max} = \frac{\mathcal{I}}{m\omega_n}, \qquad
+      \DLF = 2\pi\!\left(\frac{\mathcal{I}}{F_0 t_0}\right)\!\left(\frac{t_0}{\tau_n}\right)
+      \quad \vtag{shape irrelevant}
+    \]
+    \item \textbf{Dynamic Resonance} ($0.5 \le t_0/\tau_n \le 2.4$): Constructive phase addition produces peak overshoot ($1.52$--$2.00$).
+    \item \textbf{Quasi-Static} ($t_0/\tau_n \gg 1$, typ.\ $>3.0$): Smooth pulses track static equilibrium $x(t)\approx F(t)/k$ ($\DLF_{\text{pri}}\to 1.0$, $\DLF_{\text{res}}\to 0$). Step-discontinuous Rectangular holds plateau $2.0$.
+  \end{itemize}
+\end{cheatbox}
+
+\begin{cheatbox}{Master 3-Pulse SRS \& Asymptotic Zones}
+  \centering
+  \includegraphics[width=0.98\linewidth,keepaspectratio]{figs/fig3_asymptotic_master.png}
+  \CheatFigCap{Origin slopes $(2\pi, 4, \pi)$ govern impulsive zone; smooth pulses converge to $1.0$.}
+\end{cheatbox}
+
+% =========================================================================
+% SECTION 8: WORKFLOWS & SIGN / NOTATION TRAPS
+% =========================================================================
+\CheatSection{8. Workflows \& Sign / Notation Traps}
+
+\begin{workflowbox}{Workflow 1: SRS Peak Response \& Stress Check}
+  \begin{enumerate}
+    \item Idealize continuous structure to SDOF ($m_{\text{eq}}, k, \omega_n, \tau_n$).
+    \item Compute $t_0/\tau_n$ (or $r=\tau_n/(2t_0)$) and classify regime.
+    \item Evaluate $\DLF = \max(\DLF_{\text{pri}}, \DLF_{\text{res}})$ (or impulsive $\mathcal{I}/(m\omega_n\delta_{\text{st}})$).
+    \item Compute $x_{\max}=\DLF\,\delta_{\text{st}}$, $F_{\text{dyn}}=kx_{\max}=\DLF\,F_0$ (or $\DLF\,m_{\text{eq}}a_{\max}$), and verify $\sigma_{\max} = M_{\max}c/I \le \sigma_{\text{allow}}$.
+  \end{enumerate}
+\end{workflowbox}
+
+\begin{workflowbox}{Workflow 2: Arbitrary Pulse Dual-Era Method}
+  \begin{enumerate}
+    \item Integrate Era 1 Duhamel $x_1(t)$ on $[0,t_0]$; find $\max|x_1(t)|$ via $\dot{x}_1(t_m)=0$ and boundary $t_0$.
+    \item Evaluate terminal hand-off state $x(t_0)$ and $\dot{x}(t_0)$.
+    \item Compute Era 2 amplitude $|x_2|_{\max}=\sqrt{x(t_0)^2 + (\dot{x}(t_0)/\omega_n)^2}$.
+    \item Normalize by $\delta_{\text{st}}=F_0/k$ and set $\DLF = \max(\DLF_{\text{pri}}, \DLF_{\text{res}})$.
+  \end{enumerate}
+\end{workflowbox}
+
+\begin{trapbox}{Sign, Notation \& Edge-Case Traps}
+  \begin{itemize}
+    \item \textbf{$r$ vs.\ $\beta$ inversion}: Slide 12 uses $r = \omega/\omega_n = \tau_n/(2t_0)$; Part 3 uses $\beta = t_0/\tau_n$, so $r = 1/(2\beta)$.
+    \item \textbf{Half-Sine $0/0$ trap at $t_0/\tau_n = 0.5$}: $\DLF_{\text{res}}(0.5)$ is $0/0$, \textbf{not zero}! L'H\^opital gives $\pi/2 \approx 1.571$. True zeros start at $1.5, 2.5, 3.5, \dots$
+    \item \textbf{Base vs.\ absolute response}: $F_{\text{eff}}=-m\ddot{y}(t)$ yields \emph{relative} deflection $z=x-y$ (bending/clearance); absolute acceleration ($\zeta=0$) is $\ddot{x}_{\text{abs}} = -\omega_n^2 z$.
+    \item \textbf{Triangle conventions}: Slide 14 uses Symmetric ($\max 1.52$); Rao Ex.\,4.13 uses Decaying Ramp ($\max 1.55$). Both have $\mathcal{I}=\frac{1}{2}F_0 t_0$ and impulsive slope $\pi$.
+    \item \textbf{Rectangular plateau}: Instant $t=0^+$ step prevents decay to $1.0$; $\DLF=2.0$ holds for all $t_0/\tau_n \ge 0.5$.
+  \end{itemize}
+\end{trapbox}
+
+\begin{cheatbox}{Quick Reference: Symbols \& Base-Shock Conversions}
+  \begin{tabularx}{\linewidth}{@{}l L@{}}
+    \toprule
+    \textbf{Symbol} & \textbf{Definition / Identity} \\
+    \midrule
+    $\delta_{\text{st}}$ & $F_0/k$ (force) or $a_{\max}/\omega_n^2$ (base shock) \\
+    $\beta,\, r$ & $\beta = t_0/\tau_n$, $\;r = \omega/\omega_n = \tau_n/(2t_0) = 1/(2\beta)$ \\
+    $S_a$ & Spectral accel.\ $\approx \omega_n^2 x_{\max} = \DLF\cdot a_{\max}$ \vtag{$\zeta=0$} \\
+    $\mathcal{I}$ & Net pulse impulse $\int_0^{t_0} F(t)\,dt = \Delta(m\dot{x})$ \\
+    \bottomrule
+  \end{tabularx}
+\end{cheatbox}
+
+\end{multicols}
+\end{document}

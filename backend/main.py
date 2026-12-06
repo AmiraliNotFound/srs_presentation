@@ -10,6 +10,7 @@ import io
 import json
 import os
 import re
+import time
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
@@ -50,6 +51,8 @@ SESSION_SECRET = os.environ.get(
 AUDIENCE_COOKIE = "srs_audience_session"
 MANAGER_COOKIE = "srs_manage_auth"
 REMOTE_COOKIE = "srs_remote_auth"
+
+PRESENTATION_TIMER_SECONDS = 15 * 60
 
 STUDENT_ID_RE = re.compile(r"^\d{6,12}$")
 
@@ -171,6 +174,42 @@ QUIZ_DEFINITIONS: dict[str, dict[str, Any]] = {
     },
 }
 
+# Server-side registry for presenter-only interlude videos.
+# Students never receive these via /api/slides; YouTube URLs are broadcast
+# strictly while that specific video interlude is active on the presenter stage.
+ADDITIONAL_VIDEOS: dict[str, dict[str, Any]] = {
+    "VID-01": {
+        "id": "VID-01",
+        "title": "Static vs. Dynamic Load",
+        "subtitle": "30 lb Static Hold vs. Dynamic Drop Impact",
+        "afterSlideId": "SLIDE-03C",
+        "afterSlideNum": 5,
+        "speaker": "person1",
+        "speakerShort": "A. Navidi",
+        "youtubeUrl": "https://youtu.be/qMyw-6bDbTs",
+    },
+    "VID-02": {
+        "id": "VID-02",
+        "title": "Zero Residual Vibration",
+        "subtitle": "Experimental Cancellation Demonstration",
+        "afterSlideId": "SLIDE-11",
+        "afterSlideNum": 14,
+        "speaker": "person2",
+        "speakerShort": "S. Asadi",
+        "youtubeUrl": "https://youtu.be/bzNB46Av740",
+    },
+    "VID-03": {
+        "id": "VID-03",
+        "title": "SRS Construction",
+        "subtitle": "SDOF Resonator Ensemble to Response Spectrum",
+        "afterSlideId": "SLIDE-13",
+        "afterSlideNum": 16,
+        "speaker": "person2",
+        "speakerShort": "S. Asadi",
+        "youtubeUrl": "https://www.youtube.com/watch?v=gj3pKI37fl0",
+    },
+}
+
 
 def load_slides() -> list[dict[str, Any]]:
     if not INDEX_HTML_PATH.exists():
@@ -185,6 +224,7 @@ def load_slides() -> list[dict[str, Any]]:
         s["takeaways"] = curated.get("takeaways", [])
         s["deepDive"] = curated.get("deepDive", "")
         s["links"] = curated.get("links", [])
+        s["isClosing"] = bool(curated.get("isClosing", False))
     return slides
 
 
@@ -229,6 +269,8 @@ class PresenterStatePayload(BaseModel):
     slideNum: int | None = None
     fragmentIndex: int = -1
     totalFragments: int = 0
+    activeVideoId: str | None = None
+    videoPlaying: bool = False
 
 
 class ConnectionHub:
@@ -253,10 +295,85 @@ class ConnectionHub:
             "totalFragments": default_frags,
             "quizRevealed": {},
             "activeQuizOverride": None,
+            "activeVideoId": None,
+            "videoPlaying": False,
             "updatedAt": datetime.now(timezone.utc).isoformat(),
         }
         self.state.setdefault("quizRevealed", {})
         self.state.setdefault("activeQuizOverride", None)
+        self.state.setdefault("activeVideoId", None)
+        self.state.setdefault("videoPlaying", False)
+        self._ensure_timer_state()
+
+    def _ensure_timer_state(self) -> dict[str, Any]:
+        timer = self.state.get("presentationTimer")
+        if not isinstance(timer, dict):
+            timer = {
+                "durationSeconds": PRESENTATION_TIMER_SECONDS,
+                "running": True,
+                "startedAt": time.time(),
+                "elapsedBeforePause": 0.0,
+            }
+            self.state["presentationTimer"] = timer
+            self.persist_state()
+        else:
+            timer.setdefault("durationSeconds", PRESENTATION_TIMER_SECONDS)
+            timer.setdefault("running", True)
+            if timer.get("running") and not isinstance(timer.get("startedAt"), (int, float)):
+                timer["startedAt"] = time.time()
+            elif not timer.get("running"):
+                timer.setdefault("startedAt", None)
+            timer.setdefault("elapsedBeforePause", 0.0)
+        return timer
+
+    def timer_snapshot(self) -> dict[str, Any]:
+        timer = self._ensure_timer_state()
+        duration = int(timer.get("durationSeconds") or PRESENTATION_TIMER_SECONDS)
+        running = bool(timer.get("running", False))
+        elapsed = float(timer.get("elapsedBeforePause") or 0.0)
+        now = time.time()
+        started_at = timer.get("startedAt")
+        if running and isinstance(started_at, (int, float)):
+            elapsed += max(0.0, now - float(started_at))
+        remaining = duration - elapsed
+        return {
+            "durationSeconds": duration,
+            "remainingSeconds": round(remaining, 3),
+            "elapsedSeconds": round(elapsed, 3),
+            "running": running,
+            "serverNow": round(now, 3),
+        }
+
+    def reset_timer(self, auto_start: bool = True) -> dict[str, Any]:
+        now = time.time()
+        self.state["presentationTimer"] = {
+            "durationSeconds": PRESENTATION_TIMER_SECONDS,
+            "running": auto_start,
+            "startedAt": now if auto_start else None,
+            "elapsedBeforePause": 0.0,
+        }
+        self.state["updatedAt"] = datetime.now(timezone.utc).isoformat()
+        self.persist_state()
+        return self.timer_snapshot()
+
+    def set_timer_running(self, running: bool) -> dict[str, Any]:
+        timer = self._ensure_timer_state()
+        currently_running = bool(timer.get("running", False))
+        now = time.time()
+        if currently_running and not running:
+            started_at = timer.get("startedAt")
+            elapsed = float(timer.get("elapsedBeforePause") or 0.0)
+            if isinstance(started_at, (int, float)):
+                elapsed += max(0.0, now - float(started_at))
+            timer["elapsedBeforePause"] = elapsed
+            timer["startedAt"] = None
+            timer["running"] = False
+        elif not currently_running and running:
+            timer["startedAt"] = now
+            timer["running"] = True
+        self.state["updatedAt"] = datetime.now(timezone.utc).isoformat()
+        self.persist_state()
+        return self.timer_snapshot()
 
     def persist_state(self) -> None:
         db.save_state("hub_state", self.state)
@@ -300,10 +417,29 @@ class ConnectionHub:
             snap[qid] = item
         return snap
 
+    def active_video_payload(self) -> dict[str, Any] | None:
+        vid_id = self.state.get("activeVideoId")
+        vdef = ADDITIONAL_VIDEOS.get(vid_id) if vid_id else None
+        if not vdef:
+            return None
+        return {
+            "id": vdef["id"],
+            "title": vdef["title"],
+            "subtitle": vdef["subtitle"],
+            "afterSlideId": vdef["afterSlideId"],
+            "afterSlideNum": vdef["afterSlideNum"],
+            "speaker": vdef["speaker"],
+            "speakerShort": vdef["speakerShort"],
+            "youtubeUrl": vdef["youtubeUrl"],
+            "playing": bool(self.state.get("videoPlaying", False)),
+        }
+
     def public_payload(self) -> dict[str, Any]:
         return {
             "type": "STATE_SYNC",
             "state": self.state,
+            "timer": self.timer_snapshot(),
+            "activeVideo": self.active_video_payload(),
             "quizzes": self.quiz_snapshot(include_answers=False),
             "audienceCount": self.active_audience_count(),
             "presenterConnected": len(self.presenters) > 0,
@@ -317,12 +453,22 @@ class ConnectionHub:
         return {
             "type": "MANAGER_SYNC",
             "state": self.state,
+            "timer": self.timer_snapshot(),
+            "activeVideo": self.active_video_payload(),
             "quizzes": self.quiz_snapshot(include_answers=True),
             "audienceCount": len(online_counts),
             "totalRegistered": len(roster),
             "roster": roster,
             "events": events,
         }
+
+    def apply_video_state(self, vid_id: str | None, playing: bool) -> None:
+        if vid_id and vid_id in ADDITIONAL_VIDEOS:
+            self.state["activeVideoId"] = vid_id
+            self.state["videoPlaying"] = bool(playing)
+        else:
+            self.state["activeVideoId"] = None
+            self.state["videoPlaying"] = False
 
     def apply_slide_change(self, data: dict[str, Any]) -> None:
         idx = self.state["slideIndex"]
@@ -346,6 +492,7 @@ class ConnectionHub:
         self.state["totalFragments"] = int(
             data.get("totalFragments", len(slide["steps"]) if slide else 0)
         )
+        self.apply_video_state(data.get("activeVideoId"), bool(data.get("videoPlaying", False)))
         self.state["updatedAt"] = datetime.now(timezone.utc).isoformat()
         self.persist_state()
 
@@ -581,6 +728,7 @@ async def audience_login(payload: LoginPayload, request: Request) -> JSONRespons
         },
         "token": token,
         "state": hub.state,
+        "activeVideo": hub.active_video_payload(),
         "quizzes": hub.quiz_snapshot(include_answers=False),
     }
     resp = JSONResponse(content=body)
@@ -765,6 +913,25 @@ async def manage_quiz_push(
     return {"ok": True, "activeQuizOverride": qid}
 
 
+@app.post("/api/manage/timer/reset")
+async def manage_timer_reset(request: Request, key: str = Query(default="")) -> dict[str, Any]:
+    _require_manager(request, key)
+    timer = hub.reset_timer(auto_start=True)
+    await hub.broadcast_remotes()
+    await hub.broadcast_managers()
+    return {"ok": True, "timer": timer}
+
+
+@app.post("/api/manage/timer/toggle")
+async def manage_timer_toggle(request: Request, key: str = Query(default="")) -> dict[str, Any]:
+    _require_manager(request, key)
+    current = hub._ensure_timer_state()
+    timer = hub.set_timer_running(not bool(current.get("running", False)))
+    await hub.broadcast_remotes()
+    await hub.broadcast_managers()
+    return {"ok": True, "timer": timer}
+
+
 @app.post("/api/manage/student/{student_id}/kick")
 async def manage_kick_student(
     student_id: str, request: Request, key: str = Query(default="")
@@ -878,7 +1045,17 @@ async def remote_page(request: Request, key: str = Query(default="")) -> Respons
 @app.get("/api/remote/state")
 async def remote_state(request: Request, key: str = Query(default="")) -> dict[str, Any]:
     _require_remote(request, key)
-    return hub.public_payload()
+    payload = hub.public_payload()
+    payload["interludes"] = [
+        {
+            "id": v["id"],
+            "title": v["title"],
+            "afterSlideId": v["afterSlideId"],
+            "afterSlideNum": v["afterSlideNum"],
+        }
+        for v in ADDITIONAL_VIDEOS.values()
+    ]
+    return payload
 
 
 @app.post("/api/remote/cmd")
@@ -894,7 +1071,7 @@ async def remote_command(
         await hub.broadcast_all()
         return {"ok": True, "delivered": True}
 
-    if cmd not in {"next", "prev", "goto", "hud", "fullscreen"}:
+    if cmd not in {"next", "prev", "goto", "hud", "fullscreen", "video_toggle", "video_mute", "video_restart"}:
         raise HTTPException(status_code=400, detail="Unsupported remote command")
 
     delivered = await hub.relay_to_presenters(
@@ -975,18 +1152,27 @@ async def websocket_endpoint(
             if mtype == "PING":
                 if student_id:
                     db.touch_student_presence(student_id)
-                await websocket.send_json(
-                    {"type": "PONG", "audienceCount": hub.active_audience_count()}
-                )
+                pong: dict[str, Any] = {
+                    "type": "PONG",
+                    "audienceCount": hub.active_audience_count(),
+                }
+                if is_remote or is_manager:
+                    pong["timer"] = hub.timer_snapshot()
+                await websocket.send_json(pong)
             elif is_presenter and mtype == "PRESENTER_HELLO":
                 hub.presenter_caps[websocket] = bool(msg.get("remoteCapable", False))
                 await hub.broadcast_remotes()
             elif is_presenter and mtype == "SLIDE_CHANGE":
                 hub.apply_slide_change(msg.get("data") or {})
                 await hub.broadcast_all()
+            elif is_presenter and mtype == "VIDEO_STATE":
+                hub.apply_video_state(msg.get("activeVideoId"), bool(msg.get("videoPlaying", False)))
+                hub.state["updatedAt"] = datetime.now(timezone.utc).isoformat()
+                hub.persist_state()
+                await hub.broadcast_all()
             elif is_remote and mtype == "REMOTE_CMD":
                 cmd = str(msg.get("cmd") or "").lower()
-                if cmd in {"next", "prev", "goto", "hud", "fullscreen"}:
+                if cmd in {"next", "prev", "goto", "hud", "fullscreen", "video_toggle", "video_mute", "video_restart"}:
                     delivered = await hub.relay_to_presenters(
                         {
                             "type": "REMOTE_CMD",
@@ -1018,6 +1204,15 @@ async def websocket_endpoint(
                     hub.state["activeQuizOverride"] = qid
                     hub.persist_state()
                     await hub.broadcast_all()
+            elif is_manager and mtype == "TIMER_RESET":
+                hub.reset_timer(auto_start=True)
+                await hub.broadcast_remotes()
+                await hub.broadcast_managers()
+            elif is_manager and mtype == "TIMER_TOGGLE":
+                current = hub._ensure_timer_state()
+                hub.set_timer_running(not bool(current.get("running", False)))
+                await hub.broadcast_remotes()
+                await hub.broadcast_managers()
             elif not is_presenter and not is_manager and not is_remote and student_id:
                 if mtype == "SLIDE_VIEW":
                     idx = int(msg.get("slideIndex", 0))
@@ -1063,8 +1258,9 @@ async def mobile_alias() -> FileResponse:
 
 
 @app.get("/")
-async def root_redirect() -> RedirectResponse:
-    return RedirectResponse(url="/index.html")
+async def root_redirect(request: Request) -> RedirectResponse:
+    target = f"/index.html?{request.url.query}" if request.url.query else "/index.html"
+    return RedirectResponse(url=target)
 
 
 if PRESENTATION_DIR.exists():
