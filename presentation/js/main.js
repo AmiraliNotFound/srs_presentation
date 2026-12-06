@@ -34,6 +34,7 @@ class PresentationController {
     this.hudScene = document.getElementById('hud-scene');
 
     // Minimal Floating Deck Status HUD (65" TV Minimalist Indicator)
+    this.deckLogos = document.getElementById('deck-logos');
     this.deckStatus = document.getElementById('deck-status');
     this.speakerBadge = document.getElementById('speaker-badge');
     this.slideCounter = document.getElementById('slide-counter');
@@ -72,6 +73,7 @@ class PresentationController {
     this.initCursorHiding();
     this.initKaTeX();
     this.startPresentationClock();
+    this.initCompanionSocket();
 
     // Activate initial slide
     this.goToSlide(0, false);
@@ -359,6 +361,9 @@ class PresentationController {
       const video = slide.querySelector('video.stage-video') || slide.querySelector('video');
       if (video) video.play();
     }
+
+    this.syncFooterVisibility(slide);
+    this.dispatchSlideChangeEvent(slide, steps.length);
   }
 
   /**
@@ -399,6 +404,9 @@ class PresentationController {
         video.pause();
       }
     }
+
+    this.syncFooterVisibility(slide);
+    this.dispatchSlideChangeEvent(slide, steps.length);
   }
 
   /**
@@ -506,9 +514,29 @@ class PresentationController {
   }
 
   /**
+   * Hides both bottom corner overlays (#deck-logos, #deck-status) when a slide step
+   * requests a clean closing view (data-hide-footer="true").
+   */
+  syncFooterVisibility(slide) {
+    const hideFooter = Boolean(slide) && Array.from(slide.querySelectorAll('.step.visible, .fragment.visible'))
+      .some((el) => el.dataset.hideFooter === 'true');
+    if (this.deckLogos) {
+      this.deckLogos.classList.toggle('is-hidden', this.currentSlideIndex === 0);
+      this.deckLogos.classList.toggle('footer-faded', hideFooter);
+    }
+    if (this.deckStatus) {
+      this.deckStatus.classList.toggle('footer-faded', hideFooter);
+    }
+  }
+
+  /**
    * Updates hidden presenter rehearsal HUD metrics and minimalist on-screen indicator.
    */
   updateHUD(slide) {
+    // 0. Show monochrome University & Faculty logos on bottom-left after Slide 01,
+    //    and fade out footer overlays on closing steps marked data-hide-footer="true".
+    this.syncFooterVisibility(slide);
+
     // 1. Update Minimal Floating Deck Status Indicator (65" TV / 6-Meter Readability)
     if (this.speakerBadge || this.slideCounter || this.slideNumInput) {
       const speakerAttr = (slide.dataset.speaker || '').toLowerCase();
@@ -836,6 +864,7 @@ class PresentationController {
    */
   dispatchSlideChangeEvent(slide, totalFragments = 0) {
     const payload = {
+      slideIndex: this.currentSlideIndex,
       slideId: slide.dataset.slideId,
       slideNum: parseInt(slide.dataset.slideNum, 10),
       speaker: slide.dataset.speaker,
@@ -856,7 +885,103 @@ class PresentationController {
 
     if (window.SRS_SOCKET && window.SRS_SOCKET.readyState === WebSocket.OPEN) {
       window.SRS_SOCKET.send(JSON.stringify({ type: 'SLIDE_CHANGE', data: payload }));
+    } else if (this.companionKey && this.companionHttpBase) {
+      fetch(`${this.companionHttpBase}/api/presenter/state?key=${encodeURIComponent(this.companionKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }).catch(() => {});
     }
+  }
+
+  /**
+   * Optional Presenter WebSocket Bridge (?presenter=KEY [&remote=https://domain]).
+   * Stays completely inactive during normal local playback.
+   */
+  initCompanionSocket() {
+    const params = new URLSearchParams(window.location.search);
+    const paramKey = params.get('presenter');
+    const paramRemote = params.get('remote');
+
+    if (paramKey) {
+      try { sessionStorage.setItem('srs_presenter_key', paramKey); } catch {}
+      try { localStorage.setItem('srs_presenter_key', paramKey); } catch {}
+    }
+    if (paramRemote) {
+      try { sessionStorage.setItem('srs_companion_remote', paramRemote); } catch {}
+      try { localStorage.setItem('srs_companion_remote', paramRemote); } catch {}
+    }
+
+    const key = paramKey || (() => {
+      try { return sessionStorage.getItem('srs_presenter_key') || localStorage.getItem('srs_presenter_key'); } catch { return null; }
+    })();
+    if (!key) return;
+
+    // Strip secret presenter token from address bar immediately
+    if (paramKey && window.history && window.history.replaceState) {
+      params.delete('presenter');
+      const cleanQuery = params.toString();
+      const cleanUrl = window.location.pathname + (cleanQuery ? `?${cleanQuery}` : '') + window.location.hash;
+      window.history.replaceState({}, '', cleanUrl);
+    }
+
+    const remoteOrigin = (paramRemote || (() => {
+      try { return sessionStorage.getItem('srs_companion_remote') || localStorage.getItem('srs_companion_remote'); } catch { return null; }
+    })() || window.location.origin).replace(/\/+$/, '');
+    this.companionKey = key;
+    this.companionHttpBase = remoteOrigin;
+
+    const wsBase = remoteOrigin.replace(/^http/i, 'ws');
+    const wsUrl = `${wsBase}/ws?role=presenter&key=${encodeURIComponent(key)}`;
+
+    const connect = () => {
+      try {
+        const ws = new WebSocket(wsUrl);
+        window.SRS_SOCKET = ws;
+
+        ws.addEventListener('open', () => {
+          console.log('[SRS Engine] Companion WebSocket connected.');
+          ws.send(JSON.stringify({ type: 'PRESENTER_HELLO', remoteCapable: true }));
+          const activeSlide = this.slides[this.currentSlideIndex];
+          if (activeSlide) {
+            const steps = activeSlide.querySelectorAll('.fragment, .step');
+            this.dispatchSlideChangeEvent(activeSlide, steps.length);
+          }
+          clearInterval(this._wsPingTimer);
+          this._wsPingTimer = setInterval(() => {
+            if (ws.readyState === WebSocket.OPEN) {
+              ws.send(JSON.stringify({ type: 'PING' }));
+            }
+          }, 20000);
+        });
+
+        ws.addEventListener('message', (evt) => {
+          try {
+            const msg = JSON.parse(evt.data);
+            if (typeof msg.audienceCount === 'number' && this.hud) {
+              this.hud.dataset.audienceCount = String(msg.audienceCount);
+            }
+            if (msg.type === 'REMOTE_CMD') {
+              const cmd = msg.cmd;
+              if (cmd === 'next') this.next();
+              else if (cmd === 'prev') this.prev();
+              else if (cmd === 'goto' && typeof msg.slideIndex === 'number') this.goToSlide(msg.slideIndex);
+              else if (cmd === 'hud') this.togglePresenterHud();
+              else if (cmd === 'fullscreen') this.toggleFullscreen();
+            }
+          } catch {}
+        });
+
+        ws.addEventListener('close', () => {
+          clearInterval(this._wsPingTimer);
+          setTimeout(connect, 3000);
+        });
+      } catch (err) {
+        console.warn('[SRS Engine] Companion socket unavailable:', err);
+      }
+    };
+
+    connect();
   }
 
   /**

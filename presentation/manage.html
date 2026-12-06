@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <title>Audience Manager — SRS Presentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="./css/manage.css">
+</head>
+<body>
+  <div class="mgr-shell">
+    <header class="mgr-header">
+      <div class="mgr-brand">
+        <div class="brand-logos">
+          <img src="assets/images/logo_eng_gray.png" alt="ENG" class="brand-logo">
+          <img src="assets/images/logo_ut_gray.png" alt="UT" class="brand-logo">
+        </div>
+        <h1 class="mgr-title">Audience &amp; Quiz Console</h1>
+      </div>
+      <div class="mgr-header-actions">
+        <span id="ws-badge" class="ws-badge connecting">Connecting…</span>
+        <a href="/api/manage/export.csv" class="btn-outline">Export CSV</a>
+        <a href="/mobile" target="_blank" rel="noopener" class="btn-outline">Companion &nearr;</a>
+      </div>
+    </header>
+
+    <!-- Minimal HUD Metrics -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">ONLINE</div>
+        <div id="kpi-online" class="kpi-value green">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">REGISTERED</div>
+        <div id="kpi-total" class="kpi-value cyan">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">LIVE SLIDE</div>
+        <div id="kpi-slide" class="kpi-value white">SLIDE-01</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">RESPONSES</div>
+        <div id="kpi-votes" class="kpi-value amber">0</div>
+      </div>
+    </section>
+
+    <hr class="hairline">
+
+    <!-- Quiz Control Panels -->
+    <section class="section-block">
+      <div class="section-head">
+        <h2>Live Quiz Controls</h2>
+        <span class="section-sub">Push a quiz live, reveal answers, or reset votes.</span>
+      </div>
+      <div id="quiz-grid" class="quiz-grid"></div>
+    </section>
+
+    <hr class="hairline">
+
+    <!-- Student Roster & Tracking -->
+    <section class="section-block">
+      <div class="section-head">
+        <h2>Audience Roster</h2>
+        <div class="roster-filters">
+          <input id="search-input" type="search" placeholder="Search ID or Name…" class="search-input">
+          <select id="filter-select" class="filter-select">
+            <option value="all">All</option>
+            <option value="students">Enrolled Students</option>
+            <option value="guests">Prof / TA Guests</option>
+            <option value="online">Online Now</option>
+            <option value="answered">Answered Quiz</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="roster-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Status</th>
+              <th>Viewing</th>
+              <th>Activity</th>
+              <th>QUIZ-01</th>
+              <th>QUIZ-02</th>
+              <th>Score</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="roster-body">
+            <tr><td colspan="8" class="empty-cell">Waiting for students to sign in…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <hr class="hairline">
+
+    <!-- Recent Event Stream -->
+    <section class="section-block">
+      <div class="section-head">
+        <h2>Activity Log</h2>
+        <span class="section-sub">Logins, quiz answers, slide views &amp; link clicks</span>
+      </div>
+      <div id="event-feed" class="event-feed"></div>
+    </section>
+  </div>
+
+  <script src="./js/manage.js"></script>
+</body>
+</html>

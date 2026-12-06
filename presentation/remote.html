@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#000000">
+  <title>Presenter Remote — SRS</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="./css/remote.css">
+</head>
+<body>
+  <div id="remote-shell" class="remote-shell">
+    <!-- Top Single-Line HUD -->
+    <header class="remote-header">
+      <div class="deck-link-status">
+        <img src="assets/images/logo_ut_gray.png" alt="UT" class="brand-logo">
+        <span id="deck-dot" class="deck-dot offline"></span>
+        <span id="deck-status-text" class="mono-dim">Deck Offline</span>
+      </div>
+
+      <div class="header-right">
+        <span id="slide-timer" class="slide-timer">01:00</span>
+        <button id="btn-jump" class="counter-btn" type="button" title="Jump to slide">
+          <span id="slide-counter">01 / 26</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Current Slide & Next Step Preview -->
+    <section class="context-stage" id="swipe-area">
+      <div class="meta-line">
+        <span id="speaker-name" class="speaker-name p1">A. Navidi</span>
+        <span id="slide-tag" class="slide-tag">SLIDE-01</span>
+      </div>
+
+      <h1 id="slide-title" class="slide-title">Shock Response Spectrum</h1>
+
+      <div id="step-progress" class="step-progress" aria-hidden="true"></div>
+      <div id="next-preview" class="next-preview">Next &rsaquo; —</div>
+
+      <details id="cue-wrap" class="cue-wrap hidden">
+        <summary class="cue-toggle">Speaker Cue</summary>
+        <p id="cue-body" class="cue-body"></p>
+      </details>
+    </section>
+
+    <!-- Giant Hairline Touch Controls -->
+    <section class="pad-stage" aria-label="Slide Navigation Controls">
+      <button id="btn-prev" class="pad-btn pad-prev" type="button" aria-label="Previous">
+        <span class="pad-arrow">&lsaquo;</span>
+        <span class="pad-label">PREV</span>
+      </button>
+      <button id="btn-next" class="pad-btn pad-next" type="button" aria-label="Next">
+        <span class="pad-arrow">&rsaquo;</span>
+        <span class="pad-label">NEXT</span>
+      </button>
+    </section>
+
+    <!-- Minimal Bottom Shortcut & Hardware Key Strip -->
+    <footer class="remote-footer">
+      <button id="btn-arm-vol" class="util-btn" type="button" title="Arm Bluetooth / Media Keys">
+        Media Keys: <span id="vol-arm-state">Off</span>
+      </button>
+      <button id="btn-vol-dir" class="util-btn" type="button" title="Swap Volume / Clicker Up-Down direction">
+        <span id="vol-dir-label">Vol+ &rarr; Next</span>
+      </button>
+      <button id="btn-hud" class="util-btn" type="button">HUD</button>
+      <button id="btn-fs" class="util-btn" type="button">FS</button>
+      <button id="btn-quiz" class="util-btn amber hidden" type="button">Quiz</button>
+    </footer>
+  </div>
+
+  <!-- Minimal Pure-Black Slide Index Sheet -->
+  <div id="jump-drawer" class="drawer-backdrop hidden" aria-hidden="true">
+    <div class="drawer-sheet" role="dialog" aria-label="Jump to Slide">
+      <div class="drawer-header">
+        <span class="drawer-title">Jump Slide</span>
+        <button id="btn-close-jump" class="drawer-close" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div id="jump-list" class="drawer-list"></div>
+    </div>
+  </div>
+
+  <script src="./js/remote.js"></script>
+</body>
+</html>

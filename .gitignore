@@ -48,3 +48,7 @@ node_modules/
 dist/
 build/
 .npm/
+
+# Local VPS credentials & runtime database (never commit secrets or live data)
+.agents/skills/srs-vps-ops/.env
+backend/data/

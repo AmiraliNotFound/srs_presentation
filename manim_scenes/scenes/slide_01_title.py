@@ -18,6 +18,9 @@ Visual Choreography:
 
 from manim import *
 import numpy as np
+from pathlib import Path
+
+ASSETS_IMG_DIR = Path(__file__).resolve().parents[2] / "presentation" / "assets" / "images"
 
 
 BG_BLACK   = ManimColor("#000000")
@@ -48,27 +51,43 @@ def make_title_group():
 
 
 def make_top_institution_header():
-    """Creates the University of Tehran & Department header at the top of the slide."""
+    """Creates the University of Tehran, Department, Prof. name & flanking logos top ribbon."""
     univ_header = Tex(
         r"\textsc{University of Tehran}",
         font_size=26,
         color=UT_BLUE,
-    ).move_to([0, 3.42, 0])
+    ).move_to([0, 3.55, 0])
 
     dept_header = Tex(
         r"Department of Mechanical Engineering \quad $\bullet$ \quad Mechanical Vibrations",
         font_size=19,
         color=DEPT_MUTED,
-    ).next_to(univ_header, DOWN, buff=0.10)
+    ).next_to(univ_header, DOWN, buff=0.09)
+
+    prof_header = Tex(
+        r"Instructor: Prof.\ Yousofi Koma",
+        font_size=19,
+        color=TEXT_MUTED,
+    ).next_to(dept_header, DOWN, buff=0.08)
 
     header_rule = Line(
-        start=LEFT * 5.8,
-        end=RIGHT * 5.8,
+        start=LEFT * 5.9,
+        end=RIGHT * 5.9,
         color=UT_BLUE,
         stroke_width=1.5,
-    ).next_to(dept_header, DOWN, buff=0.14)
+    ).next_to(prof_header, DOWN, buff=0.13)
 
-    return univ_header, dept_header, header_rule
+    ribbon_mid_y = 0.5 * (univ_header.get_top()[1] + prof_header.get_bottom()[1]) + 0.03
+
+    logo_ut = ImageMobject(str(ASSETS_IMG_DIR / "logo_ut_blue.png"))
+    logo_ut.set_height(0.82)
+    logo_ut.move_to([-5.32, ribbon_mid_y, 0])
+
+    logo_eng = ImageMobject(str(ASSETS_IMG_DIR / "logo_eng_blue.png"))
+    logo_eng.set_height(0.82)
+    logo_eng.move_to([5.18, ribbon_mid_y, 0])
+
+    return univ_header, dept_header, prof_header, header_rule, logo_ut, logo_eng
 
 
 def eval_ball_physics(t):
@@ -305,13 +324,16 @@ class TitleCardSeg2(Scene):
         title_group, _, _ = make_title_group()
         self.add(title_group)
 
-        univ_header, dept_header, header_rule = make_top_institution_header()
+        univ_header, dept_header, prof_header, header_rule, logo_ut, logo_eng = make_top_institution_header()
 
         self.play(
-            title_group.animate.move_to([0, 1.92, 0]),
+            title_group.animate.move_to([0, 1.88, 0]),
             FadeIn(univ_header, shift=DOWN * 0.25),
             FadeIn(dept_header, shift=DOWN * 0.20),
+            FadeIn(prof_header, shift=DOWN * 0.15),
             GrowFromCenter(header_rule),
+            FadeIn(logo_ut, shift=DOWN * 0.20),
+            FadeIn(logo_eng, shift=DOWN * 0.20),
             run_time=1.2,
         )
         play_ball_shock_simulator(self)
@@ -323,17 +345,20 @@ class TitleCardScene(Scene):
     def construct(self):
         self.camera.background_color = BG_BLACK
         title_group, main_title, subtitle = make_title_group()
-        univ_header, dept_header, header_rule = make_top_institution_header()
+        univ_header, dept_header, prof_header, header_rule, logo_ut, logo_eng = make_top_institution_header()
 
         self.play(Write(main_title), run_time=1.8)
         self.play(FadeIn(subtitle, shift=UP * 0.20), run_time=0.9)
         self.wait(1.5)
 
         self.play(
-            title_group.animate.move_to([0, 1.92, 0]),
+            title_group.animate.move_to([0, 1.88, 0]),
             FadeIn(univ_header, shift=DOWN * 0.25),
             FadeIn(dept_header, shift=DOWN * 0.20),
+            FadeIn(prof_header, shift=DOWN * 0.15),
             GrowFromCenter(header_rule),
+            FadeIn(logo_ut, shift=DOWN * 0.20),
+            FadeIn(logo_eng, shift=DOWN * 0.20),
             run_time=1.2,
         )
         play_ball_shock_simulator(self)

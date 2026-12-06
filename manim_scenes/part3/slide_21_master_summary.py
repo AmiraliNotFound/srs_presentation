@@ -11,11 +11,14 @@ Allocated Time: 60 s
   - 65" TV readability: ALL equations and labels >= 34-44pt
   - Exact consistency across all 3 Case Studies (Case 2 aligned to zeta = 0 replacement spec:
     k < 365 kN/m, Sa = 0.26g < 1.0g, N_min = 0.74 mg > 0)
-  - 4 Presenter-Paced Stops (Cuepoints: 3.4, 6.8, 10.2, 13.8)
+  - 5 Presenter-Paced Stops (Cuepoints: 3.4, 6.8, 10.2, 13.8, 18.2)
 """
 
+from pathlib import Path
 from manim import *
 from manim.utils.rate_functions import ease_out_cubic, there_and_back
+
+ASSETS_IMG_DIR = Path(__file__).resolve().parents[2] / "presentation" / "assets" / "images"
 
 
 class MasterSummaryScene(Scene):
@@ -31,6 +34,7 @@ class MasterSummaryScene(Scene):
         GREEN_PASS  = ManimColor("#83C167")   # Pass / Certified Safe verdicts
         TEXT_WHITE  = ManimColor("#FFFFFF")   # Primary values & title
         SLATE       = ManimColor("#B0B8C4")   # Secondary text
+        DEPT_MUTED  = ManimColor("#94A3B8")   # Department subtitle
         DIM         = ManimColor("#475569")   # Subtle column dividers
 
         # ------------------------------------------------------------------
@@ -108,19 +112,57 @@ class MasterSummaryScene(Scene):
         # ------------------------------------------------------------------
         qa_tex = Tex(
             r"\textbf{Open for Questions}",
-            font_size=40,
+            font_size=42,
             color=TEXT_WHITE,
-        ).move_to([0.0, -2.42, 0.0])
+        ).move_to([0.0, -2.76, 0.0])
         qa_frame = SurroundingRectangle(
-            qa_tex, color=UT_BLUE, buff=0.24, corner_radius=0.14, stroke_width=2.8
+            qa_tex, color=UT_BLUE, buff=0.25, corner_radius=0.14, stroke_width=2.8
         )
         qa_group = VGroup(qa_tex, qa_frame)
 
-        ut_footer = Tex(
-            r"University of Tehran",
+        # ------------------------------------------------------------------
+        # CUEPOINT 4: CLOSING THANK-YOU CARD WITH BLUE LOGOS (13.8s -> 18.2s)
+        # ------------------------------------------------------------------
+        logo_ut = ImageMobject(str(ASSETS_IMG_DIR / "logo_ut_blue.png"))
+        logo_ut.set_height(1.16)
+        logo_ut.move_to([-0.92, 2.02, 0.0])
+
+        logo_eng = ImageMobject(str(ASSETS_IMG_DIR / "logo_eng_blue.png"))
+        logo_eng.set_height(1.16)
+        logo_eng.move_to([1.06, 2.02, 0.0])
+
+        logo_sep = Line(
+            [0.0, 1.50, 0.0],
+            [0.0, 2.54, 0.0],
+            color=DIM,
+            stroke_width=1.6,
+            stroke_opacity=0.65,
+        )
+
+        thanks_title = Tex(
+            r"\textbf{Thank You for Your Attention}",
+            font_size=56,
+            color=TEXT_WHITE,
+        ).move_to([0.0, 0.42, 0.0])
+
+        thanks_rule = Line(
+            LEFT * 4.4,
+            RIGHT * 4.4,
+            color=UT_BLUE,
+            stroke_width=2.0,
+        ).next_to(thanks_title, DOWN, buff=0.34)
+
+        ut_closing = Tex(
+            r"\textsc{University of Tehran}",
             font_size=34,
-            color=SLATE,
-        ).move_to([0.0, -3.42, 0.0])
+            color=UT_BLUE,
+        ).next_to(thanks_rule, DOWN, buff=0.38)
+
+        dept_closing = Tex(
+            r"Department of Mechanical Engineering \quad $\bullet$ \quad Mechanical Vibrations",
+            font_size=22,
+            color=DEPT_MUTED,
+        ).next_to(ut_closing, DOWN, buff=0.16)
 
         # ==================================================================
         # 3. TIMELINE & EXACT PRESENTER CUEPOINTS (3.4, 6.8, 10.2, 13.8)
@@ -182,7 +224,6 @@ class MasterSummaryScene(Scene):
         self.play(
             Write(qa_tex),
             Create(qa_frame),
-            FadeIn(ut_footer, shift=UP * 0.10),
             run_time=1.5,
             rate_func=ease_out_cubic,
         )
@@ -196,5 +237,33 @@ class MasterSummaryScene(Scene):
         )
         self.wait(0.9)  # Exact Cuepoint 3 = 13.8s
 
-        # Settling buffer (13.8s -> 14.5s)
+        # --- CUEPOINT 4 (13.8s -> 18.2s): Clear Stage & Thank You Finale ---
+        self.play(
+            FadeOut(title),
+            FadeOut(div_l),
+            FadeOut(div_r),
+            FadeOut(case1_group),
+            FadeOut(case2_group),
+            FadeOut(case3_group),
+            FadeOut(qa_group),
+            run_time=0.7,
+        )
+        self.play(
+            FadeIn(logo_ut, shift=DOWN * 0.15),
+            FadeIn(logo_eng, shift=DOWN * 0.15),
+            Create(logo_sep),
+            Write(thanks_title),
+            GrowFromCenter(thanks_rule),
+            run_time=1.8,
+            rate_func=ease_out_cubic,
+        )
+        self.play(
+            FadeIn(ut_closing, shift=UP * 0.12),
+            FadeIn(dept_closing, shift=UP * 0.10),
+            run_time=0.9,
+            rate_func=ease_out_cubic,
+        )
+        self.wait(1.0)  # Exact Cuepoint 4 = 18.2s
+
+        # Settling buffer (18.2s -> 18.9s)
         self.wait(0.7)

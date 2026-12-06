@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>SRS Companion — University of Tehran</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="./css/mobile.css">
+</head>
+<body>
+  <!-- ====================================================================== -->
+  <!-- AUDIENCE SIGN-IN GATE (Borderless Pure #000000 3Blue1Brown Stage)      -->
+  <!-- ====================================================================== -->
+  <section id="login-gate" class="login-gate hidden" aria-label="Student Sign-In">
+    <div class="login-stage">
+      <div class="brand-logos login-logos">
+        <img src="assets/images/logo_eng_gray.png" alt="Faculty of Engineering" class="brand-logo">
+        <img src="assets/images/logo_ut_gray.png" alt="University of Tehran" class="brand-logo">
+      </div>
+
+      <h1 class="login-title">Shock Response Spectrum</h1>
+      <p class="login-subtitle">
+        Sign in with your class Student ID, or enter as Professor / TA Guest.
+      </p>
+
+      <div class="login-tabs" role="tablist" aria-label="Sign-In Mode">
+        <button id="tab-student" type="button" class="login-tab active" data-mode="student">Student</button>
+        <button id="tab-guest" type="button" class="login-tab" data-mode="guest">Prof / TA Guest</button>
+      </div>
+
+      <hr class="hairline">
+
+      <form id="login-form" class="login-form" novalidate>
+        <div id="student-id-group" class="field-group">
+          <label for="input-student-id" class="field-label">Student ID <span class="field-hint">(verified against class list)</span></label>
+          <input
+            id="input-student-id"
+            name="studentId"
+            type="text"
+            inputmode="numeric"
+            autocomplete="username"
+            placeholder="810603319"
+            maxlength="12"
+            required
+          >
+        </div>
+
+        <div id="guest-role-group" class="field-group hidden">
+          <span class="field-label">Role</span>
+          <div class="role-row">
+            <button type="button" class="role-opt active" data-role="professor">Professor</button>
+            <button type="button" class="role-opt" data-role="ta">TA</button>
+            <button type="button" class="role-opt" data-role="guest">Guest</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="input-full-name" class="field-label">Full Name</label>
+          <input
+            id="input-full-name"
+            name="fullName"
+            type="text"
+            autocomplete="name"
+            placeholder="Ali Rezaei"
+            maxlength="80"
+            required
+          >
+        </div>
+
+        <div id="login-error" class="login-error hidden" role="alert"></div>
+
+        <button id="btn-login" type="submit" class="btn-enter">
+          Enter Presentation &rsaquo;
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- PURE #000000 3BLUE1BROWN MOBILE COMPANION                              -->
+  <!-- ====================================================================== -->
+  <div id="companion-shell" class="companion-shell hidden">
+    <header class="companion-header">
+      <div class="brand-logos">
+        <img src="assets/images/logo_eng_gray.png" alt="Faculty of Engineering" class="brand-logo">
+        <img src="assets/images/logo_ut_gray.png" alt="University of Tehran" class="brand-logo">
+      </div>
+
+      <div class="status-cluster">
+        <button id="btn-logout" class="student-pill" type="button" title="Switch Student ID">
+          <span id="student-label">810101234</span>
+          <span class="logout-x">&times;</span>
+        </button>
+        <span id="sync-dot" class="sync-dot connecting" title="Live sync status"></span>
+        <button id="btn-toc" class="counter-btn" type="button" title="Jump to any slide">
+          <span id="slide-counter" class="slide-counter">01 / 26</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="companion-main" class="companion-main">
+      <div class="meta-line">
+        <span id="speaker-name" class="speaker-name p1">A. Navidi</span>
+        <span id="slide-tag" class="slide-tag">SLIDE-01</span>
+      </div>
+
+      <h1 id="slide-summary" class="slide-summary">
+        Connecting to lecture stream…
+      </h1>
+
+      <!-- Minimal Segmented Progress Line + Active Step Cue -->
+      <div id="step-progress" class="step-progress hidden" aria-hidden="true"></div>
+      <div id="step-cue" class="step-cue hidden"></div>
+
+      <!-- Borderless Floating TeX Equations -->
+      <section id="equations-block" class="equations-block hidden" aria-label="Key Equations"></section>
+
+      <hr class="hairline">
+
+      <!-- Clean Portrait Takeaways -->
+      <ul id="takeaways-list" class="takeaways-list"></ul>
+
+      <!-- Minimal Inline Details & Hyperlinks Row -->
+      <details id="deep-dive-wrap" class="deep-dive-wrap hidden">
+        <summary class="deep-dive-toggle">Context &amp; Derivation</summary>
+        <p id="deep-dive-body" class="deep-dive-body"></p>
+      </details>
+
+      <nav id="links-block" class="links-block hidden" aria-label="References &amp; Tools">
+        <div id="links-list" class="links-list"></div>
+      </nav>
+
+      <!-- Flat Hairline Interactive Quiz -->
+      <section id="quiz-block" class="quiz-block hidden" aria-label="Live Audience Question">
+        <hr class="hairline">
+        <div class="quiz-header-row">
+          <span class="quiz-kicker" id="quiz-kicker">QUIZ-01</span>
+          <span id="quiz-status-pill" class="quiz-status-pill">OPEN</span>
+        </div>
+        <p id="quiz-question" class="quiz-question"></p>
+        <div id="quiz-options" class="quiz-options"></div>
+        <p id="quiz-explanation" class="quiz-explanation hidden"></p>
+        <div id="quiz-meta" class="quiz-meta"></div>
+      </section>
+    </main>
+
+    <footer class="companion-footer">
+      <button id="btn-prev" class="nav-link" type="button" aria-label="Previous slide">&lsaquo; Prev</button>
+      <button id="btn-live" class="live-pill active" type="button">
+        <span class="live-indicator"></span>
+        <span id="live-label">Following Live</span>
+      </button>
+      <button id="btn-next" class="nav-link" type="button" aria-label="Next slide">Next &rsaquo;</button>
+    </footer>
+  </div>
+
+  <!-- Minimal Pure-Black Slide Index Sheet -->
+  <div id="slide-drawer" class="drawer-backdrop hidden" aria-hidden="true">
+    <div class="drawer-sheet" role="dialog" aria-label="Slide Index">
+      <div class="drawer-header">
+        <span class="drawer-title">Index · 26 Slides</span>
+        <button id="btn-close-drawer" class="drawer-close" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div id="drawer-list" class="drawer-list"></div>
+    </div>
+  </div>
+
+  <script src="./js/mobile.js"></script>
+</body>
+</html>

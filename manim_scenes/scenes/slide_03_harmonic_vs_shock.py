@@ -121,7 +121,7 @@ class HarmonicVibrationScene(Scene):
 
         # Column 3: Design Metric
         c3_title = Tex(r"\textsc{Primary Failure Mode}", font_size=24, color=TEXT_OFFWH)
-        c3_main  = Tex(r"\textbf{High-Cycle Fatigue}", font_size=30, color=DANGER_RED)
+        c3_main  = Tex(r"\textbf{Fatigue}", font_size=30, color=DANGER_RED)
         col3 = VGroup(c3_title, c3_main).arrange(DOWN, buff=0.16).move_to([4.40, row_y, 0])
 
         # ------------------------------------------------------------------

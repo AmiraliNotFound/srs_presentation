@@ -17,7 +17,7 @@ Pedagogical Storytelling & Manim Animated Derivations:
       * Brace bracketed constants as x(t0) & x'(t0)/omega_n -> collapse into free vibration x2(t) (50pt framed)
   - Step 3 (15.5s -> 21.0s): Residual Launch & SRS Climax:
       * Float x2(t) equation to top, restore timeline, launch Cyan residual wave flush off true tangent vector
-      * Mark Residual Peak & concise SRS = max(|x1|_max, |x2|_max)
+      * Mark Residual Peak
 
 Strict Guardrails Enforced:
   - Pure #000000 canvas, zero top header banners, floating 3-word title ("Dual Temporal Eras")
@@ -214,19 +214,6 @@ class DualEraPartitionScene(Scene):
             dot_residual, UP, buff=0.18
         )
         residual_group = VGroup(halo_residual, dot_residual, lbl_residual)
-
-        # Crisp SRS envelope punchline cleanly positioned above flat zero tail
-        eq_srs = MathTex(
-            r"\text{SRS}", r"=", r"\max\!\big(", r"|x_1|_{\max}", r",\;", r"|x_2|_{\max}", r"\big)",
-            font_size=36,
-        ).move_to([3.35, 1.05, 0.0])
-        eq_srs[0].set_color(TEXT_WHITE)
-        eq_srs[1].set_color(TEXT_WHITE)
-        eq_srs[2].set_color(SLATE)
-        eq_srs[3].set_color(CORAL)
-        eq_srs[4].set_color(SLATE)
-        eq_srs[5].set_color(CYAN)
-        eq_srs[6].set_color(SLATE)
 
         plot_base_grp = VGroup(axes, lbl_y, lbl_t, f_curve, f_area, lbl_f, x1_curve, primary_group)
 
@@ -586,7 +573,6 @@ class DualEraPartitionScene(Scene):
         )
         self.play(
             FadeIn(residual_group, shift=UP * 0.10),
-            FadeIn(eq_srs, shift=LEFT * 0.12),
             run_time=0.80,
         )
         self.wait(1.50)  # Exact Cuepoint 6 = 22.50s

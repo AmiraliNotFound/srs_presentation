@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>SRS Explorer — University of Tehran</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <style>
+    :root {
+      --font-tex: "KaTeX_Main", "Latin Modern Roman", "CMU Serif", "Computer Modern", Georgia, serif;
+      --font-mono: "Fira Code", Consolas, monospace;
+
+      --bg: #000000;
+      --white: #ffffff;
+      --slate: #b0b8c4;
+      --muted: #64748b;
+      --hairline: rgba(255, 255, 255, 0.11);
+
+      --coral: #ff644e;
+      --amber: #ffb703;
+      --cyan: #58c4dd;
+      --ut-blue: #0097f1;
+      --green: #83c167;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--white);
+      font-family: var(--font-tex);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .explorer-shell {
+      min-height: 100dvh;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: max(14px, env(safe-area-inset-top)) 18px max(16px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-logos {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      opacity: 0.48;
+    }
+
+    .brand-logo {
+      height: 22px;
+      width: auto;
+      display: block;
+    }
+
+    .back-link {
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--slate);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      padding-bottom: 1px;
+    }
+
+    .back-link:hover {
+      color: var(--white);
+      border-bottom-color: var(--cyan);
+    }
+
+    .floating-title {
+      text-align: center;
+      font-size: clamp(1.3rem, 5vw, 1.65rem);
+      font-weight: 400;
+      letter-spacing: 0.2px;
+      color: var(--white);
+    }
+
+    /* Borderless Underlined Pulse Selector */
+    .pulse-row {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      border-bottom: 1px solid var(--hairline);
+      padding-bottom: 6px;
+    }
+
+    .pulse-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 4px 2px 6px;
+      margin-bottom: -7px;
+      font-family: var(--font-tex);
+      font-size: 1rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .pulse-btn[data-pulse="rect"].active { color: var(--cyan); border-bottom-color: var(--cyan); }
+    .pulse-btn[data-pulse="half_sine"].active { color: var(--coral); border-bottom-color: var(--coral); }
+    .pulse-btn[data-pulse="triangle"].active { color: var(--amber); border-bottom-color: var(--amber); }
+
+    /* Ratio Control + Inline Metrics */
+    .ratio-control {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ratio-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-size: 0.98rem;
+      color: var(--slate);
+    }
+
+    .ratio-num {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      color: var(--white);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.22);
+      outline: none;
+      margin: 6px 0;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 2px solid var(--cyan);
+      cursor: pointer;
+    }
+
+    .readout-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.92rem;
+      color: var(--slate);
+      padding: 4px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .readout-item {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .val-mono {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+    }
+
+    /* Manim Plots Directly on #000000 */
+    .plot-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .plot-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.88rem;
+      color: var(--slate);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .legend-inline {
+      display: flex;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--muted);
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 10px;
+      height: 2px;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 195px;
+      display: block;
+      background: #000000;
+    }
+
+    @media (min-width: 640px) {
+      canvas { height: 225px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="explorer-shell">
+    <div class="top-bar">
+      <div class="brand-logos">
+        <img src="assets/images/logo_eng_gray.png" alt="Faculty of Engineering" class="brand-logo">
+        <img src="assets/images/logo_ut_gray.png" alt="University of Tehran" class="brand-logo">
+      </div>
+      <a href="/mobile" class="back-link">&lsaquo; Companion</a>
+    </div>
+
+    <h1 class="floating-title">Shock Response Spectrum Explorer</h1>
+
+    <div class="pulse-row" role="tablist" aria-label="Shock Pulse Profile">
+      <button type="button" class="pulse-btn" data-pulse="rect">Rectangular</button>
+      <button type="button" class="pulse-btn active" data-pulse="half_sine">Half-Sine</button>
+      <button type="button" class="pulse-btn" data-pulse="triangle">Triangular</button>
+    </div>
+
+    <div class="ratio-control">
+      <div class="ratio-head">
+        <span>Period Ratio $t_0 / \tau_n$</span>
+        <span id="ratio-val" class="ratio-num">0.80</span>
+      </div>
+      <input id="ratio-slider" type="range" min="0.05" max="3.50" step="0.01" value="0.80" aria-label="Pulse to natural period ratio">
+    </div>
+
+    <div class="readout-line">
+      <span class="readout-item" style="color: var(--amber);">Primary <span id="m-primary" class="val-mono">—</span></span>
+      <span class="readout-item" style="color: var(--cyan);">Residual <span id="m-residual" class="val-mono">—</span></span>
+      <span class="readout-item" style="color: var(--coral);">Maximax <span id="m-maximax" class="val-mono">—</span></span>
+    </div>
+
+    <!-- Plot 1: Normalized Time History -->
+    <div class="plot-block">
+      <div class="plot-caption">
+        <span>Time History $x(t) / \delta_{\mathrm{st}}$</span>
+        <span class="legend-inline">
+          <span><span class="swatch" style="background:rgba(255,255,255,0.45)"></span>$F(t)/F_0$</span>
+          <span style="color:var(--cyan)"><span class="swatch" style="background:var(--cyan)"></span>Era 1</span>
+          <span style="color:var(--amber)"><span class="swatch" style="background:var(--amber)"></span>Era 2</span>
+        </span>
+      </div>
+      <canvas id="cv-time"></canvas>
+    </div>
+
+    <!-- Plot 2: Spectrum Plane (Exact SLIDE-13 / SLIDE-14 Palette) -->
+    <div class="plot-block">
+      <div class="plot-caption">
+        <span>Spectrum Plane $\mathrm{DLF}(t_0 / \tau_n)$</span>
+        <span class="legend-inline">
+          <span style="color:var(--amber)"><span class="swatch" style="background:var(--amber)"></span>Primary</span>
+          <span style="color:var(--cyan)"><span class="swatch" style="background:var(--cyan)"></span>Residual</span>
+          <span style="color:var(--coral)"><span class="swatch" style="background:var(--coral)"></span>Maximax</span>
+        </span>
+      </div>
+      <canvas id="cv-srs"></canvas>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.renderMathInElement) {
+        window.renderMathInElement(document.body, {
+          delimiters: [{ left: '$', right: '$', display: false }],
+          throwOnError: false,
+        });
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      let pulse = ['rect', 'half_sine', 'triangle'].includes(params.get('pulse')) ? params.get('pulse') : 'half_sine';
+      let beta = Math.min(3.5, Math.max(0.05, parseFloat(params.get('ratio')) || 0.80));
+
+      const slider = document.getElementById('ratio-slider');
+      const ratioVal = document.getElementById('ratio-val');
+      const mPri = document.getElementById('m-primary');
+      const mRes = document.getElementById('m-residual');
+      const mMax = document.getElementById('m-maximax');
+      const btns = Array.from(document.querySelectorAll('.pulse-btn'));
+      const cvTime = document.getElementById('cv-time');
+      const cvSrs = document.getElementById('cv-srs');
+
+      slider.value = beta.toFixed(2);
+      btns.forEach(b => b.classList.toggle('active', b.dataset.pulse === pulse));
+
+      function forceNorm(type, u) {
+        if (u < 0 || u > 1) return 0;
+        if (type === 'rect') return 1;
+        if (type === 'half_sine') return Math.sin(Math.PI * u);
+        return u <= 0.5 ? 2 * u : 2 * (1 - u);
+      }
+
+      function simulateTimeHistory(type, b, tEndPeriods = 3.2) {
+        const sMax = Math.max(b + 2.0, tEndPeriods);
+        const dt = 0.004;
+        const nSteps = Math.ceil(sMax / dt);
+        const wn2 = (2 * Math.PI) ** 2;
+
+        let x = 0, v = 0;
+        const pts = [{ s: 0, x: 0, f: forceNorm(type, 0) }];
+        let priMax = 0, resMax = 0;
+
+        for (let i = 0; i < nSteps; i++) {
+          const s = i * dt;
+          const acc = (st, xt) => wn2 * (forceNorm(type, st / b) - xt);
+
+          const k1x = v, k1v = acc(s, x);
+          const k2x = v + 0.5 * dt * k1v, k2v = acc(s + 0.5 * dt, x + 0.5 * dt * k1x);
+          const k3x = v + 0.5 * dt * k2v, k3v = acc(s + 0.5 * dt, x + 0.5 * dt * k2x);
+          const k4x = v + dt * k3v, k4v = acc(s + dt, x + dt * k3x);
+
+          x += (dt / 6) * (k1x + 2 * k2x + 2 * k3x + k4x);
+          v += (dt / 6) * (k1v + 2 * k2v + 2 * k3v + k4v);
+          const sn = s + dt;
+          pts.push({ s: sn, x, f: forceNorm(type, sn / b) });
+
+          const ax = Math.abs(x);
+          if (sn <= b) {
+            if (ax > priMax) priMax = ax;
+          } else {
+            if (ax > resMax) resMax = ax;
+          }
+        }
+        return { pts, sMax, priMax, resMax, maximax: Math.max(priMax, resMax) };
+      }
+
+      const srsCache = {};
+      function getSrsCurve(type) {
+        if (srsCache[type]) return srsCache[type];
+        const curve = [];
+        for (let b = 0.04; b <= 3.501; b += 0.04) {
+          const sim = simulateTimeHistory(type, b, 1.4);
+          curve.push({ b: Number(b.toFixed(2)), pri: sim.priMax, res: sim.resMax, max: sim.maximax });
+        }
+        srsCache[type] = curve;
+        return curve;
+      }
+
+      function setupCanvas(cv) {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = cv.getBoundingClientRect();
+        cv.width = Math.max(300, Math.floor(rect.width * dpr));
+        cv.height = Math.max(160, Math.floor(rect.height * dpr));
+        const ctx = cv.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w: rect.width, h: rect.height };
+      }
+
+      function drawArrowAxis(ctx, x1, y1, x2, y2, color = '#B0B8C4') {
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        const len = 7;
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - len * Math.cos(ang - 0.42), y2 - len * Math.sin(ang - 0.42));
+        ctx.lineTo(x2 - len * Math.cos(ang + 0.42), y2 - len * Math.sin(ang + 0.42));
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function drawTime(sim) {
+        const { ctx, w, h } = setupCanvas(cvTime);
+        const pad = { l: 34, r: 22, t: 14, b: 22 };
+        const pw = w - pad.l - pad.r;
+        const ph = h - pad.t - pad.b;
+
+        ctx.clearRect(0, 0, w, h);
+
+        const yMin = -2.15, yMax = 2.15;
+        const xToPx = s => pad.l + (s / sim.sMax) * pw;
+        const yToPx = y => pad.t + ((yMax - y) / (yMax - yMin)) * ph;
+
+        // Subtle dashed +/- 1.0 reference lines (Manim DIM #475569)
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        [-1, 1, 2].forEach(val => {
+          const py = yToPx(val);
+          ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(w - pad.r, py); ctx.stroke();
+        });
+        ctx.setLineDash([]);
+
+        // Manim Arrow Axes
+        const zeroY = yToPx(0);
+        drawArrowAxis(ctx, pad.l, h - pad.b, pad.l, pad.t - 4);
+        drawArrowAxis(ctx, pad.l, zeroY, w - pad.r + 6, zeroY);
+
+        ctx.fillStyle = '#B0B8C4';
+        ctx.font = '12px "KaTeX_Main", Georgia, serif';
+        [-2, -1, 0, 1, 2].forEach(val => {
+          ctx.fillText(val.toString(), 8, yToPx(val) + 4);
+        });
+        ctx.fillText('t/τₙ', w - 24, zeroY - 7);
+
+        // Cutoff t = t0 dashed line
+        const cutX = xToPx(beta);
+        ctx.strokeStyle = 'rgba(255,255,255,0.32)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(cutX, pad.t); ctx.lineTo(cutX, h - pad.b); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#B0B8C4';
+        ctx.fillText('t₀', cutX + 4, pad.t + 11);
+
+        // Excitation pulse F(t)/F0 (subtle white dashed)
+        ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        sim.pts.forEach((p, idx) => {
+          if (p.s > beta + 0.02) return;
+          const px = xToPx(p.s), py = yToPx(p.f);
+          if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Era 1 (Cyan #58C4DD)
+        ctx.strokeStyle = '#58C4DD';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        let s1 = false;
+        sim.pts.forEach((p) => {
+          if (p.s <= beta) {
+            const px = xToPx(p.s), py = yToPx(p.x);
+            if (!s1) { ctx.moveTo(px, py); s1 = true; } else ctx.lineTo(px, py);
+          }
+        });
+        ctx.stroke();
+
+        // Era 2 (Amber #FFB703)
+        ctx.strokeStyle = '#FFB703';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        let s2 = false;
+        sim.pts.forEach((p) => {
+          if (p.s >= beta) {
+            const px = xToPx(p.s), py = yToPx(p.x);
+            if (!s2) { ctx.moveTo(px, py); s2 = true; } else ctx.lineTo(px, py);
+          }
+        });
+        ctx.stroke();
+      }
+
+      function drawSrs(curve, sim) {
+        const { ctx, w, h } = setupCanvas(cvSrs);
+        const pad = { l: 34, r: 22, t: 14, b: 24 };
+        const pw = w - pad.l - pad.r;
+        const ph = h - pad.t - pad.b;
+
+        ctx.clearRect(0, 0, w, h);
+
+        const xMax = 3.5, yMin = 0, yMax = 2.25;
+        const xToPx = b => pad.l + (b / xMax) * pw;
+        const yToPx = y => pad.t + ((yMax - y) / (yMax - yMin)) * ph;
+
+        // Manim static 1.0 and plateau 2.0 dashed baselines
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.1;
+        ctx.setLineDash([4, 4]);
+        [1.0, 2.0].forEach(val => {
+          const py = yToPx(val);
+          ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(w - pad.r, py); ctx.stroke();
+        });
+        ctx.setLineDash([]);
+
+        // Manim Arrow Axes
+        const originY = yToPx(0);
+        drawArrowAxis(ctx, pad.l, originY, pad.l, pad.t - 4);
+        drawArrowAxis(ctx, pad.l, originY, w - pad.r + 6, originY);
+
+        ctx.fillStyle = '#B0B8C4';
+        ctx.font = '12px "KaTeX_Main", Georgia, serif';
+        [0, 1, 2].forEach(val => {
+          ctx.fillText(val === 0 ? '0' : val.toFixed(1), 8, yToPx(val) + 4);
+        });
+        [0.5, 1.0, 1.5, 2.0, 2.5, 3.0].forEach(val => {
+          const px = xToPx(val);
+          ctx.strokeStyle = '#B0B8C4';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(px, originY - 3); ctx.lineTo(px, originY + 3); ctx.stroke();
+          ctx.fillText(val.toString(), px - 7, originY + 15);
+        });
+        ctx.fillText('t₀/τₙ', w - 26, originY - 7);
+
+        const plotLine = (key, color, width, dash = []) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.setLineDash(dash);
+          ctx.beginPath();
+          curve.forEach((pt, idx) => {
+            const px = xToPx(pt.b), py = yToPx(pt[key]);
+            if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+          ctx.setLineDash([]);
+        };
+
+        // Exact SLIDE-13 Colors: Maximax Coral beneath dashed Amber Primary + Cyan Residual
+        plotLine('max', '#FF644E', 2.8);
+        plotLine('pri', '#FFB703', 1.8, [5, 4]);
+        plotLine('res', '#58C4DD', 1.8, [3, 4]);
+
+        // Operating Point Hairline & Dot
+        const opX = xToPx(beta);
+        const opY = yToPx(sim.maximax);
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(opX, pad.t); ctx.lineTo(opX, originY); ctx.stroke();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(opX, opY, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#83C167';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      function update() {
+        ratioVal.textContent = beta.toFixed(2);
+        const sim = simulateTimeHistory(pulse, beta);
+        const curve = getSrsCurve(pulse);
+
+        mPri.textContent = sim.priMax.toFixed(2);
+        mRes.textContent = sim.resMax.toFixed(2);
+        mMax.textContent = sim.maximax.toFixed(2);
+
+        drawTime(sim);
+        drawSrs(curve, sim);
+      }
+
+      slider.addEventListener('input', () => {
+        beta = parseFloat(slider.value);
+        update();
+      });
+
+      btns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          pulse = btn.dataset.pulse;
+          btns.forEach(b => b.classList.toggle('active', b === btn));
+          update();
+        });
+      });
+
+      window.addEventListener('resize', update);
+      update();
+    });
+  </script>
+</body>
+</html>
